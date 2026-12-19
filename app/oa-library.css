@@ -1,11 +1,43 @@
 .algorithm-library-switch {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  min-width: 0;
   border-bottom: 1px solid var(--border);
-  padding: 8px 0 14px;
-  flex-wrap: wrap;
 }
-.algorithm-library-switch button,
+.algorithm-library-tracks {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: clamp(20px, 2.3vw, 32px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.algorithm-library-tracks button {
+  flex: none;
+  min-height: 48px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.algorithm-library-tracks button:hover {
+  color: var(--foreground);
+}
+.algorithm-library-tracks button[aria-pressed='true'] {
+  color: var(--primary);
+  border-bottom-color: currentColor;
+  font-weight: 700;
+}
+.algorithm-library-switch .algorithm-library-tracks button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
 .oa-library button:not(.oa-row) {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -15,20 +47,10 @@
   cursor: pointer;
   font-size: 13px;
 }
-.algorithm-library-switch button[aria-pressed='true'] {
-  background: var(--foreground);
-  color: var(--background);
-}
-.algorithm-library-switch span {
-  font-size: 11px;
-  margin-left: 7px;
-  opacity: 0.7;
-}
 .oa-library {
   color: var(--foreground);
 }
 .oa-library button:focus-visible,
-.algorithm-library-switch button:focus-visible,
 .oa-library input:focus-visible,
 .oa-library a:focus-visible {
   outline: 2px solid var(--ring);
@@ -653,21 +675,31 @@
   .dark .algorithm-library-switch {
     border-bottom: 1px solid var(--border);
   }
-  .dark .algorithm-library-switch button,
+  .dark .algorithm-library-tracks button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+  .dark .algorithm-library-tracks button:hover {
+    color: var(--foreground);
+  }
+  .dark .algorithm-library-tracks button[aria-pressed='true'] {
+    color: var(--primary);
+    border-bottom-color: currentColor;
+  }
+  .dark .algorithm-library-switch .algorithm-library-tracks button:focus-visible {
+    outline: 2px solid var(--ring);
+  }
   .dark .oa-library button:not(.oa-row) {
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--foreground);
   }
-  .dark .algorithm-library-switch button[aria-pressed='true'] {
-    background: var(--foreground);
-    color: var(--background);
-  }
   .dark .oa-library {
     color: var(--foreground);
   }
   .dark .oa-library button:focus-visible,
-  .dark .algorithm-library-switch button:focus-visible,
   .dark .oa-library input:focus-visible,
   .dark .oa-library a:focus-visible {
     outline: 2px solid var(--ring);

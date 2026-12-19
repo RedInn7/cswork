@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { StudyLibrary } from './study-library';
 import { OaLibrary } from './oa-library';
 import { ClassicList } from './classic-list';
@@ -22,61 +23,62 @@ export function LibrarySwitch({
   list?: string;
 }) {
   const t = useT();
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = strip.current;
+    const active = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!row || !active) return;
+    // Keep the selected track in view without scrolling the document on navigation.
+    const reveal = () => {
+      row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    };
+    reveal();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(row);
+    observer.observe(active);
+    return () => observer.disconnect();
+  }, [section, t]);
+
+  const tracks = [
+    ['leetcode', t('灵神题单', "Ling's Problem List")],
+    ['oa', t('OA 题目', 'OA problems'), 'OA Master'],
+    ['mock', t('模拟 OA', 'Mock OA'), t('限时', 'Timed')],
+    ['sql', t('SQL 专项', 'SQL track'), 'SQLite'],
+    ['core', 'Core Skills', t('手写实现', 'By hand')],
+    ['ml', 'ML Coding', 'NumPy'],
+  ] as const;
   return (
     <nav className="algorithm-library-switch" aria-label={t('算法题库', 'Problem Bank')}>
-      <button
-        type="button"
-        aria-pressed={section === 'leetcode'}
-        onClick={() => navigate('problems')}
-      >
-        {t('灵神题单', "Ling's Problem List")}
-      </button>
-      <button
-        type="button"
-        aria-pressed={section === 'oa'}
-        // Re-navigating would drop the URL filters OaLibrary keeps in sync.
-        onClick={() => section !== 'oa' && navigate('problems', { library: 'oa' })}
-      >
-        {t('OA 题目', 'OA problems')} <span>OA Master</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={section === 'mock'}
-        onClick={() => navigate('mock')}
-      >
-        {t('模拟 OA', 'Mock OA')} <span>{t('限时', 'Timed')}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={section === 'sql'}
-        onClick={() => navigate('problems', { library: 'sql' })}
-      >
-        {t('SQL 专项', 'SQL track')} <span>SQLite</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={section === 'core'}
-        onClick={() => navigate('problems', { library: 'core' })}
-      >
-        Core Skills <span>{t('手写实现', 'By hand')}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={section === 'ml'}
-        onClick={() => navigate('problems', { library: 'ml' })}
-      >
-        ML Coding <span>numpy</span>
-      </button>
+      <div ref={strip} className="algorithm-library-tracks">
+        {tracks.map(([key, name, hint]) => (
+          <button
+            key={key}
+            type="button"
+            title={hint}
+            aria-pressed={section === key}
+            onClick={() => {
+              // Re-navigating would drop the URL filters OaLibrary keeps in sync.
+              if (key === 'oa' && section === 'oa') return;
+              if (key === 'mock') navigate('mock');
+              else if (key === 'leetcode') navigate('problems');
+              else navigate('problems', { library: key });
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <label className="algorithm-library-lists" data-active={!!list || undefined}>
-        <span>{t('经典题单', 'Classic lists')}</span>
         <select
+          aria-label={t('经典题单', 'Classic lists')}
           value={list}
           onChange={(event) =>
             event.target.value && navigate('problems', { library: event.target.value })
           }
         >
           <option value="" disabled>
-            {t('选择对照题单…', 'Choose a mapped list…')}
+            {t('经典题单', 'Classic lists')}
           </option>
           {classicLists.map((item) => (
             <option key={item.slug} value={item.slug}>
