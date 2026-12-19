@@ -9,6 +9,14 @@ import { LANGUAGE_HEADER, languagePath, preferredLanguage, splitLanguagePath } f
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const { language, path } = splitLanguagePath(pathname);
+  // Exact aliases only. Filters, invitations, account state and API requests keep their URLs.
+  if (
+    path === '/' &&
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    (search === '?view=problems' || search === '?view=speedrun')
+  ) {
+    return NextResponse.redirect(new URL(languagePath(language ?? 'zh', '/'), request.url), 308);
+  }
   const headers = new Headers(request.headers);
   // Only the URL sets it.
   headers.delete(LANGUAGE_HEADER);

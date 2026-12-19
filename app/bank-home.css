@@ -31,17 +31,32 @@
   text-wrap: pretty;
 }
 .bank-resources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
   margin-top: 36px;
-  padding-block: 20px;
+  padding-block: 26px;
   border-top: 1px solid var(--border);
   font-size: 13px;
   color: var(--muted-foreground);
 }
-.bank-resources a:hover {
+.bank-resources h2 {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+.bank-resources a {
+  display: inline-block;
+  padding-block: 5px;
+  text-underline-offset: 3px;
+}
+.bank-resources a:is(:hover, :focus-visible) {
   color: var(--primary);
+  text-decoration: underline;
+}
+@container bank-page (max-width: 840px) {
+  .bank-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .study-bank.bank-home {
   display: grid;
@@ -628,8 +643,12 @@
     border-top: 1px solid var(--border);
     color: var(--muted-foreground);
   }
-  .dark .bank-resources a:hover {
+  .dark .bank-resources h2 {
+    color: var(--foreground);
+  }
+  .dark .bank-resources a:is(:hover, :focus-visible) {
     color: var(--primary);
+    text-decoration: underline;
   }
   .dark .study-bank.bank-home {
     color: var(--foreground);

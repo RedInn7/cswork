@@ -17,17 +17,17 @@ import { TopicFocus, TopicHeader, TopicPracticeTables, TopicWhy } from './practi
 
 export const INDEX_COPY = {
   zh: {
-    title: `500 路代码模板速查：35 个算法专题 | ${SITE_NAME}`,
+    title: `免费算法模板速查 · 35 个 LeetCode 专题 | ${SITE_NAME}`,
     description:
-      '灵神题单 500 题按 35 个专题排成一条线路，每一站一页速查：3 条要点、3 个易错点，以及 Python、C++、Java、Go 四种可运行的代码模板。',
+      '免费查看灵神题单 500 题的 35 个算法专题。每个专题都有解题要点、常见错误和可运行的 Python、C++、Java、Go 代码模板。',
     eyebrow: '500 路 · 35 站 · 4 种语言',
     heading: '每一站的代码模板，一页看完。',
     crumb: '模板速查',
   },
   en: {
-    title: `Algorithm Pattern Templates for 35 Topics | ${SITE_NAME}`,
+    title: `Free Coding Templates for 35 Algorithm Topics | ${SITE_NAME}`,
     description:
-      'The 500 curated problems run as one line of 35 topic stops. Each stop has a one-page cheat sheet: three key points, three common pitfalls and a runnable template in Python, C++, Java and Go.',
+      'Get free templates for 35 algorithm topics, with key ideas, common mistakes and runnable examples in Python, C++, Java and Go.',
     eyebrow: 'LINE 500 · 35 STOPS · 4 LANGUAGES',
     heading: 'A code template for every stop.',
     crumb: 'Templates',

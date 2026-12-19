@@ -24,7 +24,7 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const SITE_CARD: OgCard = {
   kicker: '北美程序员求职 · SWE interview prep',
   title: 'CSWork',
-  lines: ['编程题、OA 真题、面经与系统设计', 'Coding practice, company OAs, interview experiences and system design'],
+  lines: ['免费刷算法题和公司 OA 真题', 'Free coding practice, company OAs and interview prep'],
 };
 
 type Font = { name: string; data: Buffer; weight: 400 | 700; style: 'normal' };

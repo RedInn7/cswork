@@ -15,7 +15,28 @@ import {
 } from '../lib/seo';
 import { languagePath, preferredLanguage, splitLanguagePath } from '../lib/language';
 import { GET as robots } from '../app/robots.txt/route';
+import { featuredOaCompanies, homeResources } from '../lib/home-resources';
 import { sitemapStatics } from '../lib/server/sitemap';
+
+void test('首页链接使用可收录的语言路径，且不会推荐已下架公司', () => {
+  const companies = featuredOaCompanies(new Set(['amazon']));
+  const links = (language: Parameters<typeof homeResources>[0]) =>
+    homeResources(language, companies).flatMap((group) => group.links.map((link) => link.href));
+  const en = links('en');
+  assert.equal(new Set(en).size, en.length);
+  assert.ok(en.every((href) => href.startsWith('/en/') && !href.includes('view=')));
+  assert.ok(en.includes('/en/oa/meta'));
+  assert.ok(!en.includes('/en/oa/amazon'));
+  assert.ok(en.includes('/en/lists/top-interview-150'));
+  assert.ok(links('zh').includes('/topics/binary-search'));
+  assert.ok(links('zh-Hant').includes('/zh-Hant/topics/dp-foundations'));
+  assert.ok(links('ja').includes('/ja/oa'));
+  assert.ok(links('ja').includes('/en/topics/binary-search'));
+  assert.ok(!links('zh').includes('/library?type=guide'));
+  for (const href of links('zh').filter((path) => path.startsWith('/lists/') || path.startsWith('/topics/'))) {
+    assert.ok(SITEMAP_STATIC_ENTRIES.some(({ path }) => path === href), href);
+  }
+});
 
 test('page metadata uses one production canonical and matching social previews', () => {
   const metadata = seoMetadata({

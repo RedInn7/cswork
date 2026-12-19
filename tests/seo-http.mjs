@@ -160,6 +160,24 @@ try {
   assert.equal((await visit({ 'accept-language': 'en-US,zh-CN;q=0.8' })).status, 200);
   assert.equal((await visit({ 'accept-language': 'en', cookie: 'cswork_locale=zh' })).status, 200);
   assert.equal((await visit({ 'accept-language': 'en', 'user-agent': 'Googlebot/2.1' })).status, 200);
+  // 公开入口必须出现在初始页面中，不依赖浏览器执行脚本。
+  const initial = english.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  for (const link of ['/en/lists/top-interview-150', '/en/topics/binary-search', '/en/oa']) {
+    assert.ok(initial.includes('href="' + link + '"'), link);
+    assert.ok(english.includes('https://cswork.org' + link), link);
+  }
+  assert.ok(english.includes('CollectionPage'));
+  assert.match(english, /<title>Free LeetCode/);
+  assert.match(chineseHome, /<title>免费刷题网站/);
+  assert.match(chineseHome, /"isAccessibleForFree":true/);
+  for (const [from, to] of [['/?view=problems', '/'], ['/en?view=speedrun', '/en']]) {
+    const response = await fetch(base + from, { redirect: 'manual' });
+    assert.equal(response.status, 308);
+    assert.equal(new URL(response.headers.get('location'), base).href, base + to);
+  }
+  const filtered = await html('/?view=problems&section=binary-search');
+  assert.match(filtered, /name="robots"[^>]*content="[^"]*noindex/);
+  assert.doesNotMatch(filtered, /"@type":"CollectionPage"/);
   const workspace = await html('/?view=account');
   assert.match(workspace, /name="robots"[^>]*content="[^"]*noindex/);
   const catalog = await html('/library');
