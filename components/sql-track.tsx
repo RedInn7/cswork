@@ -42,7 +42,8 @@ export function ProblemTrack({
   library: string;
   track: {
     groups: { key: string; zh: string; en: string; ids: string[] }[];
-    problems: { id: string; titleZh: string; titleEn: string; difficulty: string }[];
+    /** tagZh / tagEn: a short label after the title, e.g. the exam a 保研机试 problem comes from. */
+    problems: { id: string; titleZh: string; titleEn: string; difficulty: string; tagZh?: string; tagEn?: string }[];
   };
   copy: { kicker: Copy; title: Copy; lead: Copy; progress: Copy; empty: Copy };
   /** The problem a track row opens, e.g. its pandas version (SqlTrack); the row's own id by default. */
@@ -165,6 +166,11 @@ export function ProblemTrack({
                         <span className="study-number">{item.number}.</span>{' '}
                         {english ? item.titleEn : item.titleZh}
                       </strong>
+                      {item.tagZh && (
+                        <span className="classic-tags">
+                          <span className="classic-twin">{english ? (item.tagEn ?? item.tagZh) : item.tagZh}</span>
+                        </span>
+                      )}
                     </span>
                     <span className="study-level" data-level={level?.[0]}>
                       {level ? (english ? level[2] : level[1]) : ''}

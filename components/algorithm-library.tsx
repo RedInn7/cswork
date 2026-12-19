@@ -6,6 +6,7 @@ import {
   ChevronDown,
   CodeXml,
   Database,
+  GraduationCap,
   ListChecks,
   Network,
   Timer,
@@ -16,6 +17,7 @@ import { ClassicList } from './classic-list';
 import { SqlTrack } from './sql-track';
 import { CoreSkills } from './core-skills';
 import { MlCoding } from './ml-coding';
+import { Baoyan } from './baoyan';
 import { classicList, classicLists } from '@/lib/classic-lists';
 import type { Navigate } from './learning';
 import { useT } from '@/lib/i18n';
@@ -24,13 +26,13 @@ function centerTrack(row: HTMLElement, button: HTMLButtonElement) {
   row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
 }
 
-/** Problem bank sections: Ling's list, OA problems, the timed mock OA, the SQL, Core Skills and ML Coding tracks and the classic lists. */
+/** Problem bank sections: Ling's list, OA problems, the timed mock OA, the SQL, Core Skills, ML Coding and 保研机试 tracks and the classic lists. */
 export function LibrarySwitch({
   section,
   navigate,
   list = '',
 }: {
-  section: 'leetcode' | 'oa' | 'mock' | 'sql' | 'core' | 'ml' | 'classic';
+  section: 'leetcode' | 'oa' | 'mock' | 'sql' | 'core' | 'ml' | 'by' | 'classic';
   navigate: Navigate;
   /** The classic list shown, when section is 'classic'. */
   list?: string;
@@ -58,6 +60,7 @@ export function LibrarySwitch({
     ['sql', Database, t('SQL 专项', 'SQL track'), 'SQLite'],
     ['core', CodeXml, 'Core Skills', t('手写实现', 'By hand')],
     ['ml', Network, 'ML Coding', 'NumPy'],
+    ['by', GraduationCap, t('保研机试', 'Grad Exam (CN)'), t('高校真题', 'University exams')],
   ] as const;
   const pickerLabel = t('经典题单', 'Classic lists');
   const selected = classicList(list);
@@ -147,6 +150,8 @@ export function AlgorithmLibrary(props: {
           ? 'core'
           : props.collection === 'ml'
             ? 'ml'
+            : props.collection === 'by'
+              ? 'by'
             : list
             ? 'classic'
             : 'leetcode';
@@ -171,6 +176,13 @@ export function AlgorithmLibrary(props: {
         />
       ) : section === 'ml' ? (
         <MlCoding
+          navigate={props.navigate}
+          availableProblemIds={props.availableProblemIds}
+          activity={props.activity}
+          signedIn={props.signedIn}
+        />
+      ) : section === 'by' ? (
+        <Baoyan
           navigate={props.navigate}
           availableProblemIds={props.availableProblemIds}
           activity={props.activity}
