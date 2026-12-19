@@ -5,21 +5,10 @@ import { pageMetadata } from '@/lib/server/seo';
 import { recentAdditions } from '@/lib/server/company-insights';
 import { memberExperiencePath, memberIdOf } from '@/lib/server/experience-submissions';
 import { requestLocale } from '@/lib/server/locale';
-import { PUBLIC_LIBRARY_TYPES, type PublicLibraryType } from '@/lib/server/public-library';
+import { PUBLIC_LIBRARY_TYPES, PUBLIC_LIBRARY_TYPES_ZH } from '@/lib/server/public-library';
 
 /** /library?view=recent: what the last 30 days added (lib/server/company-insights.ts). */
 const DAYS = 30;
-const TYPES_ZH: Record<string, string> = {
-  algorithm: '算法教程',
-  coding_question: '编程题',
-  interview_question: '面试题',
-  experience: '面经',
-  concept: '概念',
-  article: '文章',
-  cheatsheet: '速查表',
-};
-const typeName = (type: string, zh: boolean) =>
-  zh ? (TYPES_ZH[type] ?? type) : (PUBLIC_LIBRARY_TYPES[type as PublicLibraryType] ?? type);
 const title = (zh: boolean) => (zh ? `最近 ${DAYS} 天新增` : `Added in the last ${DAYS} days`);
 
 export async function recentMetadata() {
@@ -39,8 +28,12 @@ export async function recentMetadata() {
 
 export async function RecentView() {
   const zh = (await requestLocale()) === 'zh';
+  const labels = zh ? PUBLIC_LIBRARY_TYPES_ZH : PUBLIC_LIBRARY_TYPES;
   const recent = await recentAdditions(undefined, DAYS);
-  const libraryTotal = Object.values(recent.libraryCounts).reduce((a, b) => a + b, 0);
+  const counts = Object.entries(labels)
+    .map(([type, label]) => ({ type, label, count: recent.libraryCounts[type] }))
+    .filter(({ count }) => count > 0);
+  const libraryTotal = counts.reduce((total, item) => total + item.count, 0);
   const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
   return (
     <div lang={zh ? 'zh-CN' : 'en'}>
@@ -49,20 +42,20 @@ export async function RecentView() {
         <h1>{title(zh)}</h1>
         <p>
           {zh
-            ? `自 ${day(recent.since)} 起：内容库 ${libraryTotal} 篇、学员面经 ${recent.membersTotal} 篇、新上线 OA 真题 ${recent.oaTotal} 道。`
-            : `Since ${day(recent.since)}: ${libraryTotal} library pages, ${recent.membersTotal} member experiences and ${recent.oaTotal} new judgeable OA problems.`}
+            ? `自 ${day(recent.since)} 起，新增面试题和面经 ${libraryTotal} 条、学员面经 ${recent.membersTotal} 篇、OA 真题 ${recent.oaTotal} 道。`
+            : `Since ${day(recent.since)}, we added ${libraryTotal} interview entries, ${recent.membersTotal} member experiences and ${recent.oaTotal} judgeable OA problems.`}
         </p>
       </div>
-      <nav className="public-library-filters" aria-label={zh ? '内容库分类' : 'Library topics'}>
+      <nav className="public-library-filters" aria-label={zh ? '面试内容分类' : 'Interview categories'}>
         <Link href="/library" prefetch={false}>
-          {zh ? '全部内容' : 'All topics'}
+          {zh ? '全部' : 'All'}
         </Link>
-        <a href="/library?view=recent" aria-current="page">
+        <Link href="/library?view=recent" aria-current="page" prefetch={false}>
           {zh ? '最近新增' : 'Recently added'}
-        </a>
-        {Object.entries(recent.libraryCounts).map(([type, n]) => (
+        </Link>
+        {counts.map(({ type, label, count }) => (
           <a key={type} href={`/library?type=${type}`}>
-            {typeName(type, zh)} <span className="recent-n">{n}</span>
+            {label} <span className="recent-n">{count}</span>
           </a>
         ))}
       </nav>
@@ -105,13 +98,13 @@ export async function RecentView() {
       )}
 
       <section className="recent-section" aria-labelledby="recent-library">
-        <h2 id="recent-library">{zh ? '内容库新增' : 'New in the library'}</h2>
+        <h2 id="recent-library">{zh ? '新增面试题与面经' : 'New interview questions and experiences'}</h2>
         {recent.library.length ? (
           <ol className="public-library-list">
             {recent.library.map((item) => (
               <li key={`${item.type}/${item.slug}`}>
                 <p className="public-library-label">
-                  {typeName(item.type, zh)}
+                  {labels[item.type]}
                   {item.company ? ` · ${item.company}` : ''} · {day(item.at)}
                 </p>
                 <h3>

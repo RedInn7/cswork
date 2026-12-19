@@ -40,6 +40,7 @@ add('interview_question', 'iq-hush', 5, { company: 'hush', name: 'Hush' });
 // Maps to lc-146 in company-lc-map.json.
 add('coding_question', 'implement-lru-cache-with-o-1-ops', 20);
 add('experience', 'ex-acme', 30);
+add('guide', 'old-guide', 0);
 content.close();
 
 const { sqlite } = await import('../db/sqlite');
@@ -102,6 +103,9 @@ mark.run('throwaway', 'content:interview_question/iq-quiet', 'star', NOW);
 mark.run('throwaway', 'content:interview_question/iq-quiet', 'up', NOW);
 // A member post's upvote shows on its detail page as on its card.
 mark.run('a1', 'content:experience/member.vvvvvvvvvvvv', 'up', NOW);
+// Old recommendations and engagement remain in the account database after retirement.
+mark.run('a1', 'content:guide/old-guide', 'curated', NOW);
+mark.run('a1', 'content:guide/old-guide', 'star', NOW);
 report.run('r1', 'a1', 'q:iq-new', 'acme', 'onsite', month, NOW);
 report.run('r2', 'a2', 'q:iq-new', '', '', month, NOW);
 // The coding question is reported as the judge problem it maps to; 20 people tried lc-146, 12 solved it.
@@ -115,7 +119,7 @@ for (let i = 0; i < 20; i++)
 void test('seniority filters and has a facet', async () => {
   assert.deepEqual(await slugs('type=questions&seniority=Senior'), ['iq-new']);
   assert.deepEqual(
-    (await list('type=questions')).facets.seniorities.map((f) => [f.value, f.n]).sort(),
+    (await list('type=questions')).facets.seniorities.sort((a, b) => a.value.localeCompare(b.value)).map((f) => [f.value, f.n]),
     [['Junior', 1], ['Senior', 1]],
   );
 });
@@ -144,6 +148,8 @@ void test('curated: teachers only, then a badge and a filter', async () => {
   assert.equal((await oj(teacher, 'POST', 'marks', { target: 'problem:lc-1', mark: 'curated', on: true })).status, 403);
   assert.equal((await oj(teacher, 'POST', 'marks', { target, mark: 'curated', on: true })).status, 200);
   assert.deepEqual(await slugs('type=questions&curated=1'), ['iq-quiet']);
+  for (const sort of ['new', 'popular', 'hot'])
+    assert.deepEqual(await slugs(`type=search&curated=1&sort=${sort}`), ['iq-quiet']);
   assert.equal((await list('type=questions')).items.find((c) => c.slug === 'iq-quiet')!.curated, true);
 });
 
@@ -177,7 +183,8 @@ void test('verified: member posts by authors with a verified address only', asyn
     `INSERT INTO experience_submissions(id,user_id,company_slug,title,role,rounds,result,interview_month,body,questions,status,review_note,reviewed_at,created_at)
      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   );
-  submit.run('vvvvvvvvvvvv', 'm-yes', 'amazon', 'Verified loop', 'SDE', '[]', null, month, 'x'.repeat(100), '[]', 'approved', '', NOW, NOW);
+  const original = 'My notes. [old](/en/library/guide/acme-swe) [question](/library/interview_question/iq-new)';
+  submit.run('vvvvvvvvvvvv', 'm-yes', 'amazon', 'Verified loop', 'SDE', '[]', null, month, original, '[]', 'approved', '', NOW, NOW);
   submit.run('nnnnnnnnnnnn', 'm-no', 'amazon', 'Unverified loop', 'SDE', '[]', null, month, 'x'.repeat(100), '[]', 'approved', '', NOW, NOW);
   const all = await list('type=experience');
   assert.ok(all.items.some((c) => c.slug === 'member.nnnnnnnnnnnn'));
@@ -190,7 +197,9 @@ void test('verified: member posts by authors with a verified address only', asyn
   const card = verified.items[0];
   await oj(teacher, 'POST', 'marks', { target: 'content:experience/member.vvvvvvvvvvvv', mark: 'curated', on: true });
   const url = new URL('http://localhost/api/content/item?type=experience&slug=member.vvvvvvvvvvvv');
-  const detail = (await (await handleContent(new Request(url), null, ['item'])).json()) as Card;
+  const detail = (await (await handleContent(new Request(url), null, ['item'])).json()) as Card & { body: string };
+  assert.equal(detail.body, 'My notes. [old](#) [question](/library/interview_question/iq-new)');
+  assert.equal(db.prepare('SELECT body FROM experience_submissions WHERE id=?').pluck().get('vvvvvvvvvvvv'), original);
   assert.equal(card.stats.ups, 1);
   assert.deepEqual(detail.stats, card.stats);
   assert.equal(detail.curated, true);

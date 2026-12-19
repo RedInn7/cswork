@@ -8,6 +8,7 @@ import { CodeTabs } from '@/components/code-tabs';
 import { CourseDiagram } from '@/components/course-diagram';
 import { RunInPlayground } from '@/components/run-in-playground';
 import { wholeProgram } from '@/lib/course-snippet';
+import { isRetiredContentUrl } from '@/lib/interview-content';
 import { playgroundLanguage } from '@/lib/playground-share';
 import remarkCodeTabs from '@/lib/remark-code-tabs';
 import remarkMoney from '@/lib/remark-money';
@@ -132,8 +133,10 @@ export function PublicLibraryMarkdown({
             <div className={className}>{children}</div>
           ),
         a: ({ node, href, children }) =>
-          // In-app views, the system design course's own chapters and a multiple-choice topic.
-          href?.startsWith('/?view=') || /^\/(?:system-design(?:\/[a-z0-9-]+)?|oa\/mcq\?topic=[a-z]+)$/.test(href ?? '') ? (
+          // Preserve the author's words when a linked library page has been removed.
+          href && isRetiredContentUrl(href) ? (
+            <span>{children}</span>
+          ) : href?.startsWith('/?view=') || /^\/(?:system-design(?:\/[a-z0-9-]+)?|oa\/mcq\?topic=[a-z]+)$/.test(href ?? '') ? (
             <a href={href}>{children}</a>
           ) : safeLink(href) ? (
             <a href={safeLink(href)} rel={ugc ? 'ugc nofollow noopener noreferrer' : 'noopener noreferrer'}>

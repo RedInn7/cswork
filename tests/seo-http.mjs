@@ -23,9 +23,9 @@ const insert = db.prepare(
 );
 for (let i = 0; i < 26; i++) {
   insert.run(
-    'algorithm',
-    `algorithm-${String(i).padStart(2, '0')}`,
-    `Algorithm ${i}`,
+    'coding_question',
+    `question-${String(i).padStart(2, '0')}`,
+    `Question ${i}`,
     'Practice algorithms with worked examples.',
     '## A worked example\n\nUse a hash map to find the answer.\n\nMapping: [q1,q2](A1,A2)->R\n\n```js\nconst seen = new Map();\n```',
     1,
@@ -34,7 +34,7 @@ for (let i = 0; i < 26; i++) {
   );
 }
 insert.run(
-  'article',
+  'coding_question',
   'unlisted',
   'Unlisted sentinel',
   null,
@@ -44,7 +44,7 @@ insert.run(
   null,
 );
 insert.run(
-  'article',
+  'coding_question',
   'partial',
   'Partial sentinel',
   null,
@@ -54,7 +54,7 @@ insert.run(
   null,
 );
 insert.run(
-  'article',
+  'coding_question',
   'duplicate',
   'Duplicate sentinel',
   null,
@@ -73,6 +73,9 @@ insert.run(
   0,
   null,
 );
+const retired = ['algorithm', 'concept', 'article', 'cheatsheet', 'guide'];
+for (const type of retired)
+  insert.run(type, 'former', 'Retired sentinel', null, 'Archived resource.', 1, 0, null);
 db.close();
 // The OA sitemap shard reads published judge versions from the app database.
 const appDb = new Database(join(dir, 'app.sqlite'));
@@ -147,10 +150,10 @@ try {
   assert.match(await html('/ja', 200, {}), /<html lang="ja"[\s\S]*<title>[^<]*コーディングテスト/);
   assert.match(await html('/zh-Hant', 200, {}), /<html lang="zh-Hant"[\s\S]*<title>[^<]*演算法/);
   assert.match(
-    await html('/en/library/algorithm/algorithm-00', 200, {}),
-    /rel="canonical"[^>]*href="https:\/\/cswork.org\/en\/library\/algorithm\/algorithm-00"/,
+    await html('/en/library/coding_question/question-00', 200, {}),
+    /rel="canonical"[^>]*href="https:\/\/cswork.org\/en\/library\/coding_question\/question-00"/,
   );
-  await html('/en/library/article/missing', 404, {});
+  await html('/en/library/coding_question/missing', 404, {});
   assert.match(await html('/en/sitemap/1'), /<loc>https:\/\/cswork.org\/en\/acm-io<\/loc>/);
   // A first visit follows the browser's language; crawlers and returning readers stay put.
   const visit = (headers) => fetch(base + '/library', { redirect: 'manual', headers: { accept: 'text/html', ...headers } });
@@ -170,7 +173,8 @@ try {
   assert.match(english, /<title>Free LeetCode/);
   assert.match(chineseHome, /<title>免费刷题网站/);
   assert.match(chineseHome, /"isAccessibleForFree":true/);
-  for (const [from, to] of [['/?view=problems', '/'], ['/en?view=speedrun', '/en']]) {
+  for (const [from, to] of [['/?view=problems', '/'], ['/en?view=speedrun', '/en'],
+    ['/?view=resources&type=guide', '/'], ['/en?view=content&type=concept&slug=former', '/en']]) {
     const response = await fetch(base + from, { redirect: 'manual' });
     assert.equal(response.status, 308);
     assert.equal(new URL(response.headers.get('location'), base).href, base + to);
@@ -181,38 +185,42 @@ try {
   const workspace = await html('/?view=account');
   assert.match(workspace, /name="robots"[^>]*content="[^"]*noindex/);
   const catalog = await html('/library');
-  assert.match(catalog, /href="\/library\/algorithm\/algorithm-00"/);
+  assert.match(catalog, /href="\/library\/coding_question\/question-00"/);
   assert.match(catalog, /href="\/library\?page=2"/);
-  assert.doesNotMatch(catalog, /(?:Unlisted|Partial|Duplicate) sentinel/);
+  assert.doesNotMatch(catalog, /(?:Unlisted|Partial|Duplicate|Retired) sentinel/);
   const page2 = await html('/library?page=2');
   assert.match(
     page2,
     /rel="canonical"[^>]*href="https:\/\/cswork.org\/library\?page=2"/,
   );
-  const article = await html('/library/algorithm/algorithm-00');
-  assert.match(article, /<h1[^>]*>Algorithm 0<\/h1>/);
+  const article = await html('/library/coding_question/question-00');
+  assert.match(article, /<h1[^>]*>Question 0<\/h1>/);
   assert.match(
     article.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''),
     /Use a hash map to find the answer/,
   );
   assert.match(
     article,
-    /rel="canonical"[^>]*href="https:\/\/cswork.org\/library\/algorithm\/algorithm-00"/,
+    /rel="canonical"[^>]*href="https:\/\/cswork.org\/library\/coding_question\/question-00"/,
   );
   assert.match(
     article.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''),
     /\[q1,q2\]\(A1,A2\)/,
   );
   assert.doesNotMatch(article, /href="A1,A2"/);
-  for (const path of ['/library/guide/template-guide', '/library?type=guide']) {
-    assert.match(await html(path), /name="robots"[^>]*content="[^"]*noindex/);
+  for (const type of retired) {
+    await html(`/library/${type}/former`, 404);
+    await html(`/library?type=${type}`, 404);
+    assert.ok(!catalog.includes(`href="/library?type=${type}"`));
   }
+  await html('/library/guide/template-guide', 404);
   for (const path of [
-    '/library/article/unlisted',
-    '/library/article/partial',
-    '/library/article/duplicate',
-    '/library/article/missing',
+    '/library/coding_question/unlisted',
+    '/library/coding_question/partial',
+    '/library/coding_question/duplicate',
+    '/library/coding_question/missing',
     '/library?type=private',
+    '/library?view=recent&type=algorithm',
     '/library?page=99999',
   ])
     await html(path, 404);
@@ -228,12 +236,12 @@ try {
   }
   assert.match(
     allMaps,
-    /https:\/\/cswork.org\/library\/algorithm\/algorithm-00/,
+    /https:\/\/cswork.org\/library\/coding_question\/question-00/,
   );
   assert.match(allMaps, /https:\/\/cswork.org\/oa\/[a-z0-9-]+\/oa-[a-z0-9-]+</);
   assert.doesNotMatch(
     allMaps,
-    /article\/(?:unlisted|partial|duplicate)|guide\/template-guide|view=|localhost/,
+    /coding_question\/(?:unlisted|partial|duplicate)|library\/(?:guide|article|algorithm|cheatsheet|concept)\/|view=|localhost/,
   );
   // Static pages are listed before the library in the first shard.
   assert.match(allMaps, /<loc>https:\/\/cswork.org\/acm-io<\/loc>/);

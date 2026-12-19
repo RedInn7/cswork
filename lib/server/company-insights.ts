@@ -9,7 +9,7 @@ import { recentMemberExperiences } from './experience-submissions';
 import { ASKED, recentSince, reportCompanies } from './learner-cloud';
 import { oaLibrary } from './oa-library';
 import { oaReadyProblems } from './oa-judge';
-import { publicLibraryPath } from './public-library';
+import { publicLibraryPath, publicLibrarySelection, type PublicLibraryType } from './public-library';
 import { studyLibrarySummaries } from './study-library';
 
 /**
@@ -103,11 +103,6 @@ export function topProblems(max = 100, now = Date.now(), hidden: ReadonlySet<str
   }).slice(0, max);
 }
 
-// Written pages a library list links to: what public-library.ts serves, guides left out.
-const PUBLIC = `listed=1 AND partial=0 AND dup_of IS NULL AND trim(title)<>''
-  AND type IN ('algorithm','coding_question','interview_question','experience','concept','article','cheatsheet')
-  AND length(slug) BETWEEN 1 AND 300 AND slug NOT GLOB '*[^a-zA-Z0-9_-]*'`;
-
 /** /library?view=recent: library pages, approved member experiences and judgeable OA problems of the last `days`. */
 export async function recentAdditions(
   now = Date.now(),
@@ -118,16 +113,16 @@ export async function recentAdditions(
 ) {
   const since = now - days * DAY;
   const db = library();
-  // Hidden companies include the library spellings merged into them (lib/oa-company-brands.ts).
-  const where = `${PUBLIC} AND published_at>=?${hidden.size ? ` AND LOWER(COALESCE(company_slug,'')) NOT IN (${[...hidden].map(() => '?').join(',')})` : ''}`;
-  const args = [new Date(since).toISOString().slice(0, 10), ...hidden];
+  const selection = publicLibrarySelection(hidden);
+  const where = `${selection.where} AND published_at>=?`;
+  const args = [...selection.args, new Date(since).toISOString().slice(0, 10)];
   const items = db
     ? (db
         .prepare(
           `SELECT type,slug,title,company_name AS company,published_at AS at FROM items
            WHERE ${where} ORDER BY published_at DESC, rowid DESC LIMIT 60`,
         )
-        .all(...args) as { type: string; slug: string; title: string; company: string | null; at: string }[])
+        .all(...args) as { type: PublicLibraryType; slug: string; title: string; company: string | null; at: string }[])
     : [];
   const counts = Object.fromEntries(
     db ? (db.prepare(`SELECT type, COUNT(*) AS n FROM items WHERE ${where} GROUP BY type`).all(...args) as { type: string; n: number }[]).map((r) => [r.type, r.n]) : [],

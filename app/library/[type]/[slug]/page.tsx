@@ -34,16 +34,11 @@ async function load(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props) {
   const item = await load(params);
-  return {
-    ...await pageMetadata({
-      title: item.title,
-      description: publicLibraryDescription(item),
-      path: publicLibraryPath(item.type, item.slug),
-    }),
-    ...(item.type === 'guide'
-      ? { robots: { index: false, follow: true } }
-      : {}),
-  };
+  return pageMetadata({
+    title: item.title,
+    description: publicLibraryDescription(item),
+    path: publicLibraryPath(item.type, item.slug),
+  });
 }
 
 /** An experience's self-reported outcome, rounds and interview month: labels, not rates. */

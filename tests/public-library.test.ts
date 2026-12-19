@@ -13,6 +13,8 @@ import Database from 'better-sqlite3';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  PUBLIC_LIBRARY_TYPES,
+  isPublicLibraryType,
   parsePublicLibraryQuery,
   publicLibraryList,
   publicLibraryItem,
@@ -29,6 +31,7 @@ register(
   import.meta.url,
 );
 const { PublicLibraryMarkdown } = await import('../app/library/markdown');
+const removed = ['algorithm', 'guide', 'article', 'concept', 'cheatsheet'];
 
 const folder = mkdtempSync(join(tmpdir(), 'cswork-public-library-'));
 const previousPath = process.env.CONTENT_DATABASE_PATH;
@@ -57,7 +60,7 @@ void test('missing public library is empty and never creates application or cont
     pages: 1,
   });
   assert.equal(publicLibraryList({ page: 2 }), null);
-  assert.equal(publicLibraryItem('algorithm', 'binary-search'), null);
+  assert.equal(publicLibraryItem('coding_question', 'binary-search'), null);
   assert.deepEqual(publicLibraryEntries(), []);
   assert.equal(publicLibraryCount(), 0);
   assert.equal(existsSync(process.env.DATABASE_PATH!), false);
@@ -66,14 +69,16 @@ void test('missing public library is empty and never creates application or cont
 
 void test('query validation rejects malformed types, repeated params, invalid and excessive pages', () => {
   assert.deepEqual(parsePublicLibraryQuery({}), { type: undefined, page: 1 });
-  assert.deepEqual(parsePublicLibraryQuery({ type: 'algorithm', page: '2' }), {
-    type: 'algorithm',
+  assert.deepEqual(parsePublicLibraryQuery({ type: 'coding_question', page: '2' }), {
+    type: 'coding_question',
     page: 2,
   });
   for (const params of [
     { type: 'constructor' },
     { type: 'course' },
-    { type: ['algorithm'] },
+    { type: ['coding_question'] },
+    ...removed.map((type) => ({ type })),
+    ...removed.map((type) => ({ type, view: 'recent' })),
     { page: ['1'] },
     ...['0', '-1', '1.5', 'NaN', '01', '10000000', '1e2', ''].map((page) => ({
       page,
@@ -83,13 +88,13 @@ void test('query validation rejects malformed types, repeated params, invalid an
   assert.equal(publicLibraryList({ page: -1 }), null);
   assert.equal(publicLibraryList({ page: Infinity }), null);
   assert.equal(
-    publicLibraryListPath({ type: 'algorithm', page: 1 }),
-    '/library?type=algorithm',
+    publicLibraryListPath({ type: 'coding_question', page: 1 }),
+    '/library?type=coding_question',
   );
   assert.equal(publicLibraryListPath({ page: 2 }), '/library?page=2');
   assert.equal(
-    publicLibraryPath('algorithm', 'binary-search'),
-    '/library/algorithm/binary-search',
+    publicLibraryPath('coding_question', 'binary-search'),
+    '/library/coding_question/binary-search',
   );
 });
 
@@ -103,7 +108,7 @@ void test('only complete, listed, nonduplicate public material is reachable and 
   );
   const add = (row: Record<string, unknown>) =>
     insert.run({
-      type: 'algorithm',
+      type: 'coding_question',
       slug: 'binary-search',
       title: 'Binary search',
       summary: 'Halve the range.',
@@ -126,7 +131,8 @@ void test('only complete, listed, nonduplicate public material is reachable and 
   add({ slug: 'paid-course', type: 'course' });
   add({ slug: '../unsafe' });
   add({ slug: 'broken-title', title: ' ' });
-  add({ slug: 'template-guide', type: 'guide' });
+  for (const type of removed) add({ type, slug: 'previously-listed' });
+  add({ slug: 'interview-report', type: 'experience' });
   add({
     slug: 'company-question',
     type: 'interview_question',
@@ -148,7 +154,8 @@ void test('only complete, listed, nonduplicate public material is reachable and 
     27,
   );
   assert.equal(publicLibraryList({ page: 3 }), null);
-  assert.equal(publicLibraryList({ type: 'algorithm', page: 1 })!.total, 25);
+  assert.deepEqual(Object.keys(PUBLIC_LIBRARY_TYPES).sort(), ['coding_question', 'experience', 'interview_question']);
+  assert.equal(publicLibraryList({ type: 'coding_question', page: 1 })!.total, 25);
   for (const slug of [
     'hidden',
     'partial',
@@ -157,15 +164,17 @@ void test('only complete, listed, nonduplicate public material is reachable and 
     'missing',
     "' OR 1=1--",
   ])
-    assert.equal(publicLibraryItem('algorithm', slug), null);
+    assert.equal(publicLibraryItem('coding_question', slug), null);
   assert.equal(publicLibraryItem('course', 'paid-course'), null);
+  for (const type of removed) {
+    assert.equal(isPublicLibraryType(type), false);
+    assert.equal(publicLibraryItem(type, 'previously-listed'), null);
+    // @ts-expect-error Previously valid filters must also fail when passed directly at runtime.
+    assert.equal(publicLibraryList({ type, page: 1 }), null);
+  }
+  assert.equal(publicLibraryList({ type: 'experience', page: 1 })!.total, 1);
   assert.equal(
-    publicLibraryItem('guide', 'template-guide')!.title,
-    'Binary search',
-  );
-  assert.equal(publicLibraryList({ type: 'guide', page: 1 })!.total, 1);
-  assert.equal(
-    publicLibraryItem('algorithm', 'lesson-00')!.body,
+    publicLibraryItem('coding_question', 'lesson-00')!.body,
     'Search a **sorted** array.',
   );
   assert.equal(
@@ -176,13 +185,12 @@ void test('only complete, listed, nonduplicate public material is reachable and 
     ...publicLibraryEntries(0, 20),
     ...publicLibraryEntries(20, 20),
   ];
-  assert.equal(entries.length, 26);
-  assert.equal(publicLibraryCount(), 26);
+  assert.equal(entries.length, 27);
+  assert.equal(publicLibraryCount(), 27);
+  assert.ok(!entries.some((entry) => removed.includes(entry.type)));
   assert.deepEqual(
     entries.map(({ type, slug }) => publicLibraryPath(type, slug)),
-    [...first.items, ...second.items]
-      .filter(({ type }) => type !== 'guide')
-      .map(({ type, slug }) => publicLibraryPath(type, slug)),
+    [...first.items, ...second.items].map(({ type, slug }) => publicLibraryPath(type, slug)),
   );
   assert.equal(entries[0].updatedAt, '2026-10-01');
   assert.equal(entries.at(-1)!.updatedAt, '2026-10-02');
@@ -195,8 +203,8 @@ void test('only complete, listed, nonduplicate public material is reachable and 
     publicLibraryItem('interview_question', 'company-question'),
     null,
   );
-  assert.equal(publicLibraryCount(), 25);
-  assert.equal(publicLibraryEntries().length, 25);
+  assert.equal(publicLibraryCount(), 26);
+  assert.equal(publicLibraryEntries().length, 26);
   assert.equal(publicLibraryList({ page: 1 })!.total, 26);
   assert.equal(existsSync(process.env.DATABASE_PATH!), false);
 });
@@ -218,38 +226,38 @@ void test('count cache reuses warm counts and invalidates on library replacement
     },
   );
   try {
-    assert.equal(publicLibraryCount(), 26);
-    assert.equal(publicLibraryCount(), 26);
+    assert.equal(publicLibraryCount(), 27);
+    assert.equal(publicLibraryCount(), 27);
     assert.equal(counts, 1);
     assert.equal(publicLibraryList({ page: 1 })!.total, 27);
     assert.equal(publicLibraryList({ page: 2 })!.total, 27);
+    assert.equal(counts, 1, 'sitemap and public lists share the same inclusion policy');
+    publicLibraryList({ type: 'interview_question', page: 1 });
+    publicLibraryList({ type: 'interview_question', page: 1 });
     assert.equal(counts, 2);
-    publicLibraryList({ type: 'guide', page: 1 });
-    publicLibraryList({ type: 'guide', page: 1 });
-    assert.equal(counts, 3);
     const originalNow = Date.now;
     const time = mock.method(Date, 'now', () => originalNow() + 16000);
     // Advancing time proves even an unchanged database gets a bounded freshness window.
     try {
       publicLibraryCount();
-      assert.equal(counts, 4);
+      assert.equal(counts, 3);
     } finally {
       time.mock.restore();
     }
     process.env.HIDDEN_COMPANIES = 'meta';
-    assert.equal(publicLibraryCount(), 25);
-    assert.equal(counts, 5);
+    assert.equal(publicLibraryCount(), 26);
+    assert.equal(counts, 4);
     const replacement = join(folder, 'replacement.sqlite');
     copyFileSync(path, replacement);
     const db = new Database(replacement);
     db.prepare('DELETE FROM items WHERE slug=?').run('lesson-00');
     db.close();
     renameSync(replacement, path);
-    assert.equal(publicLibraryCount(), 24);
-    assert.equal(counts, 6);
-    process.env.CONTENT_DATABASE_PATH = join(folder, 'content.sqlite');
     assert.equal(publicLibraryCount(), 25);
-    assert.equal(counts, 7);
+    assert.equal(counts, 5);
+    process.env.CONTENT_DATABASE_PATH = join(folder, 'content.sqlite');
+    assert.equal(publicLibraryCount(), 26);
+    assert.equal(counts, 6);
   } finally {
     prepare.mock.restore();
   }
@@ -258,7 +266,7 @@ void test('count cache reuses warm counts and invalidates on library replacement
 void test('server Markdown preserves non-link notation and exposes only supported links and images', () => {
   const html = renderToStaticMarkup(
     createElement(PublicLibraryMarkdown, {
-      body: '[q1,q2](A1,A2)->R [read](/?view=content&type=algorithm&slug=lesson-00) [external](https://example.test/read) [unsafe](javascript:alert) ![diagram](/content-assets/abc.png) ![remote](https://example.test/a.png)',
+      body: '[q1,q2](A1,A2)->R [read](/?view=content&type=coding_question&slug=lesson-00) [external](https://example.test/read) [unsafe](javascript:alert) ![diagram](/content-assets/abc.png) ![remote](https://example.test/a.png)',
       math: false,
     }),
   );
@@ -266,13 +274,26 @@ void test('server Markdown preserves non-link notation and exposes only supporte
   assert.doesNotMatch(html, /href="A1,A2"/);
   assert.match(
     html,
-    /href="\/\?view=content&amp;type=algorithm&amp;slug=lesson-00"/,
+    /href="\/\?view=content&amp;type=coding_question&amp;slug=lesson-00"/,
   );
   assert.match(html, /href="https:\/\/example.test\/read"/);
   assert.doesNotMatch(html, /href="javascript:/);
   assert.match(html, /src="\/content-assets\/abc.png"/);
   assert.doesNotMatch(html, /src="https:\/\/example.test\/a.png"/);
   assert.match(html, /\[Image: remote\]/);
+});
+
+void test('retired links preserve their visible text without reviving pages in Markdown', () => {
+  for (const type of removed) {
+    const html = renderToStaticMarkup(
+      createElement(PublicLibraryMarkdown, {
+        body: `[旧文](/?view=content&type=${type}&slug=old) [原页](/library/${type}/old) [分类](https://cswork.org/en/library?type=${type})`,
+        math: false,
+      }),
+    );
+    assert.equal(html.replace(/<[^>]+>/g, ''), '旧文 原页 分类');
+    assert.doesNotMatch(html, /href=/);
+  }
 });
 
 void test('search descriptions are plain text, bounded and fall back to the body', () => {
