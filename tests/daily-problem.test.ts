@@ -87,7 +87,12 @@ void test('the server source takes judgeable pools, names the company and finds 
 });
 
 void test('今日 OA 使用已有译名，优先保留题库提供的英文标题', () => {
-  const item = { id: 'oa-salesforce-29', title: '删除最少元素', difficulty: '中等', tags: [] };
+  const item = {
+    id: 'oa-salesforce-29',
+    title: '删除最少元素',
+    difficulty: '中等',
+    tags: [],
+  } satisfies ProblemSummary;
   const presets = [{ name: 'Salesforce', aliases: ['salesforce'] }];
   const even = Date.UTC(2026, 9, 14, 4);
   const daily = dailySource([item], presets).daily([], even);
