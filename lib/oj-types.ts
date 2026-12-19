@@ -489,17 +489,17 @@ export const ojImportSchema = z
         message:
           'SQL 题只能用 sql- 题号、仅 SQL 语言、exact 校验并放在 gomall/00-overview / SQL problems need a sql- id, SQL only, the exact checker and gomall/00-overview',
       });
-    // core- (Core Skills), bk- (book) and ml- (ML Coding) problems are free, publicly listed
+    // core- (Core Skills), bk- (book), ml- (ML Coding) and by- (保研机试) problems are free, publicly listed
     // tracks (lib/free-tracks.ts), so like the SQL track they stay in its home lesson.
     if (
-      /^(core|bk|rest|ml)-/.test(data.problem.id) &&
+      /^(core|bk|rest|ml|by)-/.test(data.problem.id) &&
       (data.problem.courseId !== 'gomall' || data.problem.lessonId !== '00-overview')
     )
       ctx.addIssue({
         code: 'custom',
         path: ['problem', 'id'],
         message:
-          'core- / bk- / rest- / ml- 题号只能用于 gomall/00-overview 里的 Core Skills 题、书题、REST API 题和 ML 题 / core-, bk-, rest- and ml- ids are for Core Skills, book, REST API and ML Coding problems in gomall/00-overview',
+          'core- / bk- / rest- / ml- / by- 题号只能用于 gomall/00-overview 里的 Core Skills 题、书题、REST API 题、ML 题和保研机试题 / core-, bk-, rest-, ml- and by- ids are for Core Skills, book, REST API, ML Coding and grad exam problems in gomall/00-overview',
       });
     // ml- problems (scripts/ml-coding/build.ts) import numpy, which the judge has once it has
     // pandas (lib/server/oj-problems.ts hides them until then): Python only, answers compared

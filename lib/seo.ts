@@ -268,6 +268,7 @@ export const SITEMAP_STATIC_ENTRIES: SitemapEntry[] = [
   { path: '/roadmap' },
   { path: '/almanac' },
   { path: '/core-skills' },
+  { path: '/baoyan' },
   ...ROUTE_SECTIONS.flatMap((s) => s.slugs.map((slug) => ({ path: `/topics/${slug}` }))),
   { path: guidePath() },
   ...GUIDE_CHAPTERS.map((chapter) => ({ path: guidePath(chapter.slug) })),

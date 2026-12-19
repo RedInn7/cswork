@@ -3931,10 +3931,10 @@ function AcceptedDialog({
   const beats = standing?.beats ?? null;
   const languageName =
     languages.find((item) => item.id === language)?.name ?? language;
-  const staticTrack = library === 'sql' || library === 'core' || library === 'ml';
+  const staticTrack = library === 'sql' || library === 'core' || library === 'ml' || library === 'by';
   const [next, setNext] = useState<NextStop | 'loading'>(() => {
     if (!staticTrack) return 'loading';
-    // The SQL, Core Skills and ML Coding tracks are static lists with no server collection:
+    // The SQL, Core Skills, ML Coding and 保研机试 tracks are static lists with no server collection:
     // the next unsolved problem, in the order the track's page remembered.
     const solved = new Set(activity?.map((item) => item.problem_id));
     const id = nextUnsolved(problemSequence(), problemId, solved);
