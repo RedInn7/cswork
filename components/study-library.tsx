@@ -5,7 +5,7 @@ import { rememberLibraryQuery, rememberProblemSequence } from '@/lib/problem-seq
 import { PracticeCalendar, usePracticeStats } from './practice-calendar';
 import { useCoveredDays } from './daily-goal';
 import { useStudyPlan, type PlanTodo } from './study-plan';
-import { RouteLine } from './route-line';
+import { RouteLine, stopCounts } from './route-line';
 import {
   askedText,
   routeStops,
@@ -28,6 +28,8 @@ import {
   ExternalLink,
   Search,
   Shuffle,
+  SlidersHorizontal,
+  CalendarDays,
   Star,
 } from 'lucide-react';
 import { Button } from './ui/button';
@@ -289,13 +291,15 @@ export function StudyLibrary({
   const [openedAt] = useState(Date.now);
   // Per-device preferences: a folded line and the sprint plan, whose daily
   // count (else the "n a day" picker) is today's target.
-  const [folded, setFolded] = useState(false);
-  const [celebrate, setCelebrate] = useState(false);
-  useEffect(() => {
+  const [moreFilters, setMoreFilters] = useState(false);
+  const [folded, setFolded] = useState(() => {
     try {
-      setFolded(localStorage.getItem('cswork:route:folded') === '1');
-    } catch {}
-  }, []);
+      return localStorage.getItem('cswork:route:folded') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [celebrate, setCelebrate] = useState(false);
   function changeFolded(value: boolean) {
     setFolded(value);
     try {
@@ -513,7 +517,7 @@ export function StudyLibrary({
   }
   const languageControl = (
     <label className="study-language">
-      {t('题面语言', 'Language')}
+      <span>{t('题面语言', 'Language')}</span>
       <select
         aria-label={t('题单语言', 'Collection language')}
         value={problemEnglish ? 'en' : 'zh'}
@@ -805,14 +809,21 @@ export function StudyLibrary({
   };
   // The control that moved focus unmounts; land on the stop, or on any stop the
   // stage lens leaves enabled.
-  const focusStop = (slug: string) =>
+  const focusStop = (slug: string) => {
+    if (folded) changeFolded(false);
     requestAnimationFrame(() => {
+      const picker = document.querySelector<HTMLSelectElement>('.bank-topic-picker');
+      if (picker?.offsetWidth) {
+        picker.focus();
+        return;
+      }
       const radio = document.getElementById(`route-stop-${slug}`);
       (radio instanceof HTMLInputElement && !radio.disabled
         ? radio
         : document.querySelector<HTMLInputElement>('.route-stops input:not(:disabled)')
       )?.focus();
     });
+  };
   const selectedStop = stops.find((stop) => stop.slug === section);
   const pips = (value?: string) => {
     const level = value === '进阶' ? 3 : value === '核心' ? 2 : value ? 1 : 0;
@@ -831,179 +842,116 @@ export function StudyLibrary({
     );
   };
   const kicker = !member || !data?.collection?.solved
-    ? t('始发站', 'First stop')
+    ? t('开始练习', 'Get started')
     : solvedAll && !next
       ? t('终点站', 'End of the line')
-      : t('下一站', 'Next stop');
+      : t('继续练习', 'Continue practicing');
   const remaining = currentStop ? currentStop.total - currentStop.solved : 0;
   const daysLeft = data?.collection
     ? Math.ceil((data.collection.total - data.collection.solved) / target)
     : 0;
 
+  const extraCount = [
+    status,
+    company,
+    stage,
+    band,
+    order,
+    list,
+    solvedMonth,
+  ].filter(Boolean).length;
   return (
-    <section className="study-library study-bank" lang={english ? 'en' : 'zh'}>
-      <header className="study-library-heading">
-        <div>
-          <h2>
-            <span className="route-roundel" aria-hidden="true">
-              500
-            </span>
-            {t('灵神题单精选', 'Ling’s Curated 500')}
-          </h2>
-          <p>
-            {t(
-              '35 个专题、500 道题，按顺序从基础练到进阶。由 cswork 从灵神题单中筛选编排。',
-              '35 topics and 500 problems in order, from fundamentals to advanced. Selected and ordered by cswork from Ling’s study lists.',
-            )}
-          </p>
-        </div>
-        {languageControl}
-      </header>
+    <section
+      className="study-library study-bank bank-home"
+      lang={english ? 'en' : 'zh'}
+    >
       {route && currentStop ? (
-        <div
+        <aside
+          aria-label={t('练习路线', 'Practice guide')}
           className="study-route"
-          data-folded={folded || undefined}
           data-member={member || undefined}
           aria-busy={roundBusy}
         >
-          <div className="route-announce">
-            <div className="route-stop-now">
-              <span className="route-led" aria-hidden="true">
-                {currentStop.code}
-              </span>
-              <span className="sr-only">
-                {t(`第 ${currentStop.index + 1} 站`, `Stop ${currentStop.index + 1}`)}
-              </span>
-              <div>
-                <p className="route-kicker">
-                  {kicker}
-                  {member && !!stats?.streak && (
-                    <span className="route-streak-chip">
-                      {t(`连续 ${stats.streak} 天`, `${stats.streak}-day streak`)}
-                    </span>
+          {member && (
+            <div className="route-announce">
+              <div className="route-stop-now">
+                <span className="route-led" aria-hidden="true">
+                  {currentStop.code}
+                </span>
+                <span className="sr-only">
+                  {t(
+                    `第 ${currentStop.index + 1} 站`,
+                    `Stop ${currentStop.index + 1}`,
                   )}
-                </p>
-                <h3 className="route-name">{stopName(currentStop)}</h3>
-                <p className="route-stop-count">
-                  {member
-                    ? t(
-                        `本站已通过 ${currentStop.solved} / ${currentStop.total}`,
-                        `${currentStop.solved} of ${currentStop.total} solved at this stop`,
-                      )
-                    : t(
-                        `本站共 ${currentStop.total} 道题`,
-                        `${currentStop.total} problems at this stop`,
-                      )}
-                  {member && remaining > 0 && remaining <= 3 && (
-                    <span className="route-to-go">
-                      {t(`还差 ${remaining} 题`, `${remaining} to go`)}
-                    </span>
-                  )}
-                </p>
+                </span>
+                <div>
+                  <p className="route-kicker">
+                    {kicker}
+                    {member && !!stats?.streak && (
+                      <span className="route-streak-chip">
+                        {t(
+                          `连续 ${stats.streak} 天`,
+                          `${stats.streak}-day streak`,
+                        )}
+                      </span>
+                    )}
+                  </p>
+                  <h3 className="route-name">{stopName(currentStop)}</h3>
+                  <p className="route-stop-count">
+                    {t(
+                      `本专题已通过 ${currentStop.solved} / ${currentStop.total}`,
+                      `${currentStop.solved} of ${currentStop.total} solved in this topic`,
+                    )}
+                    {remaining > 0 && remaining <= 3 && (
+                      <span className="route-to-go">
+                        {t(`还差 ${remaining} 题`, `${remaining} to go`)}
+                      </span>
+                    )}
+                  </p>
+                </div>
               </div>
-            </div>
-            {next && (
-              <div className="route-ticket">
-                <span className="study-number">{next.number}</span>
-                <strong>{problemEnglish ? next.titleEn || next.titleZh : next.titleZh || next.titleEn}</strong>
-                <span
-                  className="route-level study-level"
-                  data-level={next.difficulty.toLowerCase()}
-                >
-                  {difficultyName(next.difficulty)}
-                </span>
-                {pips(next.stage)}
-              </div>
-            )}
-            {daily && (
-              <div
-                className="route-ticket route-daily"
-                data-done={dailyDone || undefined}
-              >
-                <span className="route-daily-tag">
-                  <Star size={14} aria-hidden="true" />
-                  {t('今日一题', 'Daily problem')}
-                </span>
-                <strong>{problemEnglish ? daily.titleEn || daily.title : daily.title}</strong>
-                <span
-                  className="route-level study-level"
-                  data-level={daily.difficulty.toLowerCase()}
-                >
-                  {difficultyName(daily.difficulty)}
-                </span>
-                <a
-                  className="route-daily-go"
-                  // Guests get the public page: OA statements are open, LeetCode needs an account.
-                  href={
-                    member
-                      ? `/?${new URLSearchParams({ view: 'problem', problem: daily.id })}`
-                      : '/daily'
-                  }
-                  onClick={(event) => {
-                    if (!member || event.button || event.metaKey || event.ctrlKey || event.shiftKey)
-                      return;
-                    event.preventDefault();
-                    navigate('problem', { problem: daily.id });
-                  }}
-                >
-                  {dailyDone ? (
-                    <>
-                      <Check size={14} aria-hidden="true" />
-                      {t('已完成', 'Done')}
-                    </>
-                  ) : member ? (
-                    t('去做题', 'Solve it')
-                  ) : (
-                    t('查看', 'View')
-                  )}
-                </a>
-                <span className="route-daily-meta">
-                  {daily.kind === 'oa'
-                    ? t(`${daily.company?.name ?? ''} OA · 双号日练热门公司 OA`, `${daily.company?.name ?? ''} OA · even dates bring a hot company’s OA`)
-                    : t(
-                        `500 路 · ${topicName(daily.stop ?? '', true)} · 单号日练 500 路`,
-                        `Line 500 · ${topicName(daily.stop ?? '', false)} · odd dates ride Line 500`,
-                      )}
-                  {dailyRun > 0 && (
-                    <span className="route-daily-run">
-                      {t(`每日一题连续 ${dailyRun} 天`, `${dailyRun}-day daily streak`)}
-                    </span>
-                  )}
-                </span>
-              </div>
-            )}
-            <div className="route-actions">
-              {!member ? (
-                <Button
-                  className="route-cta"
-                  onClick={() =>
-                    window.dispatchEvent(new Event('cswork:auth-required'))
-                  }
-                >
-                  {t('登录后上车', 'Sign in to board')}
-                </Button>
-              ) : nextProblemId || next ? (
-                <Button className="route-cta" onClick={startNext}>
-                  {tripDone
-                    ? t('再刷一题', 'One more problem')
-                    : t('开始下一题', 'Start next problem')}
-                </Button>
-              ) : solvedAll ? (
-                <Button
-                  className="route-cta"
-                  disabled={roundBusy || loading}
-                  onClick={() => void changeRound()}
-                >
-                  {t(`开始第 ${roundNumber + 1} 轮`, `Start round ${roundNumber + 1}`)}
-                </Button>
-              ) : null}
-              {member && (
+              {next && (
+                <div className="route-ticket">
+                  <span className="study-number">{next.number}</span>
+                  <strong>
+                    {problemEnglish
+                      ? next.titleEn || next.titleZh
+                      : next.titleZh || next.titleEn}
+                  </strong>
+                  <span
+                    className="route-level study-level"
+                    data-level={next.difficulty.toLowerCase()}
+                  >
+                    {difficultyName(next.difficulty)}
+                  </span>
+                  {pips(next.stage)}
+                </div>
+              )}
+              <div className="route-actions">
+                {nextProblemId || next ? (
+                  <Button className="route-cta" onClick={startNext}>
+                    {tripDone
+                      ? t('再刷一题', 'One more problem')
+                      : t('开始下一题', 'Start next problem')}
+                  </Button>
+                ) : solvedAll ? (
+                  <Button
+                    className="route-cta"
+                    disabled={roundBusy || loading}
+                    onClick={() => void changeRound()}
+                  >
+                    {t(
+                      `开始第 ${roundNumber + 1} 轮`,
+                      `Start round ${roundNumber + 1}`,
+                    )}
+                  </Button>
+                ) : null}
                 <div
                   className="route-today"
                   data-celebrate={(celebrate && tripDone) || undefined}
                 >
                   <span className="route-today-label">
-                    {t('今日行程', 'Today’s trip')}
+                    {t('今日进度', 'Today')}
                   </span>
                   {target ? (
                     <>
@@ -1033,18 +981,31 @@ export function StudyLibrary({
                         ? t('OA 日，不排练习题', 'OA day, no practice planned')
                         : sprint.plan?.days[0]?.event
                           ? sprint.plan.days[0].event.kind === 'oa'
-                            ? t(`${sprint.plan.days[0].event.company} OA 日，不排练习题`, `${sprint.plan.days[0].event.company} OA day, no practice planned`)
-                            : t(`${sprint.plan.days[0].event.company} 面试日，不排练习题`, `${sprint.plan.days[0].event.company} interview day, no practice planned`)
-                          : t('模拟 OA 日，不排练习题', 'Mock OA day, no practice planned')}
+                            ? t(
+                                `${sprint.plan.days[0].event.company} OA 日，不排练习题`,
+                                `${sprint.plan.days[0].event.company} OA day, no practice planned`,
+                              )
+                            : t(
+                                `${sprint.plan.days[0].event.company} 面试日，不排练习题`,
+                                `${sprint.plan.days[0].event.company} interview day, no practice planned`,
+                              )
+                          : t(
+                              '模拟 OA 日，不排练习题',
+                              'Mock OA day, no practice planned',
+                            )}
                     </span>
                   )}
                   {/* A sprint plan sets the count; its summary below says how. */}
                   {!sprint.plan?.daily && (
                     <label className="route-target">
-                      <span className="sr-only">{t('每日目标', 'Daily target')}</span>
+                      <span className="sr-only">
+                        {t('每日目标', 'Daily target')}
+                      </span>
                       <select
                         value={target}
-                        onChange={(event) => changeTarget(Number(event.target.value))}
+                        onChange={(event) =>
+                          changeTarget(Number(event.target.value))
+                        }
                       >
                         {[1, 2, 3, 5].map((n) => (
                           <option key={n} value={n}>
@@ -1057,83 +1018,976 @@ export function StudyLibrary({
                   <output className="sr-only" aria-live="polite">
                     {celebrate && tripDone
                       ? t(
-                          `今日行程完成：已通过 ${today} 题`,
+                          `今日目标完成，已通过 ${today} 题`,
                           `Today’s trip is done: ${today} solved`,
                         )
                       : ''}
                   </output>
                 </div>
+              </div>
+              {data?.collection && !solvedAll && !sprint.plan && (
+                <p className="route-pace">
+                  {t(
+                    `每天 ${target} 题，预计还需 ${daysLeft} 天。`,
+                    `At ${target} a day, about ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to finish.`,
+                  )}
+                </p>
               )}
+              {solvedAll && !next ? (
+                <p className="route-note">
+                  {t(
+                    `第 ${roundNumber} 轮的 ${data?.collection?.total} 道题已全部通过。`,
+                    `You solved all ${data?.collection?.total} problems in round ${roundNumber}.`,
+                  )}
+                </p>
+              ) : !next && !nextProblemId ? (
+                <p className="route-note">
+                  {t(
+                    '站内可提交的题目已全部通过，其余题目可前往 LeetCode 练习。',
+                    'You’ve solved every problem you can submit here. Practice the rest on LeetCode.',
+                  )}
+                </p>
+              ) : null}
             </div>
-            {member && data?.collection && !solvedAll && !sprint.plan && (
-              <p className="route-pace">
-                {t(
-                  `按每天 ${target} 题，约 ${daysLeft} 天到终点站。`,
-                  `At ${target} a day, about ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to the end of the line.`,
-                )}
-              </p>
-            )}
-            {!member ? null : solvedAll && !next ? (
-              <p className="route-note">
-                {t(
-                  `第 ${roundNumber} 轮的 ${data?.collection?.total} 道题已全部通过。`,
-                  `You solved all ${data?.collection?.total} problems in round ${roundNumber}.`,
-                )}
-              </p>
-            ) : !next && !nextProblemId ? (
-              <p className="route-note">
-                {t(
-                  '站内可提交的题目已全部通过，其余题目可前往 LeetCode 练习。',
-                  'You’ve solved every problem you can submit here. Practice the rest on LeetCode.',
-                )}
-              </p>
-            ) : null}
-          </div>
-          <div className="route-habit">
-            <PracticeCalendar
-              stats={stats}
-              signedIn={member}
-              target={target}
-              t={t}
-              lineTotal={data?.collection?.total}
-            />
-          </div>
-          <div className="route-line" id="route-line">
-            <div className="route-line-head">
-              <span className="route-head-stats">
-                {member && data?.collection ? (
+          )}
+          {daily && (
+            <div
+              className="route-ticket route-daily"
+              data-done={dailyDone || undefined}
+            >
+              <span className="route-daily-tag">
+                <CalendarDays size={17} aria-hidden="true" />
+                {t('今日一题', 'Daily problem')}
+              </span>
+              <strong>
+                {problemEnglish ? daily.titleEn || daily.title : daily.title}
+              </strong>
+              <span
+                className="route-level study-level"
+                data-level={daily.difficulty.toLowerCase()}
+              >
+                {difficultyName(daily.difficulty)}
+              </span>
+              <a
+                className="route-daily-go"
+                // Guests get the public page: OA statements are open, LeetCode needs an account.
+                href={
+                  member
+                    ? `/?${new URLSearchParams({ view: 'problem', problem: daily.id })}`
+                    : '/daily'
+                }
+                onClick={(event) => {
+                  if (
+                    !member ||
+                    event.button ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey
+                  )
+                    return;
+                  event.preventDefault();
+                  navigate('problem', { problem: daily.id });
+                }}
+              >
+                {dailyDone ? (
                   <>
-                    <span>
-                      {t(`第 ${roundNumber} 轮通过`, `Solved in round ${roundNumber}`)}
-                    </span>
-                    <strong>
-                      {data.collection.solved}
-                      <small> / {data.collection.total}</small>
-                    </strong>
-                    <span>
-                      {t(
-                        `已到站 ${stops.filter((stop) => stop.total && stop.solved >= stop.total).length} / ${stops.length}`,
-                        `${stops.filter((stop) => stop.total && stop.solved >= stop.total).length} of ${stops.length} stops complete`,
-                      )}
-                    </span>
+                    <Check size={14} aria-hidden="true" />
+                    {t('已完成', 'Done')}
                   </>
+                ) : member ? (
+                  t('去做题', 'Solve it')
                 ) : (
-                  <span>
+                  t('查看题目', 'View')
+                )}
+                {!dailyDone && <ArrowRight size={15} aria-hidden />}
+              </a>
+              <span className="route-daily-meta">
+                {daily.kind === 'oa'
+                  ? t(
+                      `${daily.company?.name ?? ''} OA`,
+                      `${daily.company?.name ?? ''} OA`,
+                    )
+                  : t(
+                      `500 路 · ${topicName(daily.stop ?? '', true)}`,
+                      `Line 500 · ${topicName(daily.stop ?? '', false)}`,
+                    )}
+                {dailyRun > 0 && (
+                  <span className="route-daily-run">
                     {t(
-                      `${stops.length} 站，${data?.collection?.total} 道题`,
-                      `${stops.length} stops, ${data?.collection?.total} problems`,
+                      `每日一题连续 ${dailyRun} 天`,
+                      `${dailyRun}-day daily streak`,
                     )}
                   </span>
                 )}
               </span>
+            </div>
+          )}
+        </aside>
+      ) : (
+        <output className="study-state route-loading">
+          {error
+            ? t('暂时无法加载', 'Unable to load right now')
+            : t('正在加载题目…', 'Loading problems…')}
+        </output>
+      )}
+      <div className="bank-feed">
+        <header className="study-library-heading">
+          <h2>{t('灵神题单精选', 'Ling’s Curated 500')}</h2>
+          {data?.collection && (
+            <span className="bank-totals">
+              {t(
+                `${stops.length} 个专题 · ${data.collection.total} 道题`,
+                `${stops.length} topics · ${data.collection.total} problems`,
+              )}
+            </span>
+          )}
+          {languageControl}
+        </header>
+        {roundNotice && (
+          <output className="study-round-feedback">
+            {roundNotice === 'created'
+              ? t(
+                  '新一轮已开启，之前的进度已保留。',
+                  'New round started. Your earlier progress is saved.',
+                )
+              : t(
+                  '已切换轮次，可继续这一轮的练习。',
+                  'Round switched. Continue practicing in this round.',
+                )}
+          </output>
+        )}
+        {roundError && (
+          <p className="study-round-feedback error-text" role="alert">
+            {t(
+              '更新失败，请重试。',
+              'Could not update your round. Please retry.',
+            )}{' '}
+            {t(roundError, englishMessage(roundError))}
+          </p>
+        )}
+        {syncOpen && data?.currentRound && (
+          <LeetcodeSyncPanel
+            rounds={data.rounds}
+            currentRoundId={data.activeRoundId}
+            onClose={() => setSyncOpen(false)}
+            onChanged={() => setRetry((value) => value + 1)}
+          />
+        )}
+        {member && (
+          <fieldset
+            className="study-browse"
+            aria-label={t('浏览方式', 'Browse by')}
+          >
+            <button
+              type="button"
+              aria-pressed={browse === 'line'}
+              onClick={() => setBrowse('line')}
+            >
+              {t('按专题', 'By topic')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={browse === 'contests'}
+              onClick={() => setBrowse('contests')}
+            >
+              {t('按周赛', 'By contest')}
+            </button>
+          </fieldset>
+        )}
+        {member && browse === 'contests' ? (
+          <ContestGrid
+            english={english}
+            onOpen={(problem) => {
+              if (problem.caseStatus === 'verified' && problem.judgeProblemId)
+                navigate('problem', { problem: problem.judgeProblemId });
+              else setSelected(problem.id);
+            }}
+          />
+        ) : (
+          <>
+            <fieldset className="study-filters" disabled={roundBusy}>
+              <legend className="sr-only">
+                {t('筛选题目', 'Filter problems')}
+              </legend>
+              <div className="study-search">
+                <Search size={17} />
+                <Input
+                  aria-label={t('搜索灵神题单', 'Search curated problems')}
+                  placeholder={t(
+                    '搜索题号或题目名称',
+                    'Search by number or title',
+                  )}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
+              <select
+                className="bank-topic-picker"
+                aria-label={t('选择专题', 'Choose topic')}
+                value={section}
+                onChange={(event) => selectStop(event.target.value)}
+              >
+                <option value="">{t('全部专题', 'All topics')}</option>
+                {stops.map((stop) => (
+                  <option
+                    key={stop.slug}
+                    value={stop.slug}
+                    disabled={
+                      !stopCounts(stop, stage).total && stop.slug !== section
+                    }
+                  >
+                    {stopName(stop)}
+                  </option>
+                ))}
+              </select>
+              <label>
+                <span className="sr-only">{t('难度', 'Difficulty')}</span>
+                <select
+                  value={difficulty}
+                  onChange={(event) => {
+                    setDifficulty(event.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">{t('全部难度', 'All difficulties')}</option>
+                  <option value="简单">{t('简单', 'Easy')}</option>
+                  <option value="中等">{t('中等', 'Medium')}</option>
+                  <option value="困难">{t('困难', 'Hard')}</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                className="bank-filter-toggle"
+                aria-expanded={moreFilters}
+                aria-controls="bank-filters"
+                onClick={() => setMoreFilters(!moreFilters)}
+              >
+                <SlidersHorizontal size={15} aria-hidden />
+                {t('筛选', 'Filters')}
+                {extraCount ? ` (${extraCount})` : ''}
+              </button>
+              <button
+                type="button"
+                className="study-pick-one"
+                title={t('随机一题', 'Pick one')}
+                disabled={picking}
+                onClick={pickOne}
+              >
+                <Shuffle size={15} aria-hidden="true" />{' '}
+                <span>{t('随机一题', 'Pick one')}</span>
+              </button>
+            </fieldset>
+            <div id="bank-filters" hidden={!moreFilters}>
+              <fieldset
+                className="study-filters bank-extra"
+                disabled={roundBusy}
+              >
+                <legend className="sr-only">
+                  {t('更多筛选', 'More filters')}
+                </legend>
+                <div
+                  className="route-stage"
+                  role="radiogroup"
+                  aria-labelledby="route-stage-label"
+                >
+                  <span id="route-stage-label">{t('阶段', 'Stage')}</span>
+                  {['', '基础', '核心', '进阶'].map((value) => (
+                    <label key={value || 'all'}>
+                      <input
+                        type="radio"
+                        name="route-stage"
+                        value={value}
+                        checked={stage === value}
+                        onChange={() => {
+                          setStage(value);
+                          setPage(1);
+                        }}
+                      />
+                      <span>
+                        {value ? stageNames[value] : t('全部', 'All')}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <label>
+                  {t('进度', 'Progress')}
+                  <select
+                    value={status}
+                    onChange={(event) => {
+                      setStatus(event.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="">{t('全部题目', 'All problems')}</option>
+                    {/* Round progress filters only mean something with an account. */}
+                    {member && (
+                      <>
+                        <option value="todo">
+                          {t('尚未通过', 'Not solved this round')}
+                        </option>
+                        <option value="solved">
+                          {t('已通过', 'Solved this round')}
+                        </option>
+                        <option value="attempted">
+                          {t('已尝试 · 未通过', 'Attempted · Not solved')}
+                        </option>
+                        <option value="not_started">
+                          {t('未开始', 'Not started')}
+                        </option>
+                        <option value="starred">
+                          {t('已收藏', 'Starred')}
+                        </option>
+                        <option value="redo">{t('待重做', 'To redo')}</option>
+                      </>
+                    )}
+                    <option value="ready">
+                      {t('可站内判题', 'Ready to submit')}
+                    </option>
+                  </select>
+                </label>
+                {!!data?.companies?.length && (
+                  <label>
+                    {t('公司', 'Company')}
+                    <select
+                      value={company}
+                      onChange={(event) => {
+                        setCompany(event.target.value);
+                        setPage(1);
+                      }}
+                    >
+                      <option value="">{t('全部公司', 'All companies')}</option>
+                      {data.companies.map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.name} ({c.count})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </fieldset>
+              <fieldset className="study-sorts" disabled={roundBusy}>
+                <legend className="sr-only">
+                  {t('排序与更多筛选', 'Order and more filters')}
+                </legend>
+                <label>
+                  {t('排序', 'Order')}
+                  <select
+                    value={
+                      !order
+                        ? ''
+                        : order === 'frequency'
+                          ? 'frequency'
+                          : `${order}:${dir}`
+                    }
+                    onChange={(event) => {
+                      const [value, way = 'asc'] =
+                        event.target.value.split(':');
+                      setSort(value);
+                      setDir(way);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="">{t('线路顺序', 'Line order')}</option>
+                    {company && (
+                      <option value="frequency">
+                        {t('该公司报告次数', 'Most reported here')}
+                      </option>
+                    )}
+                    <option value="rating:asc">
+                      {t('难度分 低→高', 'Rating, low to high')}
+                    </option>
+                    <option value="rating:desc">
+                      {t('难度分 高→低', 'Rating, high to low')}
+                    </option>
+                    <option value="difficulty:asc">
+                      {t('难度 易→难', 'Difficulty, easy first')}
+                    </option>
+                    <option value="difficulty:desc">
+                      {t('难度 难→易', 'Difficulty, hard first')}
+                    </option>
+                    <option value="acceptance:desc">
+                      {t('通过率 高→低', 'Acceptance, high to low')}
+                    </option>
+                    <option value="acceptance:asc">
+                      {t('通过率 低→高', 'Acceptance, low to high')}
+                    </option>
+                    <option value="number:asc">
+                      {t('题号 小→大', 'Number, ascending')}
+                    </option>
+                    <option value="number:desc">
+                      {t('题号 大→小', 'Number, descending')}
+                    </option>
+                  </select>
+                </label>
+                {order === 'frequency' && (
+                  <label>
+                    {t('报告时间', 'Reported in')}
+                    <select
+                      value={period}
+                      onChange={(event) => {
+                        setPeriod(reportWindow(event.target.value));
+                        setPage(1);
+                      }}
+                    >
+                      {[...REPORT_WINDOWS, 'all' as const].map((value) => (
+                        <option key={value} value={value}>
+                          {t(...WINDOW_NAMES[value])}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  {t('难度分', 'Rating')}
+                  <select
+                    value={band}
+                    onChange={(event) => {
+                      setBand(event.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="">{t('不限', 'Any')}</option>
+                    {BANDS.map((value) => {
+                      const [from, to] = value.split('-');
+                      return (
+                        <option key={value} value={value}>
+                          {from === '0'
+                            ? `< ${Number(to) + 1}`
+                            : to
+                              ? `${from}–${to}`
+                              : `≥ ${from}`}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+                {member && (lists.length > 0 || !!list) && (
+                  <label>
+                    {t('我的题单', 'My lists')}
+                    <select
+                      value={list}
+                      onChange={(event) => {
+                        setList(event.target.value);
+                        setPage(1);
+                      }}
+                    >
+                      <option value="">{t('全部', 'All')}</option>
+                      {list && !lists.some((l) => l.id === list) && (
+                        <option value={list}>
+                          {t('链接里的题单', 'The linked list')}
+                        </option>
+                      )}
+                      {lists.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {member && (
+                  <label>
+                    {t('通过月份', 'Solved in')}
+                    <input
+                      type="month"
+                      value={monthInput}
+                      max={thisMonth()}
+                      pattern="\d{4}-\d{2}"
+                      placeholder="YYYY-MM"
+                      onChange={(event) => {
+                        setMonthInput(event.target.value);
+                        setPage(1);
+                      }}
+                    />
+                  </label>
+                )}
+              </fieldset>
+            </div>
+            <output className="study-pick-message">{pickMessage}</output>
+            {selectedStop && (
+              <div className="route-selected">
+                <span className="route-code">{selectedStop.code}</span>
+                <strong>{stopName(selectedStop)}</strong>
+                {!!selectedStop.companies && (
+                  <span className="route-asked">
+                    {askedText(selectedStop, !english)}
+                  </span>
+                )}
+                {member ? (
+                  <span className="route-selected-count">
+                    {t(
+                      `已通过 ${selectedStop.solved} / ${selectedStop.total}`,
+                      `${selectedStop.solved} of ${selectedStop.total} solved`,
+                    )}
+                    <meter
+                      min={0}
+                      max={selectedStop.total || 1}
+                      value={selectedStop.solved}
+                      aria-hidden="true"
+                    />
+                    {selectedStop.total - selectedStop.solved > 0 &&
+                      selectedStop.total - selectedStop.solved <= 3 && (
+                        <span className="route-to-go">
+                          {t(
+                            `还差 ${selectedStop.total - selectedStop.solved} 题`,
+                            `${selectedStop.total - selectedStop.solved} to go`,
+                          )}
+                        </span>
+                      )}
+                  </span>
+                ) : (
+                  <span className="route-selected-count">
+                    {t(
+                      `本站 ${selectedStop.total} 道题`,
+                      `${selectedStop.total} problems at this stop`,
+                    )}
+                  </span>
+                )}
+                {selectedStop.stages && (
+                  <span className="route-selected-stages">
+                    {['基础', '核心', '进阶'].map((value) =>
+                      selectedStop.stages?.[value]?.total ? (
+                        <span key={value}>
+                          {stageNames[value]} {selectedStop.stages[value].total}
+                        </span>
+                      ) : null,
+                    )}
+                  </span>
+                )}
+                <span className="route-selected-actions">
+                  {member &&
+                    (() => {
+                      const resume = stale
+                        ? undefined
+                        : data?.items.find(
+                            (item) => canJudge(item) && !item.solved,
+                          );
+                      return resume ? (
+                        <Button
+                          onClick={() => {
+                            rememberProblemSequence(
+                              data!.items.flatMap((row) =>
+                                canJudge(row) ? [row.judgeProblemId!] : [],
+                              ),
+                            );
+                            navigate('problem', {
+                              problem: resume.judgeProblemId!,
+                            });
+                          }}
+                        >
+                          {t('从本站继续', 'Continue at this stop')}
+                        </Button>
+                      ) : null;
+                    })()}
+                  <button
+                    type="button"
+                    className="route-rating-sort"
+                    aria-pressed={order === 'rating'}
+                    onClick={() => {
+                      setSort(order === 'rating' ? '' : 'rating');
+                      setDir('asc');
+                      setPage(1);
+                    }}
+                  >
+                    {t('按难度分排序', 'Sort by rating')}
+                  </button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      const slug = section;
+                      selectStop('');
+                      focusStop(slug);
+                    }}
+                  >
+                    {t('回到全线', 'Show the whole line')}
+                  </Button>
+                </span>
+              </div>
+            )}
+            <div
+              className={
+                search || difficulty || extraCount || section
+                  ? 'study-result-summary'
+                  : 'sr-only'
+              }
+              aria-live="polite"
+            >
+              {loading
+                ? t('正在查找题目…', 'Finding problems…')
+                : error
+                  ? t('暂时无法加载', 'Unable to load right now')
+                  : !search &&
+                      !difficulty &&
+                      !stage &&
+                      !status &&
+                      !section &&
+                      !company &&
+                      !band &&
+                      !list &&
+                      !solvedMonth
+                    ? t(
+                        `全线共 ${data?.total || 0} 道题`,
+                        `${data?.total || 0} problems on the line`,
+                      )
+                    : section &&
+                        !search &&
+                        !difficulty &&
+                        !stage &&
+                        !status &&
+                        !company &&
+                        !band &&
+                        !list &&
+                        !solvedMonth
+                      ? t(
+                          `本站 ${data?.total || 0} 道题`,
+                          `${data?.total || 0} problems at this stop`,
+                        )
+                      : t(
+                          `共 ${data?.total || 0} 道题`,
+                          `${data?.total || 0} problems`,
+                        )}
+            </div>
+            {error ? (
+              <div className="study-state" role="alert">
+                <p>{t(error, englishMessage(error))}</p>
+                <Button
+                  variant="outline"
+                  onClick={() => setRetry((n) => n + 1)}
+                >
+                  {t('重新加载', 'Reload')}
+                </Button>
+              </div>
+            ) : loading && (!data || dataQuery !== currentQuery) ? (
+              // Background refreshes (window focus, judging polls) keep the current list;
+              // a new filter or page never shows the previous query's rows as if current.
+              <output className="study-state">
+                {t('正在加载题单…', 'Loading collection…')}
+              </output>
+            ) : !data?.items.length ? (
+              <div className="study-state">
+                <h3>{t('没有找到匹配的题目', 'No matching problems')}</h3>
+                <p>
+                  {t(
+                    '换个关键词，或清除筛选后再试。',
+                    'Try another search or clear your filters.',
+                  )}
+                </p>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setQuery('');
+                    setSearch('');
+                    setDifficulty('');
+                    setSection('');
+                    setStage('');
+                    setStatus('');
+                    setCompany('');
+                    setBand('');
+                    setList('');
+                    setMonthInput('');
+                    setPage(1);
+                  }}
+                >
+                  {t('清除筛选', 'Clear filters')}
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="study-list" aria-busy={loading}>
+                  {data.items.map((item, index) => {
+                    const slug = item.selection?.sectionSlug;
+                    const stop =
+                      lineOrder &&
+                      !section &&
+                      slug &&
+                      slug !== data.items[index - 1]?.selection?.sectionSlug
+                        ? stops.find((candidate) => candidate.slug === slug)
+                        : undefined;
+                    const isNext =
+                      member &&
+                      !!item.judgeProblemId &&
+                      item.judgeProblemId ===
+                        (nextProblemId ?? next?.judgeProblemId);
+                    return (
+                      <Fragment key={item.id}>
+                        {stop && (
+                          <h3 className="route-heading">
+                            <span className="route-code">{stop.code}</span>
+                            <span className="route-heading-name">
+                              {stopName(stop)}
+                            </span>
+                            {!!stop.companies && (
+                              <span className="route-asked">
+                                {askedText(stop, !english)}
+                              </span>
+                            )}
+                            <span className="route-count">
+                              {member ? (
+                                <>
+                                  {stop.solved}/{stop.total}
+                                  <meter
+                                    min={0}
+                                    max={stop.total || 1}
+                                    value={stop.solved}
+                                    aria-hidden="true"
+                                  />
+                                </>
+                              ) : (
+                                t(
+                                  `${stop.total} 道题`,
+                                  `${stop.total} problems`,
+                                )
+                              )}
+                            </span>
+                            {member &&
+                              stop.total - stop.solved > 0 &&
+                              stop.total - stop.solved <= 3 && (
+                                <span className="route-to-go">
+                                  {t(
+                                    `还差 ${stop.total - stop.solved} 题`,
+                                    `${stop.total - stop.solved} to go`,
+                                  )}
+                                </span>
+                              )}
+                            <button
+                              type="button"
+                              className="route-only"
+                              onClick={() => {
+                                selectStop(stop.slug);
+                                focusStop(stop.slug);
+                              }}
+                            >
+                              {t('只看本专题', 'Filter topic')}
+                            </button>
+                          </h3>
+                        )}
+                        <button
+                          type="button"
+                          className="study-row"
+                          data-next={isNext || undefined}
+                          data-progress={
+                            item.solved
+                              ? 'solved'
+                              : item.progressStatus || 'not_started'
+                          }
+                          onClick={() => {
+                            // Statements need an account; ask to sign in rather than open an empty page.
+                            if (!member) {
+                              window.dispatchEvent(
+                                new Event('cswork:auth-required'),
+                              );
+                              return;
+                            }
+                            if (canJudge(item)) {
+                              rememberProblemSequence(
+                                data.items.flatMap((row) =>
+                                  canJudge(row) ? [row.judgeProblemId!] : [],
+                                ),
+                              );
+                              navigate('problem', {
+                                problem: item.judgeProblemId!,
+                              });
+                            } else setSelected(item.id);
+                          }}
+                        >
+                          <span
+                            className="study-progress"
+                            data-progress={
+                              item.solved
+                                ? 'solved'
+                                : item.progressStatus || 'not_started'
+                            }
+                            title={
+                              item.solved
+                                ? t('已通过', 'Solved')
+                                : item.judging
+                                  ? t('判题中', 'Judging')
+                                  : item.progressStatus === 'attempted'
+                                    ? t('未通过', 'Not solved')
+                                    : t('未开始', 'Not started')
+                            }
+                          >
+                            {item.solved ? (
+                              <Check size={18} aria-hidden="true" />
+                            ) : item.judging ? (
+                              <Clock3 size={18} aria-hidden="true" />
+                            ) : item.progressStatus === 'attempted' ? (
+                              <Circle size={18} aria-hidden="true" />
+                            ) : null}
+                            <span className="sr-only">
+                              {item.solved
+                                ? t('已通过', 'Solved')
+                                : item.judging
+                                  ? t('判题中', 'Judging')
+                                  : item.progressStatus === 'attempted'
+                                    ? t('未通过', 'Not solved')
+                                    : t('未开始', 'Not started')}
+                            </span>
+                          </span>
+                          <span
+                            className="study-row-main"
+                            title={`${item.number}. ${title(item, problemEnglish)}`}
+                          >
+                            <strong>
+                              <span className="study-number">
+                                {item.number}.
+                              </span>{' '}
+                              {title(item, problemEnglish)}
+                              {isNext && (
+                                <span className="route-next-pill">
+                                  {t('下一题', 'Next')}
+                                </span>
+                              )}
+                              {item.starred && (
+                                <>
+                                  <Star
+                                    className="study-star"
+                                    size={14}
+                                    aria-hidden="true"
+                                  />
+                                  <span className="sr-only">
+                                    {t('（已收藏）', ' (starred)')}
+                                  </span>
+                                </>
+                              )}
+                            </strong>
+                            {pips(item.selection?.stage)}
+                            <RatingBadge
+                              rating={item.rating}
+                              english={english}
+                            />
+                            {!!item.companies?.length && (
+                              <CompanyMarks
+                                companies={item.companies}
+                                english={english}
+                              />
+                            )}
+                            {item.acceptance !== undefined && (
+                              <small className="study-acceptance">
+                                {t(
+                                  `通过率 ${item.acceptance}%`,
+                                  `${item.acceptance}% accepted`,
+                                )}
+                              </small>
+                            )}
+                            {!!item.importedSources?.length && (
+                              <small>
+                                {item.solvedLocally
+                                  ? t('本站通过 · ', 'Local AC · ')
+                                  : ''}
+                                {item.importedSources
+                                  .map((source) =>
+                                    source === 'cn'
+                                      ? t('力扣国区通过', 'LeetCode CN AC')
+                                      : t(
+                                          'LeetCode 美区通过',
+                                          'LeetCode US AC',
+                                        ),
+                                  )
+                                  .join(' · ')}
+                              </small>
+                            )}
+                          </span>
+                          <span
+                            className="study-level"
+                            data-level={item.difficulty.toLowerCase()}
+                          >
+                            {difficultyName(item.difficulty)}
+                          </span>
+                        </button>
+                      </Fragment>
+                    );
+                  })}
+                </div>
+                <nav
+                  className="study-pagination"
+                  aria-label={t('题单分页', 'Problem pagination')}
+                >
+                  <Button
+                    variant="outline"
+                    disabled={page <= 1}
+                    onClick={() => setPage((n) => n - 1)}
+                    aria-label={t('上一页', 'Previous page')}
+                  >
+                    <ChevronLeft size={16} />
+                    {t('上一页', 'Previous')}
+                  </Button>
+                  <span>
+                    {t(
+                      `第 ${data.page} / ${pages} 页`,
+                      `Page ${data.page} of ${pages}`,
+                    )}
+                  </span>
+                  <Button
+                    variant="outline"
+                    disabled={page >= pages}
+                    onClick={() => setPage((n) => n + 1)}
+                    aria-label={t('下一页', 'Next page')}
+                  >
+                    {t('下一页', 'Next')}
+                    <ChevronRight size={16} />
+                  </Button>
+                </nav>
+              </>
+            )}
+          </>
+        )}
+      </div>
+      {route && currentStop && (
+        <aside
+          aria-label={t('专题与进度', 'Topics and progress')}
+          className="bank-reference"
+          data-folded={folded || undefined}
+          aria-busy={roundBusy}
+        >
+          {member && (
+            <details className="bank-calendar">
+              <summary>
+                {t('刷题日历', 'Practice calendar')}
+                <ChevronDown size={16} aria-hidden />
+              </summary>
+              <div className="route-habit">
+                <PracticeCalendar
+                  stats={stats}
+                  signedIn={member}
+                  target={target}
+                  t={t}
+                  lineTotal={data?.collection?.total}
+                />
+              </div>
+            </details>
+          )}
+          <div className="route-line" id="route-line">
+            <div className="route-line-head">
+              <h3>{t('专题目录', 'Topics')}</h3>
+              {member && data?.collection && (
+                <span className="route-head-stats">
+                  <span>
+                    {t(
+                      `第 ${roundNumber} 轮通过`,
+                      `Solved in round ${roundNumber}`,
+                    )}
+                  </span>
+                  <strong>
+                    {data.collection.solved}
+                    <small> / {data.collection.total}</small>
+                  </strong>
+                  <span>
+                    {t(
+                      `已到站 ${stops.filter((stop) => stop.total && stop.solved >= stop.total).length} / ${stops.length}`,
+                      `${stops.filter((stop) => stop.total && stop.solved >= stop.total).length} of ${stops.length} stops complete`,
+                    )}
+                  </span>
+                </span>
+              )}
               {stops.some((stop) => stop.companies) && (
                 <span className="route-heat-key">
                   <i aria-hidden="true" />
-                  {t('热度点：面经出现越多越亮', 'Dots glow with interview reports')}
+                  {t('面经热度', 'Interview frequency')}
                 </span>
               )}
               <a className="route-graph-link" href="/roadmap">
-                {t('查看依赖图', 'Prerequisite graph')}
+                {t('学习路线图', 'Roadmap')}
               </a>
               {data?.currentRound && (
                 <details className="route-round">
@@ -1153,8 +2007,8 @@ export function StudyLibrary({
                     >
                       {data.rounds.map((round) => (
                         <option key={round.id} value={round.id}>
-                          {t(`第 ${round.number} 轮`, `Round ${round.number}`)} ·{' '}
-                          {round.solved}/{data.collection?.total || 500}
+                          {t(`第 ${round.number} 轮`, `Round ${round.number}`)}{' '}
+                          · {round.solved}/{data.collection?.total || 500}
                         </option>
                       ))}
                     </select>
@@ -1176,7 +2030,9 @@ export function StudyLibrary({
                       aria-expanded={syncOpen}
                       disabled={!LEETCODE_SYNC_AVAILABLE}
                       aria-describedby={
-                        LEETCODE_SYNC_AVAILABLE ? undefined : 'leetcode-sync-off'
+                        LEETCODE_SYNC_AVAILABLE
+                          ? undefined
+                          : 'leetcode-sync-off'
                       }
                       onClick={() => setSyncOpen((open) => !open)}
                     >
@@ -1215,14 +2071,14 @@ export function StudyLibrary({
                 )}
                 <span className="sr-only">
                   {folded
-                    ? t('展开线路图', 'Expand the line')
-                    : t('收起线路图', 'Collapse the line')}
+                    ? t('展开专题目录', 'Expand topics')
+                    : t('收起专题目录', 'Collapse topics')}
                 </span>
               </button>
             </div>
             <RouteLine
               stops={stops}
-              runs={route.runs}
+              folded={folded}
               currentSlug={currentSlug}
               selected={section}
               onSelect={selectStop}
@@ -1233,635 +2089,7 @@ export function StudyLibrary({
               disabled={roundBusy}
             />
           </div>
-        </div>
-      ) : (
-        <output className="study-state route-loading">
-          {error
-            ? t('暂时无法加载', 'Unable to load right now')
-            : t('正在读取线路…', 'Loading the line…')}
-        </output>
-      )}
-      {roundNotice && (
-        <output className="study-round-feedback">
-          {roundNotice === 'created'
-            ? t(
-                '新一轮已开启，之前的进度已保留。',
-                'New round started. Your earlier progress is saved.',
-              )
-            : t(
-                '已切换轮次，可继续这一轮的练习。',
-                'Round switched. Continue practicing in this round.',
-              )}
-        </output>
-      )}
-      {roundError && (
-        <p className="study-round-feedback error-text" role="alert">
-          {t('更新失败，请重试。', 'Could not update your round. Please retry.')}{' '}
-          {t(roundError, englishMessage(roundError))}
-        </p>
-      )}
-      {syncOpen && data?.currentRound && (
-        <LeetcodeSyncPanel
-          rounds={data.rounds}
-          currentRoundId={data.activeRoundId}
-          onClose={() => setSyncOpen(false)}
-          onChanged={() => setRetry((value) => value + 1)}
-        />
-      )}
-      {member && (
-        <div className="study-browse" role="group" aria-label={t('浏览方式', 'Browse by')}>
-          <button type="button" aria-pressed={browse === 'line'} onClick={() => setBrowse('line')}>
-            {t('按线路', 'By line')}
-          </button>
-          <button type="button" aria-pressed={browse === 'contests'} onClick={() => setBrowse('contests')}>
-            {t('按周赛', 'By contest')}
-          </button>
-        </div>
-      )}
-      {member && browse === 'contests' ? (
-        <ContestGrid
-          english={english}
-          onOpen={(problem) => {
-            if (problem.caseStatus === 'verified' && problem.judgeProblemId)
-              navigate('problem', { problem: problem.judgeProblemId });
-            else setSelected(problem.id);
-          }}
-        />
-      ) : (
-        // The line view; its children keep the indentation they had before the contest view.
-        <>
-      <fieldset className="study-filters" disabled={roundBusy}>
-        <legend className="sr-only">{t('筛选题目', 'Filter problems')}</legend>
-        <div className="study-search">
-          <Search size={17} />
-          <Input
-            aria-label={t('搜索灵神题单', 'Search curated problems')}
-            placeholder={t(
-              '搜索题号、中英文名称…',
-              'Search number or Chinese / English title…',
-            )}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <div
-          className="route-stage"
-          role="radiogroup"
-          aria-labelledby="route-stage-label"
-        >
-          <span id="route-stage-label">{t('阶段', 'Stage')}</span>
-          {['', '基础', '核心', '进阶'].map((value) => (
-            <label key={value || 'all'}>
-              <input
-                type="radio"
-                name="route-stage"
-                value={value}
-                checked={stage === value}
-                onChange={() => {
-                  setStage(value);
-                  setPage(1);
-                }}
-              />
-              <span>{value ? stageNames[value] : t('全部', 'All')}</span>
-            </label>
-          ))}
-        </div>
-        <label>
-          {t('难度', 'Difficulty')}
-          <select
-            value={difficulty}
-            onChange={(event) => {
-              setDifficulty(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('全部难度', 'All difficulties')}</option>
-            <option value="简单">{t('简单', 'Easy')}</option>
-            <option value="中等">{t('中等', 'Medium')}</option>
-            <option value="困难">{t('困难', 'Hard')}</option>
-          </select>
-        </label>
-        <label>
-          {t('进度', 'Progress')}
-          <select
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('全部题目', 'All problems')}</option>
-            {/* Round progress filters only mean something with an account. */}
-            {member && (
-              <>
-                <option value="todo">
-                  {t('尚未通过', 'Not solved this round')}
-                </option>
-                <option value="solved">
-                  {t('已通过', 'Solved this round')}
-                </option>
-                <option value="attempted">
-                  {t('已尝试 · 未通过', 'Attempted · Not solved')}
-                </option>
-                <option value="not_started">{t('未开始', 'Not started')}</option>
-                <option value="starred">{t('已收藏', 'Starred')}</option>
-                <option value="redo">{t('待重做', 'To redo')}</option>
-              </>
-            )}
-            <option value="ready">{t('可站内判题', 'Ready to submit')}</option>
-          </select>
-        </label>
-        {!!data?.companies?.length && (
-          <label>
-            {t('公司', 'Company')}
-            <select
-              value={company}
-              onChange={(event) => {
-                setCompany(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">{t('全部公司', 'All companies')}</option>
-              {data.companies.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name} ({c.count})
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <button
-          type="button"
-          className="study-pick-one"
-          disabled={picking}
-          onClick={pickOne}
-        >
-          <Shuffle size={15} aria-hidden="true" /> {t('随机一题', 'Pick one')}
-        </button>
-      </fieldset>
-      <fieldset className="study-sorts" disabled={roundBusy}>
-        <legend className="sr-only">{t('排序与更多筛选', 'Order and more filters')}</legend>
-        <label>
-          {t('排序', 'Order')}
-          <select
-            value={!order ? '' : order === 'frequency' ? 'frequency' : `${order}:${dir}`}
-            onChange={(event) => {
-              const [value, way = 'asc'] = event.target.value.split(':');
-              setSort(value);
-              setDir(way);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('线路顺序', 'Line order')}</option>
-            {company && (
-              <option value="frequency">
-                {t('该公司报告次数', 'Most reported here')}
-              </option>
-            )}
-            <option value="rating:asc">{t('难度分 低→高', 'Rating, low to high')}</option>
-            <option value="rating:desc">{t('难度分 高→低', 'Rating, high to low')}</option>
-            <option value="difficulty:asc">{t('难度 易→难', 'Difficulty, easy first')}</option>
-            <option value="difficulty:desc">{t('难度 难→易', 'Difficulty, hard first')}</option>
-            <option value="acceptance:desc">{t('通过率 高→低', 'Acceptance, high to low')}</option>
-            <option value="acceptance:asc">{t('通过率 低→高', 'Acceptance, low to high')}</option>
-            <option value="number:asc">{t('题号 小→大', 'Number, ascending')}</option>
-            <option value="number:desc">{t('题号 大→小', 'Number, descending')}</option>
-          </select>
-        </label>
-        {order === 'frequency' && (
-          <label>
-            {t('报告时间', 'Reported in')}
-            <select
-              value={period}
-              onChange={(event) => {
-                setPeriod(reportWindow(event.target.value));
-                setPage(1);
-              }}
-            >
-              {[...REPORT_WINDOWS, 'all' as const].map((value) => (
-                <option key={value} value={value}>
-                  {t(...WINDOW_NAMES[value])}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label>
-          {t('难度分', 'Rating')}
-          <select
-            value={band}
-            onChange={(event) => {
-              setBand(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">{t('不限', 'Any')}</option>
-            {BANDS.map((value) => {
-              const [from, to] = value.split('-');
-              return (
-                <option key={value} value={value}>
-                  {from === '0' ? `< ${Number(to) + 1}` : to ? `${from}–${to}` : `≥ ${from}`}
-                </option>
-              );
-            })}
-          </select>
-        </label>
-        {member && (lists.length > 0 || !!list) && (
-          <label>
-            {t('我的题单', 'My lists')}
-            <select
-              value={list}
-              onChange={(event) => {
-                setList(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">{t('全部', 'All')}</option>
-              {list && !lists.some((l) => l.id === list) && (
-                <option value={list}>{t('链接里的题单', 'The linked list')}</option>
-              )}
-              {lists.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {member && (
-          <label>
-            {t('通过月份', 'Solved in')}
-            <input
-              type="month"
-              value={monthInput}
-              max={thisMonth()}
-              pattern="\d{4}-\d{2}"
-              placeholder="YYYY-MM"
-              onChange={(event) => {
-                setMonthInput(event.target.value);
-                setPage(1);
-              }}
-            />
-          </label>
-        )}
-      </fieldset>
-      <p className="study-pick-message" role="status">
-        {pickMessage}
-      </p>
-      {selectedStop && (
-        <div className="route-selected">
-          <span className="route-code">{selectedStop.code}</span>
-          <strong>{stopName(selectedStop)}</strong>
-          {!!selectedStop.companies && (
-            <span className="route-asked">{askedText(selectedStop, !english)}</span>
-          )}
-          {member ? (
-            <span className="route-selected-count">
-              {t(
-                `已通过 ${selectedStop.solved} / ${selectedStop.total}`,
-                `${selectedStop.solved} of ${selectedStop.total} solved`,
-              )}
-              <meter
-                min={0}
-                max={selectedStop.total || 1}
-                value={selectedStop.solved}
-                aria-hidden="true"
-              />
-              {selectedStop.total - selectedStop.solved > 0 &&
-                selectedStop.total - selectedStop.solved <= 3 && (
-                  <span className="route-to-go">
-                    {t(
-                      `还差 ${selectedStop.total - selectedStop.solved} 题`,
-                      `${selectedStop.total - selectedStop.solved} to go`,
-                    )}
-                  </span>
-                )}
-            </span>
-          ) : (
-            <span className="route-selected-count">
-              {t(
-                `本站 ${selectedStop.total} 道题`,
-                `${selectedStop.total} problems at this stop`,
-              )}
-            </span>
-          )}
-          {selectedStop.stages && (
-            <span className="route-selected-stages">
-              {['基础', '核心', '进阶'].map((value) =>
-                selectedStop.stages?.[value]?.total ? (
-                  <span key={value}>
-                    {stageNames[value]} {selectedStop.stages[value].total}
-                  </span>
-                ) : null,
-              )}
-            </span>
-          )}
-          <span className="route-selected-actions">
-            {member &&
-              (() => {
-                const resume = stale
-                  ? undefined
-                  : data?.items.find((item) => canJudge(item) && !item.solved);
-                return resume ? (
-                  <Button
-                    onClick={() => {
-                      rememberProblemSequence(
-                        data!.items.flatMap((row) =>
-                          canJudge(row) ? [row.judgeProblemId!] : [],
-                        ),
-                      );
-                      navigate('problem', { problem: resume.judgeProblemId! });
-                    }}
-                  >
-                    {t('从本站继续', 'Continue at this stop')}
-                  </Button>
-                ) : null;
-              })()}
-            <button
-              type="button"
-              className="route-rating-sort"
-              aria-pressed={order === 'rating'}
-              onClick={() => {
-                setSort(order === 'rating' ? '' : 'rating');
-                setDir('asc');
-                setPage(1);
-              }}
-            >
-              {t('按难度分排序', 'Sort by rating')}
-            </button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                const slug = section;
-                selectStop('');
-                focusStop(slug);
-              }}
-            >
-              {t('回到全线', 'Show the whole line')}
-            </Button>
-          </span>
-        </div>
-      )}
-      <div className="study-result-summary" aria-live="polite">
-        {loading
-          ? t('正在查找题目…', 'Finding problems…')
-          : error
-            ? t('暂时无法加载', 'Unable to load right now')
-            : !search && !difficulty && !stage && !status && !section && !company && !band && !list && !solvedMonth
-              ? t(
-                  `全线共 ${data?.total || 0} 道题`,
-                  `${data?.total || 0} problems on the line`,
-                )
-              : section && !search && !difficulty && !stage && !status && !company && !band && !list && !solvedMonth
-                ? t(
-                    `本站 ${data?.total || 0} 道题`,
-                    `${data?.total || 0} problems at this stop`,
-                  )
-                : t(`共 ${data?.total || 0} 道题`, `${data?.total || 0} problems`)}
-      </div>
-      {error ? (
-        <div className="study-state" role="alert">
-          <p>{t(error, englishMessage(error))}</p>
-          <Button variant="outline" onClick={() => setRetry((n) => n + 1)}>
-            {t('重新加载', 'Reload')}
-          </Button>
-        </div>
-      ) : loading && (!data || dataQuery !== currentQuery) ? (
-        // Background refreshes (window focus, judging polls) keep the current list;
-        // a new filter or page never shows the previous query's rows as if current.
-        <output className="study-state">
-          {t('正在加载题单…', 'Loading collection…')}
-        </output>
-      ) : !data?.items.length ? (
-        <div className="study-state">
-          <h3>{t('没有找到匹配的题目', 'No matching problems')}</h3>
-          <p>
-            {t(
-              '换个关键词，或清除筛选后再试。',
-              'Try another search or clear your filters.',
-            )}
-          </p>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setQuery('');
-              setSearch('');
-              setDifficulty('');
-              setSection('');
-              setStage('');
-              setStatus('');
-              setCompany('');
-              setBand('');
-              setList('');
-              setMonthInput('');
-              setPage(1);
-            }}
-          >
-            {t('清除筛选', 'Clear filters')}
-          </Button>
-        </div>
-      ) : (
-        <>
-          <div className="study-list" aria-busy={loading}>
-            {data.items.map((item, index) => {
-              const slug = item.selection?.sectionSlug;
-              const stop =
-                lineOrder && !section && slug && slug !== data.items[index - 1]?.selection?.sectionSlug
-                  ? stops.find((candidate) => candidate.slug === slug)
-                  : undefined;
-              const isNext =
-                !!item.judgeProblemId &&
-                item.judgeProblemId === (nextProblemId ?? next?.judgeProblemId);
-              return (
-                <Fragment key={item.id}>
-                  {stop && (
-                    <h3 className="route-heading">
-                      <span className="route-code">{stop.code}</span>
-                      <span className="route-heading-name">{stopName(stop)}</span>
-                      {!!stop.companies && (
-                        <span className="route-asked">{askedText(stop, !english)}</span>
-                      )}
-                      <span className="route-count">
-                        {member ? (
-                          <>
-                            {stop.solved}/{stop.total}
-                            <meter
-                              min={0}
-                              max={stop.total || 1}
-                              value={stop.solved}
-                              aria-hidden="true"
-                            />
-                          </>
-                        ) : (
-                          t(`${stop.total} 道题`, `${stop.total} problems`)
-                        )}
-                      </span>
-                      {member &&
-                        stop.total - stop.solved > 0 &&
-                        stop.total - stop.solved <= 3 && (
-                          <span className="route-to-go">
-                            {t(
-                              `还差 ${stop.total - stop.solved} 题`,
-                              `${stop.total - stop.solved} to go`,
-                            )}
-                          </span>
-                        )}
-                      <button
-                        type="button"
-                        className="route-only"
-                        onClick={() => {
-                          selectStop(stop.slug);
-                          focusStop(stop.slug);
-                        }}
-                      >
-                        {t('只看这一站', 'This stop only')}
-                      </button>
-                    </h3>
-                  )}
-                  <button
-                    type="button"
-                    className="study-row"
-                    data-next={isNext || undefined}
-                    data-progress={
-                      item.solved ? 'solved' : item.progressStatus || 'not_started'
-                    }
-                    onClick={() => {
-                      // Statements need an account; ask to sign in rather than open an empty page.
-                      if (!member) {
-                        window.dispatchEvent(new Event('cswork:auth-required'));
-                        return;
-                      }
-                      if (canJudge(item)) {
-                        rememberProblemSequence(
-                          data.items.flatMap((row) =>
-                            canJudge(row) ? [row.judgeProblemId!] : [],
-                          ),
-                        );
-                        navigate('problem', { problem: item.judgeProblemId! });
-                      } else setSelected(item.id);
-                    }}
-                  >
-                    <span
-                      className="study-progress"
-                      data-progress={
-                        item.solved
-                          ? 'solved'
-                          : item.progressStatus || 'not_started'
-                      }
-                      title={
-                        item.solved
-                          ? t('已通过', 'Solved')
-                          : item.judging
-                            ? t('判题中', 'Judging')
-                            : item.progressStatus === 'attempted'
-                              ? t('未通过', 'Not solved')
-                              : t('未开始', 'Not started')
-                      }
-                    >
-                      {item.solved ? (
-                        <Check size={18} aria-hidden="true" />
-                      ) : item.judging ? (
-                        <Clock3 size={18} aria-hidden="true" />
-                      ) : item.progressStatus === 'attempted' ? (
-                        <Circle size={18} aria-hidden="true" />
-                      ) : null}
-                      <span className="sr-only">
-                        {item.solved
-                          ? t('已通过', 'Solved')
-                          : item.judging
-                            ? t('判题中', 'Judging')
-                            : item.progressStatus === 'attempted'
-                              ? t('未通过', 'Not solved')
-                              : t('未开始', 'Not started')}
-                      </span>
-                    </span>
-                    <span
-                      className="study-row-main"
-                      title={`${item.number}. ${title(item, problemEnglish)}`}
-                    >
-                      <strong>
-                        {isNext && (
-                          <span className="route-next-pill">
-                            {t('下一题', 'Next')}
-                          </span>
-                        )}
-                        <span className="study-number">{item.number}.</span>{' '}
-                        {title(item, problemEnglish)}
-                        {item.starred && (
-                          <>
-                            <Star className="study-star" size={14} aria-hidden="true" />
-                            <span className="sr-only">{t('（已收藏）', ' (starred)')}</span>
-                          </>
-                        )}
-                      </strong>
-                      {pips(item.selection?.stage)}
-                      <RatingBadge rating={item.rating} english={english} />
-                      {!!item.companies?.length && (
-                        <CompanyMarks companies={item.companies} english={english} />
-                      )}
-                      {item.acceptance !== undefined && (
-                        <small className="study-acceptance">
-                          {t(`通过率 ${item.acceptance}%`, `${item.acceptance}% accepted`)}
-                        </small>
-                      )}
-                      {!!item.importedSources?.length && (
-                        <small>
-                          {item.solvedLocally
-                            ? t('本站通过 · ', 'Local AC · ')
-                            : ''}
-                          {item.importedSources
-                            .map((source) =>
-                              source === 'cn'
-                                ? t('力扣国区通过', 'LeetCode CN AC')
-                                : t('LeetCode 美区通过', 'LeetCode US AC'),
-                            )
-                            .join(' · ')}
-                        </small>
-                      )}
-                    </span>
-                    <span
-                      className="study-level"
-                      data-level={item.difficulty.toLowerCase()}
-                    >
-                      {difficultyName(item.difficulty)}
-                    </span>
-                  </button>
-                </Fragment>
-              );
-            })}
-          </div>
-          <nav
-            className="study-pagination"
-            aria-label={t('题单分页', 'Problem pagination')}
-          >
-            <Button
-              variant="outline"
-              disabled={page <= 1}
-              onClick={() => setPage((n) => n - 1)}
-              aria-label={t('上一页', 'Previous page')}
-            >
-              <ChevronLeft size={16} />
-              {t('上一页', 'Previous')}
-            </Button>
-            <span>
-              {t(
-                `第 ${data.page} / ${pages} 页`,
-                `Page ${data.page} of ${pages}`,
-              )}
-            </span>
-            <Button
-              variant="outline"
-              disabled={page >= pages}
-              onClick={() => setPage((n) => n + 1)}
-              aria-label={t('下一页', 'Next page')}
-            >
-              {t('下一页', 'Next')}
-              <ChevronRight size={16} />
-            </Button>
-          </nav>
-        </>
-      )}
-        </>
+        </aside>
       )}
     </section>
   );
