@@ -202,6 +202,13 @@ void test('report sources: listed rows only, dated by the interview else the pos
   // The bank's frequency order counts the window's reports only: both have two in all.
   const ids = (window: string) =>
     listStudyLibrary(new URLSearchParams({ company: 'amazon', sort: 'frequency', window })).items.map((i) => i.id);
-  assert.deepEqual(ids('3m'), ['lc-146', 'lc-3']);
+  // The bank reads the clock itself: pin it, or the 2026-09-01 report ages out of the 3-month window.
+  const clock = Date.now;
+  Date.now = () => NOW;
+  try {
+    assert.deepEqual(ids('3m'), ['lc-146', 'lc-3']);
+  } finally {
+    Date.now = clock;
+  }
   assert.deepEqual(ids('all'), listStudyLibrary(new URLSearchParams({ company: 'amazon' })).items.map((i) => i.id), 'ties keep the line order');
 });
