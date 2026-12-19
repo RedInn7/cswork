@@ -182,8 +182,7 @@ export function PrivacyDocument() {
                 Cookie 有效期为 90 天。
               </p>
               <p>
-                可随时通过右下角“Privacy /
-                隐私设置”撤回同意，停止后续统计并清除本网站的 Google Analytics
+                可随时通过页面底部的“隐私设置”撤回同意，停止后续统计并清除本网站的 Google Analytics
                 Cookie。之前已收集的数据不会因此自动删除；选择只保存在当前浏览器。详见{' '}
                 <a href="https://policies.google.com/privacy" rel="noreferrer">
                   Google 隐私政策
@@ -987,8 +986,8 @@ export function PrivacyDocument() {
                 signals are disabled. Analytics cookies expire after 90 days.
               </p>
               <p>
-                You can withdraw consent through “Privacy / 隐私设置” at the
-                bottom right. This stops future analytics and clears this site's
+                You can withdraw consent through “Privacy settings” at the
+                bottom of the page. This stops future analytics and clears this site's
                 Google Analytics cookies, but does not automatically delete
                 previously collected data. Your choice is stored in the current
                 browser only. See{' '}
