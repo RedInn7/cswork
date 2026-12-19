@@ -1,8 +1,6 @@
-// Pattern speedrun (?view=speedrun): name the Line 500 stop a problem belongs to.
+// Shared by the placement quiz (/placement): the Line 500 pool, stop codes and distractors.
 // Client-safe: only lib/route-stops, never the curated JSON.
 import { ROUTE_SECTIONS } from './route-stops';
-
-export const SPEEDRUN_SIZE = 10;
 
 export type SpeedrunPoolItem = {
   /** Judge problem id, the "Solve it" target. */
@@ -14,14 +12,6 @@ export type SpeedrunPoolItem = {
   section: string;
   reason: string;
   reasonEn: string;
-};
-export type SpeedrunQuestion = Omit<SpeedrunPoolItem, 'section'> & {
-  answer: string;
-  /** Four stop slugs in display order, the answer among them. */
-  choices: string[];
-  /** First statement paragraph, members only. */
-  excerptZh?: string;
-  excerptEn?: string;
 };
 
 const LINE = ROUTE_SECTIONS.flatMap((group, g) =>
@@ -52,26 +42,6 @@ export function distractors(slug: string, random: () => number) {
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 3)
     .map((stop) => stop.slug);
-}
-
-/** One round: distinct stops while they last, each with the answer and three stops from its group. */
-export function speedrunRound(
-  pool: readonly SpeedrunPoolItem[],
-  random: () => number = Math.random,
-  size = SPEEDRUN_SIZE,
-): SpeedrunQuestion[] {
-  const known = shuffle(
-    pool.filter((item) => position.has(item.section)),
-    random,
-  );
-  const seen = new Set<string>();
-  const fresh = known.filter((item) => !seen.has(item.section) && !!seen.add(item.section));
-  const picked = [...fresh, ...known.filter((item) => !fresh.includes(item))].slice(0, size);
-  return picked.map(({ section, ...item }) => ({
-    ...item,
-    answer: section,
-    choices: shuffle([section, ...distractors(section, random)], random),
-  }));
 }
 
 /** First prose paragraph of a Markdown statement, at most ~`max` characters. */

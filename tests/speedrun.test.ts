@@ -6,58 +6,8 @@ import {
   distractors,
   firstParagraph,
   groupIndex,
-  speedrunRound,
   stopCode,
-  type SpeedrunPoolItem,
 } from '../lib/speedrun';
-
-const slugs = ROUTE_SECTIONS.flatMap((g) => g.slugs);
-const item = (n: number, section: string): SpeedrunPoolItem => ({
-  id: `lc-${n}`,
-  number: n,
-  titleZh: `题 ${n}`,
-  titleEn: `Problem ${n}`,
-  section,
-  reason: '理由',
-  reasonEn: 'Reason',
-});
-// Three problems per stop, plus one with a stop the line does not know.
-const pool = [
-  ...slugs.flatMap((slug, i) => [item(i * 3, slug), item(i * 3 + 1, slug), item(i * 3 + 2, slug)]),
-  item(9999, 'not-a-stop'),
-];
-
-void test('a round has ten problems on ten different stops, each answer among four distinct choices', () => {
-  for (let seed = 1; seed <= 50; seed++) {
-    const round = speedrunRound(pool, seededRandom(seed));
-    assert.equal(round.length, 10);
-    assert.equal(new Set(round.map((q) => q.id)).size, 10);
-    assert.equal(new Set(round.map((q) => q.answer)).size, 10, 'distinct stops while they last');
-    for (const q of round) {
-      assert.ok(slugs.includes(q.answer), 'unknown stops never become questions');
-      assert.equal(q.choices.length, 4);
-      assert.equal(new Set(q.choices).size, 4);
-      assert.ok(q.choices.includes(q.answer));
-      assert.ok(q.choices.every((c) => slugs.includes(c)));
-      assert.equal('section' in q, false, 'the pool field is renamed, not duplicated');
-    }
-  }
-});
-
-void test('the answer is not always in the same slot', () => {
-  const slots = new Set<number>();
-  for (let seed = 1; seed <= 20; seed++)
-    for (const q of speedrunRound(pool, seededRandom(seed))) slots.add(q.choices.indexOf(q.answer));
-  assert.deepEqual([...slots].sort((a, b) => a - b), [0, 1, 2, 3]);
-});
-
-void test('a small pool repeats stops instead of coming up short, and an empty pool gives an empty round', () => {
-  const tiny = [item(1, 'dp-stock'), item(2, 'dp-stock'), item(3, 'bits-math')];
-  const round = speedrunRound(tiny, seededRandom(7));
-  assert.equal(round.length, 3);
-  assert.deepEqual(round.slice(0, 2).map((q) => q.answer).sort(), ['bits-math', 'dp-stock']);
-  assert.deepEqual(speedrunRound([], seededRandom(1)), []);
-});
 
 void test('distractors come from anywhere in the answer\'s group, borrowing the nearest outsiders only when it is small', () => {
   for (const group of ROUTE_SECTIONS.filter((g) => g.slugs.length >= 4))
