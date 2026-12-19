@@ -30,7 +30,7 @@
   display: flex;
   align-self: stretch;
   margin-inline-start: 14px;
-  gap: 21px;
+  gap: 24px;
 }
 .practice-links nav a {
   position: relative;
@@ -103,14 +103,18 @@
 }
 /* Account actions and localised labels don't have a fixed width. The drawer
    keeps every destination when the links lose room on the top bar. */
-@container practice-links (max-width: 645px) {
-  .practice-links nav:not(:lang(zh)) a:nth-child(n + 4) {
+@container practice-links (max-width: 580px) {
+  .practice-links nav:not(:lang(zh)) a:last-child {
     display: none;
   }
 }
 @container practice-links (max-width: 466px) {
-  .practice-links nav:not(:lang(zh)),
-  .practice-links nav a:nth-child(n + 4) {
+  .practice-links nav:not(:lang(zh)) {
+    display: none;
+  }
+}
+@container practice-links (max-width: 390px) {
+  .practice-links nav a:last-child {
     display: none;
   }
 }

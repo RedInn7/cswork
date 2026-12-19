@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { sqlite } from '@/db/sqlite';
 import { lcIdBySource } from '@/lib/company-tags';
 import { experienceColumns, experienceFacts, experienceFactsOf, MEMBER_FILTERS } from '@/lib/experience';
+import { INTERVIEW_CONTENT_TYPES as TYPES, isRetiredContentType, isRetiredContentUrl } from '@/lib/interview-content';
 import type { Person } from './auth';
 import { companyPractice } from './company-hub';
 import { memberExperiences, memberFacets, memberIdOf, memberItem, mergePage, type MemberSummary } from './experience-submissions';
@@ -13,19 +14,13 @@ import { ASKED, recentSince, VERIFIED } from './learner-cloud';
 import { acceptedPeople } from './problem-stats';
 
 /**
- * Read-only interview content library (questions, experiences, guides, concepts,
- * articles, cheatsheets, algorithm tutorials) built offline into its own SQLite file, separate
- * from user data. Replacing the file is picked up without a restart.
+ * Only interview questions and experiences are available through the content API.
+ * The read-only archive can also contain retired resources from older imports.
  */
-const TYPES = [
-  'coding_question', 'interview_question', 'experience', 'guide', 'concept',
-  'article', 'cheatsheet', 'algorithm',
-] as const;
 type ItemType = (typeof TYPES)[number];
 const GROUPS: Record<string, readonly ItemType[]> = {
   questions: ['coding_question', 'interview_question'],
-  // Site search (components/command-palette.tsx): every written page, not the programmatic guides.
-  search: TYPES.filter((t) => t !== 'guide'),
+  search: TYPES,
 };
 const PAGE = 20;
 const DAY = 86400000;
@@ -66,7 +61,6 @@ const row = (r: Record<string, unknown>) => ({
   slug: r.slug,
   title: r.title,
   summary: r.summary,
-  // Bilingual tutorials carry Chinese too; the client picks by site language.
   titleZh: r.title_zh ?? null,
   summaryZh: r.summary_zh ?? null,
   level: r.level ?? null,
@@ -231,8 +225,7 @@ function list(db: Database.Database, params: URLSearchParams) {
     args.push(result.slice(0, 40));
   }
   const text = (params.get('q') || '').trim().slice(0, 120);
-  // The index does not segment Chinese, so Chinese searches match titles, summaries and the
-  // Chinese text of tutorials by substring instead; every word has to appear.
+  // The index does not segment Chinese. Match every word against titles and summaries.
   const cjk = CJK.test(text);
   const q = cjk ? '' : ftsQuery(text);
   if (cjk) {
@@ -240,9 +233,9 @@ function list(db: Database.Database, params: URLSearchParams) {
     for (const word of text.split(/\s+/).slice(0, 6)) {
       const like = `%${word.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
       where.push(
-        `(i.title ${has} OR i.summary ${has} OR i.title_zh ${has} OR i.summary_zh ${has} OR (i.type = 'algorithm' AND i.extra ${has}))`,
+        `(i.title ${has} OR i.summary ${has} OR i.title_zh ${has} OR i.summary_zh ${has})`,
       );
-      args.push(like, like, like, like, like);
+      args.push(like, like, like, like);
     }
   }
   // curated=1: what teachers picked.
@@ -266,7 +259,7 @@ function list(db: Database.Database, params: URLSearchParams) {
   // Every card says whether it is curated and what learners did with it.
   const decorate = (item: Record<string, unknown>) => ({
     ...item,
-    curated: curated.has(`${item.type}/${item.slug}`),
+    curated: curated.has(`${String(item.type)}/${String(item.slug)}`),
     stats: engagementOf(item.type as string, item.slug as string, index).stats,
   });
   const reply = (items: Record<string, unknown>[], total: number) => ({
@@ -339,15 +332,12 @@ function list(db: Database.Database, params: URLSearchParams) {
             )
             .all(q, ...args) as Record<string, unknown>[]);
   } else {
-    // Tutorials read as a syllabus (core first, in the order they were written); experiences by
-    // when they happened (the interview's date, else the report's) unless ?sort=new; the rest newest first.
+    // Order experiences by interview date unless ?sort=new. Other lists use publication date.
     const byDate = types.length === 1 && types[0] === 'experience' && params.get('sort') !== 'new';
     const date = "COALESCE(json_extract(i.extra,'$.date'), substr(i.published_at,1,10))";
-    const order = types.includes('algorithm')
-      ? "i.level = 'advanced', i.rowid"
-      : byDate
-        ? `${date} DESC, i.published_at DESC, i.rowid DESC`
-        : 'i.published_at DESC, i.rowid DESC';
+    const order = byDate
+      ? `${date} DESC, i.published_at DESC, i.rowid DESC`
+      : 'i.published_at DESC, i.rowid DESC';
     total = (db.prepare(`SELECT COUNT(*) AS n FROM items i WHERE ${where.join(' AND ')}`).get(...args) as { n: number }).n;
     read = (limit, skip) =>
       skip >= total
@@ -368,6 +358,22 @@ function list(db: Database.Database, params: URLSearchParams) {
   return reply(items as Record<string, unknown>[], total + members.length);
 }
 
+// Old imports rewrote inline links in the body, translated body and FAQ answers.
+// Follow the importer's convention for unavailable links while preserving code examples.
+function publishedMarkdown(text: string) {
+  if (!text.includes('](')) return text;
+  return text
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .map((part, i) =>
+      i % 2
+        ? part
+        : part.replace(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (link, href) =>
+            isRetiredContentUrl(href) ? '](#)' : link,
+          ),
+    )
+    .join('');
+}
+
 function item(db: Database.Database, params: URLSearchParams) {
   const types = typesOf(params.get('type'));
   const slug = (params.get('slug') || '').slice(0, 300);
@@ -376,22 +382,18 @@ function item(db: Database.Database, params: URLSearchParams) {
     .get(...types, slug) as Record<string, unknown> | undefined;
   if (!found) throw new HttpError(404, '内容不存在');
   // Resolve related items we actually have, keeping their titles current.
-  const relations = (JSON.parse(found.relations as string) as { kind: string; slug: string; title?: string }[])
+  const kinds: Record<string, readonly ItemType[]> = {
+    question: GROUPS.questions,
+    experience: ['experience'],
+  };
+  const relations = (JSON.parse(found.relations as string) as { kind: string; slug: string }[])
+    .filter((rel) => Object.hasOwn(kinds, rel.kind))
     .slice(0, 40)
     .map((rel) => {
-      const kinds: Record<string, readonly ItemType[]> = {
-        question: GROUPS.questions,
-        experience: ['experience'],
-        guide: ['guide'],
-        concept: ['concept'],
-        algorithm: ['algorithm'],
-      };
-      const target = Object.hasOwn(kinds, rel.kind)
-        ? (db
-            // Unlisted duplicates still resolve: their page points at the kept copy.
-            .prepare(`SELECT type,slug,title,company_name,difficulty,json_extract(dup_of,'$.problem') AS problem FROM items WHERE type IN (${kinds[rel.kind].map(() => '?').join(',')}) AND slug=?`)
-            .get(...kinds[rel.kind], rel.slug) as Record<string, unknown> | undefined)
-        : undefined;
+      // Unlisted duplicates still resolve: their page points at the kept copy.
+      const target = db
+        .prepare(`SELECT type,slug,title,company_name,difficulty,json_extract(dup_of,'$.problem') AS problem FROM items WHERE type IN (${kinds[rel.kind].map(() => '?').join(',')}) AND slug=?`)
+        .get(...kinds[rel.kind], rel.slug) as Record<string, unknown> | undefined;
       // `problem`: the judge problem a related question can be practised on, if any.
       return target
         ? {
@@ -403,16 +405,26 @@ function item(db: Database.Database, params: URLSearchParams) {
     })
     .filter(Boolean);
   const extra = JSON.parse(found.extra as string);
+  if (typeof extra.bodyZh === 'string') extra.bodyZh = publishedMarkdown(extra.bodyZh);
+  if (Array.isArray(extra.faq))
+    for (const answer of extra.faq)
+      if (typeof answer?.a === 'string') answer.a = publishedMarkdown(answer.a);
+  let dupOf = found.dup_of ? JSON.parse(found.dup_of as string) : null;
+  if (
+    dupOf?.kind === 'prachub' &&
+    !db.prepare(`SELECT 1 FROM items WHERE id=? AND type IN (${TYPES.map(() => '?').join(',')})`).get(dupOf.id, ...TYPES)
+  )
+    dupOf = null;
   return {
     ...row(found),
-    curated: curatedItems().has(`${found.type}/${found.slug}`),
+    curated: curatedItems().has(`${String(found.type)}/${String(found.slug)}`),
     stats: engagementOf(found.type as string, found.slug as string).stats,
     ...(found.type === 'experience' ? experienceFactsOf(extra) : {}),
-    body: found.body,
+    body: publishedMarkdown(found.body as string),
     updatedAt: found.updated_at,
     extra,
     relations,
-    dupOf: found.dup_of ? JSON.parse(found.dup_of as string) : null,
+    dupOf,
     /** The judgeable LeetCode problem this coding question maps to (company-lc-map). */
     practice: (found.type === 'coding_question' && lcIdBySource.get(found.slug as string)) || null,
   };
@@ -420,10 +432,11 @@ function item(db: Database.Database, params: URLSearchParams) {
 
 function stats(db: Database.Database) {
   if (facetCache.has('stats')) return facetCache.get('stats');
+  const where = `listed=1 AND type IN (${TYPES.map(() => '?').join(',')})`;
   const counts = db
-    .prepare('SELECT type, COUNT(*) AS n FROM items WHERE listed=1 GROUP BY type')
-    .all() as { type: string; n: number }[];
-  const companies = (db.prepare('SELECT COUNT(DISTINCT company_slug) AS n FROM items WHERE listed=1').get() as { n: number }).n;
+    .prepare(`SELECT type, COUNT(*) AS n FROM items WHERE ${where} GROUP BY type`)
+    .all(...TYPES) as { type: string; n: number }[];
+  const companies = (db.prepare(`SELECT COUNT(DISTINCT company_slug) AS n FROM items WHERE ${where}`).get(...TYPES) as { n: number }).n;
   const built = (db.prepare("SELECT value FROM meta WHERE key='built_at'").get() as { value: string } | undefined)?.value;
   const result = { counts: Object.fromEntries(counts.map((c) => [c.type, c.n])), companies, updatedAt: built ?? null };
   facetCache.set('stats', result);
@@ -433,14 +446,17 @@ function stats(db: Database.Database) {
 export async function handleContent(request: Request, p: Person | null, path: string[]) {
   if (request.method !== 'GET') throw new HttpError(405, '只支持读取');
   await limitReader(request, p, 'content-read', 240);
-  const db = library();
   const params = new URL(request.url).searchParams;
   const [action] = path;
+  if (isRetiredContentType(params.get('type')) || isRetiredContentType(params.get('kind')))
+    throw new HttpError(404, '内容不存在');
+  const db = library();
   // A member's own experience (lib/server/experience-submissions.ts), library or not.
   if (action === 'item' && params.get('type') === 'experience' && memberIdOf(params.get('slug'))) {
     const found = await memberItem(db, params.get('slug')!, p);
     return json({
       ...found,
+      body: publishedMarkdown(found.body),
       curated: curatedItems().has(`experience/${found.slug}`),
       stats: engagementOf('experience', found.slug).stats,
     });

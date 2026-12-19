@@ -5,8 +5,8 @@ import { ROUTE_SECTIONS, STOP_NAMES } from './route-stops';
 /** [zh, en], the same order as STOP_NAMES (an array so the JSON type-checks without a cast). */
 export type Text = string[];
 export type Question = { q: Text; eg: Text; yes: string; no: string };
-/** A leaf names a Line 500 stop, why it fits, and optionally a content library algorithm tutorial. */
-export type Leaf = { stop: string; why: Text; tutorial?: string };
+/** A leaf names a Line 500 stop and explains why it fits. */
+export type Leaf = { stop: string; why: Text };
 export type FlowNode = Question | Leaf;
 export type Flowchart = { start: string; nodes: Record<string, FlowNode> };
 
@@ -33,12 +33,3 @@ export function questionOrder(chart: Flowchart = FLOWCHART) {
   visit(chart.start);
   return order;
 }
-
-/** Every algorithm tutorial slug the leaves point at. */
-export const tutorialSlugs = () => [
-  ...new Set(
-    Object.values(FLOWCHART.nodes).flatMap((node) =>
-      isLeaf(node) && node.tutorial ? [node.tutorial] : [],
-    ),
-  ),
-];

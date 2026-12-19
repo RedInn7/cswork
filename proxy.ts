@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isRetiredContentUrl } from '@/lib/interview-content';
 import { LANGUAGE_HEADER, languagePath, preferredLanguage, splitLanguagePath } from '@/lib/language';
 
 /**
@@ -9,6 +10,10 @@ import { LANGUAGE_HEADER, languagePath, preferredLanguage, splitLanguagePath } f
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const { language, path } = splitLanguagePath(pathname);
+  if (path === '/' && (request.method === 'GET' || request.method === 'HEAD') &&
+      isRetiredContentUrl('/' + search)) {
+    return NextResponse.redirect(new URL(languagePath(language ?? 'zh', '/'), request.url), 308);
+  }
   // Exact aliases only. Filters, invitations, account state and API requests keep their URLs.
   if (
     path === '/' &&

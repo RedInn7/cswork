@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existsSync } from 'node:fs';
-import Database from 'better-sqlite3';
 import {
   FLOWCHART,
   isLeaf,
   questionOrder,
   stopLabel,
-  tutorialSlugs,
   type Question,
 } from '../lib/pattern-flowchart';
 import { ROUTE_SECTIONS, STOP_NAMES } from '../lib/route-stops';
@@ -23,7 +20,7 @@ test('every edge lands on a node, every leaf on a real Line 500 stop', () => {
   for (const [id, node] of Object.entries(nodes)) {
     if (isLeaf(node)) {
       assert.ok(id.startsWith('to-') && Object.hasOwn(STOP_NAMES, node.stop) && stops.has(node.stop), id);
-      if (node.tutorial) assert.match(node.tutorial, /^[a-z0-9-]+$/, id);
+      assert.ok(!Object.hasOwn(node, 'tutorial'), id);
       continue;
     }
     assert.ok(id.startsWith('q-'), id);
@@ -90,19 +87,5 @@ test('every text is bilingual: Chinese first, English second', () => {
       assert.ok(CJK.test(zh), `${id} zh`);
       assert.ok(en.trim().length > 0 && !CJK.test(en), `${id} en`);
     }
-  }
-});
-
-// CI has no content library; locally: CONTENT_DATABASE_PATH=~/cswork-prachub/content.sqlite
-const path = process.env.CONTENT_DATABASE_PATH;
-test('leaf tutorials exist in the content library', { skip: !path || !existsSync(path) }, () => {
-  const db = new Database(path!, { readonly: true });
-  try {
-    const has = db.prepare(
-      "SELECT 1 FROM items WHERE type='algorithm' AND slug=? AND listed=1 AND partial=0 AND dup_of IS NULL",
-    );
-    for (const slug of tutorialSlugs()) assert.ok(has.get(slug), slug);
-  } finally {
-    db.close();
   }
 });

@@ -2,40 +2,41 @@ import Database from 'better-sqlite3';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { experienceFactsOf, type ExperienceFacts } from '@/lib/experience';
+import { INTERVIEW_CONTENT_TYPES } from '@/lib/interview-content';
 import { hiddenCompanySlugs } from '@/lib/oa-company-brands';
 
+export type PublicLibraryType = (typeof INTERVIEW_CONTENT_TYPES)[number];
 export const PUBLIC_LIBRARY_TYPES = {
-  algorithm: 'Algorithm tutorials',
   coding_question: 'Coding questions',
   interview_question: 'Interview questions',
   experience: 'Interview experiences',
-  guide: 'Interview guides',
-  concept: 'Computer science concepts',
-  article: 'Articles',
-  cheatsheet: 'Cheatsheets',
-} as const;
-export type PublicLibraryType = keyof typeof PUBLIC_LIBRARY_TYPES;
+} as const satisfies Record<PublicLibraryType, string>;
+export const PUBLIC_LIBRARY_TYPES_ZH = {
+  coding_question: '编程题',
+  interview_question: '面试题',
+  experience: '面经',
+} as const satisfies Record<PublicLibraryType, string>;
 export const PUBLIC_LIBRARY_PAGE_SIZE = 24;
 export const PUBLIC_LIBRARY_SITEMAP_SIZE = 45000;
-const typeNames = Object.keys(PUBLIC_LIBRARY_TYPES);
 const publicWhere = `listed=1 AND partial=0 AND dup_of IS NULL
-  AND type IN (${typeNames.map(() => '?').join(',')})
+  AND type IN (${INTERVIEW_CONTENT_TYPES.map(() => '?').join(',')})
   AND length(slug) BETWEEN 1 AND 300 AND slug NOT GLOB '*[^a-zA-Z0-9_-]*'
   AND trim(title)<>''`;
 
-function publicSelection(indexable = false) {
+/** One selection for public lists, detail pages, recent additions and the sitemap. */
+export function publicLibrarySelection(
+  hidden: ReadonlySet<string> = hiddenCompanySlugs(process.env.HIDDEN_COMPANIES || ''),
+) {
   // The import removes taken-down material before publication. Also honor current
   // company visibility when a deployment changes it before rebuilding the library,
   // including the library spellings merged into a hidden company (facebook under meta).
-  const hidden = [...hiddenCompanySlugs(process.env.HIDDEN_COMPANIES || '')];
   return {
     where:
       publicWhere +
-      (indexable ? " AND type<>'guide'" : '') +
-      (hidden.length
-        ? ` AND LOWER(COALESCE(company_slug,'')) NOT IN (${hidden.map(() => '?').join(',')})`
+      (hidden.size
+        ? ` AND LOWER(COALESCE(company_slug,'')) NOT IN (${[...hidden].map(() => '?').join(',')})`
         : ''),
-    args: [...typeNames, ...hidden],
+    args: [...INTERVIEW_CONTENT_TYPES, ...hidden],
   };
 }
 
@@ -56,7 +57,7 @@ export type PublicLibraryDetail = PublicLibraryItem & {
 };
 export type PublicLibraryQuery = { type?: PublicLibraryType; page: number };
 
-// Only one database snapshot and at most ten integer counts are retained. A
+// Only one database snapshot and one count per public type plus the total are retained. A
 // rebuilt/replaced library or changed visibility takes effect on the next read.
 const COUNT_TTL = 15000;
 let countCache: {
@@ -79,15 +80,11 @@ function refreshCountCache(path: string) {
     countCache = { key, expires: now + COUNT_TTL, values: new Map() };
 }
 
-function countItems(
-  db: Database.Database,
-  type?: PublicLibraryType,
-  indexable = false,
-) {
-  const key = indexable ? 'sitemap' : type || 'all';
+function countItems(db: Database.Database, type?: PublicLibraryType) {
+  const key = type || 'all';
   const cached = countCache?.values.get(key);
   if (cached !== undefined) return cached;
-  const selection = publicSelection(indexable);
+  const selection = publicLibrarySelection();
   const where = selection.where + (type ? ' AND type=?' : '');
   const args = type ? [...selection.args, type] : selection.args;
   const { total } = db
@@ -165,7 +162,7 @@ export function publicLibraryList(query: PublicLibraryQuery) {
       ? { items: [] as PublicLibraryItem[], total: 0, pages: 1 }
       : null,
     (db) => {
-      const selection = publicSelection();
+      const selection = publicLibrarySelection();
       const where = selection.where + (query.type ? ' AND type=?' : '');
       const args = query.type
         ? [...selection.args, query.type]
@@ -193,7 +190,7 @@ export function publicLibraryItem(
   if (!isPublicLibraryType(type) || !/^[a-zA-Z0-9_-]{1,300}$/.test(slug))
     return null;
   return readLibrary<PublicLibraryDetail | null>(null, (db) => {
-    const { where, args } = publicSelection();
+    const { where, args } = publicLibrarySelection();
     const item = db
       .prepare(`SELECT ${columns},company_slug AS companySlug,body,extra FROM items WHERE ${where}
       AND type=? AND slug=? LIMIT 1`)
@@ -217,7 +214,7 @@ export function publicLibraryItem(
 }
 
 export function publicLibraryCount(): number {
-  return readLibrary(0, (db) => countItems(db, undefined, true));
+  return readLibrary(0, (db) => countItems(db));
 }
 
 /** Deterministic bounded batches let the sitemap cover all entries without a giant allocation. */
@@ -236,7 +233,7 @@ export function publicLibraryEntries(
   return readLibrary(
     [] as Pick<PublicLibraryItem, 'type' | 'slug' | 'updatedAt'>[],
     (db) => {
-      const { where, args } = publicSelection(true);
+      const { where, args } = publicLibrarySelection();
       return db
         .prepare(`SELECT type,slug,COALESCE(updated_at,published_at) AS updatedAt FROM items
       WHERE ${where} ORDER BY type,slug LIMIT ? OFFSET ?`)

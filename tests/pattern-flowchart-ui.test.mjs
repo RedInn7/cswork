@@ -6,18 +6,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const { FlowchartWalk } = await import('../app/flowchart/walk.tsx');
 const { FLOWCHART, questionOrder } = await import('../lib/pattern-flowchart.ts');
-const tutorials = { 'binary-search': 'Binary Search' };
 
 test('without JavaScript the walk is hidden and the whole tree is an open, linked outline', () => {
-  const html = renderToStaticMarkup(createElement(FlowchartWalk, { zh: false, tutorials }));
+  const html = renderToStaticMarkup(createElement(FlowchartWalk, { zh: false }));
   assert.ok(/<section class="flow-walk" hidden=""/.test(html));
   assert.ok(/<details class="flow-outline" open=""/.test(html));
   assert.equal(html.match(/<li id="q-/g).length, questionOrder().length);
   assert.ok(html.includes('href="#q-design-lookup"'));
   assert.ok(html.includes('href="/?view=problems&amp;section=binary-search"'));
-  assert.ok(html.includes('href="/library/algorithm/binary-search"'));
-  // Tutorials the library does not have are not linked.
-  assert.ok(!html.includes('/library/algorithm/hash-table'));
+  assert.ok(!html.includes('/library/algorithm/'));
 });
 
 test('with JavaScript it walks one question at a time, with back, trail and restart', async () => {
@@ -27,7 +24,7 @@ test('with JavaScript it walks one question at a time, with back, trail and rest
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   const { createRoot } = await import('react-dom/client');
   const root = createRoot(document.getElementById('root'));
-  await act(async () => root.render(createElement(FlowchartWalk, { zh: true, tutorials })));
+  await act(async () => root.render(createElement(FlowchartWalk, { zh: true })));
   const { nodes, start } = FLOWCHART;
   const heading = () => document.getElementById('flow-now');
   const click = async (selector, index = 0) => {

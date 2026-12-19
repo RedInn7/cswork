@@ -54,11 +54,11 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.startsWith('/api/oj/library?collection=all')) return Response.json({ error: '请先登录' }, { status: 401 });
   if (u.startsWith('/api/oj/library?q=')) return Response.json({ items: [{ id: 'lc-1', number: 1, titleZh: '两数之和', titleEn: 'Two Sum', difficulty: '简单', judgeProblemId: 'lc-1' }, { id: 'lc-2', number: 2, titleEn: 'Not judgeable', judgeProblemId: null }] });
   if (u.startsWith('/api/oj/oa-library')) return Response.json({ items: [{ id: 'oa-acme-1', companySlug: 'acme', companyName: 'Acme', number: 1, title: 'Two Towers' }] });
-  if (u.startsWith('/api/content/list')) return Response.json({ items: [{ type: 'concept', slug: 'two-pointers', title: 'Two Pointers', partial: false }, { type: 'experience', slug: 'draft', title: 'Two rounds', partial: true, company: { name: 'Acme' } }] });
+  if (u.startsWith('/api/content/list')) return Response.json({ items: [{ type: 'concept', slug: 'withdrawn', title: 'Withdrawn', partial: false }, { type: 'coding_question', slug: 'two-pointers', title: 'Two Pointers', partial: false }, { type: 'experience', slug: 'draft', title: 'Two rounds', partial: true, company: { name: 'Acme' } }] });
   if (u.startsWith('/api/oj/reports/companies')) return Response.json({ items: [{ slug: 'two-sigma', name: 'Two Sigma' }] });
   if (u === '/api/oj/ai/ask') await gate;
   if (u === '/api/oj/ai/ask')
-    return Response.json({ text: 'Move both ends inward [1].', sources: [{ n: 1, title: 'Two Pointers', url: '/library/concept/two-pointers', type: 'concept' }], remaining: 9 });
+    return Response.json({ text: 'Move both ends inward [1].', sources: [{ n: 1, title: 'Two Pointers', url: '/library/coding_question/two-pointers', type: 'coding_question' }], remaining: 9 });
   return Response.json({ error: 'nope' }, { status: 404 });
 };
 const wait = (ms) => act(async () => new Promise((r) => setTimeout(r, ms)));
@@ -116,7 +116,8 @@ test('⌘K: merged results, keyboard selection, same-tab workspace navigation, A
   assert.equal(rows.at(-1).classList.contains('cmdk-ask'), true, 'Ask AI is the last row');
   assert.equal(document.querySelector('.cmdk-ask-note').textContent.includes('Anthropic'), true);
   const hrefs = rows.map((o) => o.getAttribute('href'));
-  assert.equal(hrefs.includes('/oa/acme/oa-acme-1') && hrefs.includes('/library/concept/two-pointers'), true);
+  assert.ok(!hrefs.some((url) => url?.includes('withdrawn')));
+  assert.equal(hrefs.includes('/oa/acme/oa-acme-1') && hrefs.includes('/library/coding_question/two-pointers'), true);
   assert.equal(hrefs.includes('/?view=content&type=experience&slug=draft'), true, 'partial pages open in the workspace');
   assert.equal(rows[0].getAttribute('aria-selected'), 'true');
   assert.equal(input.getAttribute('aria-activedescendant'), rows[0].id);
@@ -138,7 +139,7 @@ test('⌘K: merged results, keyboard selection, same-tab workspace navigation, A
   assert.deepEqual(ask.body, { question: 'two', locale: 'en', context: 'two pointers move inward' });
   const answer = document.querySelector('.cmdk-answer');
   assert.equal(answer.textContent.includes('Move both ends inward'), true);
-  assert.equal(document.querySelector('.cmdk-sources a').getAttribute('href'), '/library/concept/two-pointers');
+  assert.equal(document.querySelector('.cmdk-sources a').getAttribute('href'), '/library/coding_question/two-pointers');
   assert.equal(answer.textContent.includes('9 left today'), true);
 
   // One question at a time: Enter again while it is in flight sends nothing more.

@@ -48,6 +48,10 @@ source('determine-length-of-longest-unique-substring', { type: 'experience', lis
 source('implement-python-function-for-longest-unique-substring-length', { company: 'hush', name: 'Hush' });
 // The same slug as an experience: the coding question is the report.
 page('experience', '2020-01-01T00:00:00Z', { slug: 'implement-lru-cache-with-o-1-ops' });
+// Retired pages must be filtered before the recent list's 60-row limit, including from counts.
+for (const type of ['algorithm', 'guide', 'article', 'concept', 'cheatsheet']) {
+  for (let i = 0; i < 13; i++) page(type, '2026-10-13T00:00:00Z');
+}
 content.close();
 
 const { sqlite } = await import('../db/sqlite');

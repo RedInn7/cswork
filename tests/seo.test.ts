@@ -1,3 +1,4 @@
+import { isRetiredContentUrl, RETIRED_CONTENT_TYPES } from '../lib/interview-content';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -32,10 +33,27 @@ void test('首页链接使用可收录的语言路径，且不会推荐已下架
   assert.ok(links('zh-Hant').includes('/zh-Hant/topics/dp-foundations'));
   assert.ok(links('ja').includes('/ja/oa'));
   assert.ok(links('ja').includes('/en/topics/binary-search'));
-  assert.ok(!links('zh').includes('/library?type=guide'));
+  assert.ok(links('zh').includes('/library?type=coding_question'));
+  assert.ok(![...links('zh'), ...en].some(isRetiredContentUrl));
   for (const href of links('zh').filter((path) => path.startsWith('/lists/') || path.startsWith('/topics/'))) {
     assert.ok(SITEMAP_STATIC_ENTRIES.some(({ path }) => path === href), href);
   }
+});
+
+void test('学习资料旧链接包含多语言、栏目、正文和公开页，保留独立刷题与面试内容', () => {
+  for (const type of RETIRED_CONTENT_TYPES) {
+    for (const url of [
+      '/?view=resources',
+      '/en?type=' + type + '&view=content&slug=test',
+      '/library?type=' + type,
+      'https://cswork.org/zh-Hant/library/' + type + '/old',
+    ]) assert.equal(isRetiredContentUrl(url), true, url);
+  }
+  for (const url of [
+    '/library?type=experience', '/library/interview_question/ex', '/library/coding_question/x',
+    '/?view=problems&section=hash-counting', '/topics/binary-search',
+    '/?view=content&type=experience', 'https://another.example/library/article/test',
+  ]) assert.equal(isRetiredContentUrl(url), false, url);
 });
 
 test('page metadata uses one production canonical and matching social previews', () => {

@@ -15,23 +15,17 @@ const order = questionOrder();
 const number = new Map(order.map((id, i) => [id, String(i + 1).padStart(2, '0')] as const));
 const noop = () => () => {};
 
-/** Tutorial slug -> its title in the page language, for the tutorials the library has. */
-export type Tutorials = Record<string, string>;
-
 /** A leaf: the stop, why, and the ways on. On the board its name is the step's heading. */
 function Arrival({
   leaf,
   zh,
-  tutorials,
   heading,
 }: {
   leaf: Leaf;
   zh: boolean;
-  tutorials: Tutorials;
   heading?: React.Ref<HTMLHeadingElement>;
 }) {
   const stop = stopLabel(leaf.stop);
-  const tutorial = leaf.tutorial && Object.hasOwn(tutorials, leaf.tutorial) ? leaf.tutorial : '';
   const name = (
     <>
       <span className="flow-code" aria-hidden="true">
@@ -55,12 +49,6 @@ function Arrival({
         <a href={`/?view=problems&section=${encodeURIComponent(leaf.stop)}`}>
           {zh ? `去第 ${stop.code} 站刷题` : `Practice stop ${stop.code}`} <span aria-hidden="true">→</span>
         </a>
-        {tutorial && (
-          <a href={`/library/algorithm/${encodeURIComponent(tutorial)}`}>
-            {zh ? '教程：' : 'Tutorial: '}
-            {tutorials[tutorial]}
-          </a>
-        )}
       </p>
     </div>
   );
@@ -71,7 +59,7 @@ function Arrival({
  * outline. Without JavaScript the walk stays hidden and the outline is open; its answers are
  * in-page links, so it still works as a choose-your-path list.
  */
-export function FlowchartWalk({ zh, tutorials }: { zh: boolean; tutorials: Tutorials }) {
+export function FlowchartWalk({ zh }: { zh: boolean }) {
   const l = zh ? 0 : 1;
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [path, setPath] = useState([start]);
@@ -102,7 +90,7 @@ export function FlowchartWalk({ zh, tutorials }: { zh: boolean; tutorials: Tutor
             {isLeaf(node) ? (
               <>
                 <p className="flow-kicker">{zh ? '建议在这一站下车' : 'Get off at this stop'}</p>
-                <Arrival leaf={node} zh={zh} tutorials={tutorials} heading={heading} />
+                <Arrival leaf={node} zh={zh} heading={heading} />
               </>
             ) : (
               <>
@@ -185,7 +173,7 @@ export function FlowchartWalk({ zh, tutorials }: { zh: boolean; tutorials: Tutor
                         <dt>{choice === 'yes' ? yes : no}</dt>
                         <dd>
                           {isLeaf(target) ? (
-                            <Arrival leaf={target} zh={zh} tutorials={tutorials} />
+                            <Arrival leaf={target} zh={zh} />
                           ) : (
                             <a href={`#${q[choice]}`}>
                               <span aria-hidden="true">→ </span>Q{number.get(q[choice])}{' '}

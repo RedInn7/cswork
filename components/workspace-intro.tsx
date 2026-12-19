@@ -23,7 +23,7 @@ export function WorkspaceResources({ companies }: { companies: string[] }) {
   return (
     <nav
       className="bank-resources"
-      aria-label={t('公开学习资料', 'Public learning resources')}
+      aria-label={t('题库与面试准备', 'Practice and interview preparation')}
     >
       {groups.map(({ title, links }) => (
         <div key={title}>

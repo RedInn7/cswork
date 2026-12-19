@@ -4,21 +4,23 @@ import { JoinCommunity } from '../community-link';
 import { PaletteButton } from '@/components/command-palette';
 import { Suspense } from 'react';
 import { LibraryPageView } from './page-view';
+import { requestLocale } from '@/lib/server/locale';
 
-export default function LibraryLayout({
+export default async function LibraryLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const zh = (await requestLocale()) === 'zh';
   return (
-    <div className="public-library" lang="en">
+    <div className="public-library" lang={zh ? 'zh-CN' : 'en'}>
       <header className="public-library-header">
         <Link className="public-library-brand" href="/" prefetch={false}>
-          cswork<span> / library</span>
+          cswork<span> / {zh ? '面试' : 'Interviews'}</span>
         </Link>
         <PaletteButton className="public-library-search" />
         <Link href="/?view=problems" prefetch={false}>
-          Open practice workspace <span aria-hidden="true">↗</span>
+          {zh ? '去题库练习' : 'Open problem bank'} <span aria-hidden="true">↗</span>
         </Link>
       </header>
       <main className="public-library-main" id="main-content">
@@ -26,14 +28,14 @@ export default function LibraryLayout({
       </main>
       <footer className="public-library-footer">
         <Link href="/library" prefetch={false}>
-          Browse the library
+          {zh ? '面试题与面经' : 'Interview questions and experiences'}
         </Link>
         <Link href="/topics" prefetch={false}>
-          Code templates
+          {zh ? '代码模板' : 'Code templates'}
         </Link>
-        <JoinCommunity zh={false} />
+        <JoinCommunity zh={zh} />
         <Link href="/privacy" prefetch={false}>
-          Privacy
+          {zh ? '隐私说明' : 'Privacy'}
         </Link>
       </footer>
       {/* useSearchParams: no static-render bailout for the rest of the layout. */}
