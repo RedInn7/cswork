@@ -23,7 +23,7 @@ export const ROOT = 'content/baoyan';
 export const PACKAGES_FILE = `${ROOT}/packages.json`;
 export const TRACK_FILE = 'lib/content/baoyan.json';
 
-/** by-<school>-<year|na>-<stage>-<number>, e.g. by-pku-2025-camp-a; a college slug may precede the number (by-pku-2026-camp-ai-a). */
+/** by-<school>-<year|na>-<stage>-<number>, e.g. by-pku-2025-camp-a; a college slug may precede the number (by-pku-2026-camp-ist-a). */
 export const BAOYAN_ID = /^by-([a-z]+)-(\d{4}|na)-(camp|pre|sep|na)-([a-z0-9]+(?:-[a-z0-9]+)?)$/;
 
 export const STAGES = {

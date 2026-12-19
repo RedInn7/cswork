@@ -68,7 +68,7 @@ test('ids follow by-<school>-<year>-<stage>-<number> and match the manifest, gro
         assert.ok(existsSync(resolve(ROOT, id, file)), `${id}/${file}`);
     }
   }
-  for (const id of ['by-pku-2025-camp-a', 'by-thu-na-na-3', 'by-pku-2026-camp-ai-a', 'by-sjtu-2024-pre-12'])
+  for (const id of ['by-pku-2025-camp-a', 'by-thu-na-na-3', 'by-pku-2026-camp-ist-a', 'by-sjtu-2024-pre-12'])
     assert.match(id, BAOYAN_ID);
   for (const id of ['by-PKU-2025-camp-a', 'by-pku-25-camp-a', 'by-pku-2025-summer-a', 'by-pku-2025-camp', 'bk-pku-2025-camp-a'])
     assert.doesNotMatch(id, BAOYAN_ID);
