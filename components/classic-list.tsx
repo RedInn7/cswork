@@ -5,19 +5,19 @@ import '@/app/collection.css';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
   Check,
   ChevronDown,
   Circle,
   Clock3,
   ExternalLink,
-  Flame,
   Layers,
   ListTree,
   Search,
+  Shuffle,
   X,
 } from 'lucide-react';
 import { Button } from './ui/button';
+import { planArt } from './featured-plans';
 import { api } from '@/lib/types';
 import { useLocale } from '@/lib/i18n';
 import { englishMessage } from '@/lib/messages-en';
@@ -238,7 +238,10 @@ export function ClassicList({
     ).values(),
   ];
   const count = (items: ClassicItem[]) => {
-    const rows = unique(items);
+    // A reference-only book exercise with no judge and no tick cannot contribute to progress.
+    const rows = unique(items).filter(
+      (item) => item.number !== null || item.judgeProblemId,
+    );
     const manual = rows.filter((item) => !item.solved && complete(item)).length;
     return { total: rows.length, done: rows.filter(complete).length, manual };
   };
@@ -306,6 +309,14 @@ export function ClassicList({
     if (feed.current && feed.current.getBoundingClientRect().top < 72)
       feed.current.scrollIntoView({ block: 'start' });
   };
+  const pickOne = () => {
+    const rows =
+      feed.current?.querySelectorAll<HTMLAnchorElement>('a.study-row');
+    if (!rows?.length) return;
+    const row = rows[Math.floor(Math.random() * rows.length)];
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'center' });
+  };
   const title = english ? list.nameEn : list.nameZh;
   const topicName = (group: ClassicView['groups'][number]) =>
     english ? group.nameEn : group.nameZh;
@@ -315,13 +326,8 @@ export function ClassicList({
       className="study-library study-bank classic-list collection"
       lang={english ? 'en' : 'zh'}
     >
-      <header className="classic-board bank-cover">
+      <header className="classic-board" data-plan={planArt(slug)}>
         <div className="collection-kicker">
-          {slug === 'leetcode-hot-100' ? (
-            <Flame size={17} aria-hidden />
-          ) : (
-            <BookOpen size={16} aria-hidden />
-          )}
           {t('经典题单', 'Classic list')}
           {data && (
             <>
@@ -340,21 +346,15 @@ export function ClassicList({
         </div>
         <h1>{title}</h1>
         {data && (
-          <div className="collection-actions">
+          <div className="classic-lead collection-actions">
             {!signedIn ? (
               <Button
                 className="route-cta"
-                onClick={() =>
-                  window.dispatchEvent(new Event('cswork:auth-required'))
-                }
+                disabled={!visible.length}
+                onClick={pickOne}
               >
-                <span>
-                  {t('登录后同步', 'Sign in to sync')}
-                  <span className="collection-wide">
-                    {t('到所有设备', ' across devices')}
-                  </span>
-                </span>
-                <ArrowRight size={16} aria-hidden />
+                <Shuffle size={15} aria-hidden />
+                {t('随机一题', 'Pick one')}
               </Button>
             ) : data.nextProblemId ? (
               <Button

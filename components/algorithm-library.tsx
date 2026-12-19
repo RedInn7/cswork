@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { StudyLibrary } from './study-library';
 import { OaLibrary } from './oa-library';
+import { FeaturedPlans } from './featured-plans';
 import { ClassicList } from './classic-list';
 import { SqlTrack } from './sql-track';
 import { CoreSkills } from './core-skills';
@@ -152,6 +153,7 @@ export function AlgorithmLibrary(props: {
             : 'leetcode';
   return (
     <div className="algorithm-library">
+      {section === 'leetcode' && <FeaturedPlans navigate={props.navigate} />}
       <LibrarySwitch section={section} navigate={props.navigate} list={list} />
       {section === 'oa' ? (
         <OaLibrary navigate={props.navigate} />

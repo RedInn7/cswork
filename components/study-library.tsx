@@ -283,6 +283,21 @@ export function StudyLibrary({
   // unless the reader picks Chinese with the statement toggle.
   const english = siteLocale === 'en';
   const [problemEnglish, setProblemEnglish] = useState(true);
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const topicStrip = useRef<HTMLDivElement>(null);
+  // An external selection (URL, directory or picker) should also be visible on a narrow strip.
+  const topicCount = data?.collection?.sections.length;
+  useEffect(() => {
+    const strip = topicStrip.current;
+    const active = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!strip || !active || topicsOpen) return;
+    if (
+      active.offsetLeft < strip.scrollLeft ||
+      active.offsetLeft + active.offsetWidth > strip.scrollLeft + strip.clientWidth
+    ) {
+      strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+    }
+  }, [section, topicsOpen, topicCount, english, stage, browse]);
   const [copyMessage, setCopyMessage] = useState('');
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const t = (zh: string, en: string) => (english ? en : zh);
@@ -825,6 +840,11 @@ export function StudyLibrary({
     });
   };
   const selectedStop = stops.find((stop) => stop.slug === section);
+  const availableStops = stops.filter((stop) => stopCounts(stop, stage).total || stop === selectedStop);
+  const quickStops = availableStops.slice(0, english ? 5 : 6);
+  if (selectedStop && !quickStops.includes(selectedStop)) {
+    quickStops[quickStops.length - 1] = selectedStop;
+  }
   const pips = (value?: string) => {
     const level = value === '进阶' ? 3 : value === '核心' ? 2 : value ? 1 : 0;
     if (!level) return null;
@@ -1205,6 +1225,44 @@ export function StudyLibrary({
           />
         ) : (
           <>
+            {availableStops.length > 0 && (
+              <fieldset className="bank-topics" disabled={roundBusy}>
+                <legend className="sr-only">{t('按专题筛选', 'Filter by topic')}</legend>
+                <div id="bank-quick-topics" ref={topicStrip} data-expanded={topicsOpen || undefined}>
+                  <button
+                    type="button"
+                    aria-pressed={!section}
+                    onClick={() => selectStop('')}
+                  >
+                    {t('全部题目', 'All problems')}
+                  </button>
+                  {(topicsOpen ? availableStops : quickStops).map((stop) => (
+                    <button
+                      key={stop.slug}
+                      type="button"
+                      title={stopName(stop)}
+                      aria-pressed={section === stop.slug}
+                      onClick={() => selectStop(section === stop.slug ? '' : stop.slug)}
+                    >
+                      {t(stop.shortZh, stop.shortEn)}
+                      <span>{stopCounts(stop, stage).total}</span>
+                    </button>
+                  ))}
+                </div>
+                {availableStops.length > quickStops.length && (
+                  <button
+                    className="bank-expand-topics"
+                    type="button"
+                    aria-expanded={topicsOpen}
+                    aria-controls="bank-quick-topics"
+                    onClick={() => setTopicsOpen(!topicsOpen)}
+                  >
+                    {topicsOpen ? t('收起', 'Less') : t('展开', 'More')}
+                    <ChevronDown size={14} aria-hidden />
+                  </button>
+                )}
+              </fieldset>
+            )}
             <fieldset className="study-filters" disabled={roundBusy}>
               <legend className="sr-only">
                 {t('筛选题目', 'Filter problems')}
@@ -1215,7 +1273,7 @@ export function StudyLibrary({
                   aria-label={t('搜索灵神题单', 'Search curated problems')}
                   placeholder={t(
                     '搜索题号或题目名称',
-                    'Search by number or title',
+                    'Search number or title',
                   )}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}

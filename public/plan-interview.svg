@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none">
+  <defs>
+    <radialGradient id="shadow">
+      <stop stop-color="#3d4eff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#6357f4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="side" x1="1" y1="100" x2="120" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2638b9"/>
+      <stop offset=".49" stop-color="#5540ef"/>
+      <stop offset=".77" stop-color="#5e56ef"/>
+      <stop offset=".87" stop-color="#9a94ff"/>
+      <stop offset="1" stop-color="#5755e6"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="10" y1="5" x2="94" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#72e5ff"/>
+      <stop offset=".41" stop-color="#3d96ff"/>
+      <stop offset=".76" stop-color="#4f63fa"/>
+      <stop offset="1" stop-color="#6950fb"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="40" y1="0" x2="80" y2="102" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d2faff"/>
+      <stop offset=".48" stop-color="#73ceff"/>
+      <stop offset="1" stop-color="#8986ff"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="53" y1="40" x2="53" y2="83" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#d8f7ff"/>
+    </linearGradient>
+    <path id="symbol" d="m39 46-16 14 16 14m34-28 16 14-16 14M62 39 50 81"/>
+  </defs>
+  <ellipse cx="82" cy="138" rx="70" ry="12" fill="url(#shadow)"/>
+  <g transform="matrix(1 -.18 .065 1 16 36)">
+    <path fill="url(#side)" d="M6 19 100 1q5 0 10 4l7 6q5 4 5 12v70q0 16-16 16H23q-6 0-11-4l-7-6Q0 95 0 88Z"/>
+    <path d="M113 9q8 6 8 14v69q0 9-6 13" stroke="#b6b3ff" stroke-width="1.5" opacity=".68"/>
+    <rect x="1" y="1" width="110" height="99" rx="14" fill="url(#screen)" stroke="url(#bevel)" stroke-width="2"/>
+    <path d="M2 16A14 14 0 0 1 16 2h80a14 14 0 0 1 14 14v8H2Z" fill="#fff" opacity=".22"/>
+    <path d="M2 64V15Q2 2 15 2h92L50 46Q26 64 2 64Z" fill="#fff" opacity=".085"/>
+    <path d="M2 24h108" stroke="#fff" stroke-opacity=".39" stroke-width="1.5"/>
+    <circle cx="15" cy="13" r="3.1" fill="#fff"/>
+    <circle cx="26" cy="13" r="3.1" fill="#fff" opacity=".83"/>
+    <circle cx="37" cy="13" r="3.1" fill="#fff" opacity=".64"/>
+    <g stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#symbol" transform="translate(1.7 3.5)" stroke="#2630bf" opacity=".46"/>
+      <use href="#symbol" stroke="url(#ink)"/>
+    </g>
+    <path d="M2 43V16Q2 2 16 2h41" stroke="#e9fcff" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>
+  </g>
+</svg>
