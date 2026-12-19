@@ -165,6 +165,7 @@ export function Academy({ companies }: { companies: string[] }) {
     [error, setError] = useState(''),
     [view, setView] = useState('problems'),
     [bankMenuOpen, setBankMenuOpen] = useState(false),
+    [bankVisit, setBankVisit] = useState(0),
     [params, setParams] = useState<Record<string, string>>({}),
     [login, setLogin] = useState(false),
     [notificationOpen, setNotificationOpen] = useState(false);
@@ -204,6 +205,7 @@ export function Academy({ companies }: { companies: string[] }) {
       setBankMenuOpen(false);
       setParams(p);
       setView(p.view || 'problems');
+      if (!p.view || p.view === 'problems') setBankVisit((n) => n + 1);
       pageView();
     };
     sync();
@@ -242,6 +244,9 @@ export function Academy({ companies }: { companies: string[] }) {
   const navigate: Navigate = useCallback((next, extra = {}) => {
     setBankMenuOpen(false);
     setView(next);
+    // The bank writes filters with replaceState. Re-read them on navigation only,
+    // even when two consecutive history entries both point at the bank.
+    if (next === 'problems') setBankVisit((n) => n + 1);
     const home = next === 'problems' && !Object.keys(extra).length;
     setParams(home ? {} : { view: next, ...extra });
     history.pushState(
@@ -377,6 +382,7 @@ export function Academy({ companies }: { companies: string[] }) {
       case 'problems':
         return (
           <ProblemList
+            key={bankVisit}
             boot={boot}
             navigate={navigate}
             library={params.library}
