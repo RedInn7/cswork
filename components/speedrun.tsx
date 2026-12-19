@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, LogIn, RotateCcw, X, Zap } from 'lucide-react';
+import { ArrowRight, Check, CircleCheck, Keyboard, LockKeyhole, RotateCcw, X } from 'lucide-react';
 import { api, type Boot } from '@/lib/types';
 import { track } from '@/lib/analytics';
 import { useLocale, useT } from '@/lib/i18n';
@@ -11,6 +11,28 @@ import { groupIndex, stopCode, type SpeedrunQuestion } from '@/lib/speedrun';
 import { StatementMarkdown } from './statement-markdown';
 import type { Navigate } from './learning';
 import '@/app/speedrun.css';
+
+// The terminal from the workspace wordmark, mid-stride.
+function Runner() {
+  return (
+    <svg className="sr-runner" viewBox="0 0 166 96" fill="none" aria-hidden>
+      <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M30 86h85m8 0h13M8 42h20m-9-9h25m-16-8h8M12 50h6" opacity=".35" strokeWidth="2" />
+        <path d="m76 60-14 15-24-7M89 60l20 8 16-13M104 39q10 10 21-10M55 34q-15 0-21 14" strokeWidth="6" />
+        <g fill="var(--card)" strokeWidth="2.6">
+          <path d="M42 65q-9 3-11 12l-8-2q-6-3 5-18l7-2zM32 57l-8 16M118 57l7 9 9-7 8-1q6-1 4-6-3-6-14-3l-5-3zM123 63l11-8 11-1" />
+          <path d="M40 47q-4-6-10-3-6 1-6 7-2 7 6 9 6 2 9-4 6-3 1-9ZM34 51q-5-3-6 1M119 29q-3-4 1-9 2-5 8-4 7-1 8 6 5 7-4 11-8 5-13-4ZM128 24q-1 4 4 4" />
+        </g>
+        <g transform="rotate(10 80 37)">
+          <rect x="50" y="12" width="56" height="49" rx="11" fill="currentColor" strokeWidth="3" />
+          <rect x="56" y="8" width="55" height="49" rx="10" fill="#0e9d78" strokeWidth="2.8" />
+          <path d="M71 22l11 10-11 10m15 0h12" stroke="white" strokeWidth="4.8" />
+        </g>
+        <path d="M140 9v8m-4-4h8m4 16h5m-2.5-2.5v5" strokeWidth="2.2" />
+      </g>
+    </svg>
+  );
+}
 
 const BEST = 'cswork:speedrun:best';
 function readBest() {
@@ -92,12 +114,13 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
   }
 
   // 1-4 answer, Enter moves on. Buttons and fields keep their own keys.
-  // ponytail: re-subscribes after every render so the handler sees current state.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      if (target?.closest?.(
+        'input, textarea, select, [contenteditable="true"], [role="dialog"], .analytics-panel',
+      )) return;
       if (/^[1-4]$/.test(e.key) && q && !picked) {
         e.preventDefault();
         answer(q.choices[Number(e.key) - 1]);
@@ -127,7 +150,7 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
   };
 
   const board = (children: React.ReactNode) => (
-    <section className="sr" aria-labelledby="sr-heading" lang={en ? 'en' : 'zh'}>
+    <section className="sr sr-drill" aria-labelledby="sr-heading" lang={en ? 'en' : 'zh'}>
       {children}
     </section>
   );
@@ -146,14 +169,14 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
   if (!questions)
     return board(
       <output className="sr-board sr-state" aria-busy="true">
-        <span id="sr-heading">{t('正在发车…', 'Boarding…')}</span>
+        <span id="sr-heading">{t('正在加载题目…', 'Loading questions…')}</span>
       </output>,
     );
   if (!questions.length)
     return board(
       <div className="sr-board sr-state">
         <h2 id="sr-heading">{t('还没有可练的题', 'No problems to drill yet')}</h2>
-        <p>{t('500 路的题目开放评测后，这里就能开练。', 'Once Line 500 problems open for judging, the drill starts here.')}</p>
+        <p>{t('暂时没有可用的题目，请稍后再试。', 'Please check back later.')}</p>
       </div>,
     );
 
@@ -169,9 +192,9 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
     return board(
       <>
         <div className="sr-board sr-result">
+          <Runner />
           <p className="sr-kicker">
-            <Zap size={14} aria-hidden />
-            {t('题型快练 · 本轮成绩', 'Pattern speedrun · Result')}
+            {t('本轮答对', 'Correct answers')}
           </p>
           <h2 id="sr-heading" ref={heading} tabIndex={-1} className="sr-score">
             <span className="sr-led">{score}</span>
@@ -188,15 +211,17 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
               {t('再来一轮', 'Another round')}
             </button>
             <button type="button" className="sr-link" onClick={() => navigate('problems')}>
-              {t('回到 500 路', 'Back to Line 500')}
+              {t('返回题库', 'Problem bank')}
             </button>
+            {/* The standalone placement test starts a separate session outside the workspace. */}
+            {/* oxlint-disable-next-line next/no-html-link-for-pages */}
             <a className="sr-link" href="/placement">
               {t('做定位测验', 'Take the placement quiz')}
             </a>
           </div>
         </div>
         <div className="sr-paper">
-          <h3 className="sr-subhead">{t('分区正确率', 'Accuracy by section')}</h3>
+          <h3 className="sr-subhead">{t('各专题答对题数', 'Correct by topic')}</h3>
           <ul className="sr-groups">
             {[...groups].sort(([a], [b]) => a - b).map(([g, { right, total }]) => (
               <li key={g} style={{ '--frac': right / total } as React.CSSProperties}>
@@ -237,22 +262,15 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
   const right = picked === current.answer;
   return board(
     <>
-      <div className="sr-board">
-        <div className="sr-top">
-          <p className="sr-kicker">
-            <Zap size={14} aria-hidden />
-            {t('题型快练', 'Pattern speedrun')}
-          </p>
-          <p className="sr-count">
-            <span className="sr-only">
-              {t(`第 ${index + 1} 题，共 ${questions.length} 题`, `Question ${index + 1} of ${questions.length}`)}
-            </span>
-            <span className="sr-led" aria-hidden>
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span aria-hidden>/{String(questions.length).padStart(2, '0')}</span>
-          </p>
-        </div>
+      <div className="sr-progress">
+        <p className="sr-count">
+          <span className="sr-only">
+            {t(`第 ${index + 1} 题，共 ${questions.length} 题`, `Question ${index + 1} of ${questions.length}`)}
+          </span>
+          <span aria-hidden>
+            <b>{index + 1}</b> / {questions.length}
+          </span>
+        </p>
         <ol className="sr-pips" aria-hidden>
           {questions.map((item, i) => (
             <li
@@ -263,32 +281,27 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
             />
           ))}
         </ol>
-        <h2 id="sr-heading" ref={heading} tabIndex={-1} className="sr-title">
-          <span className="sr-num">#{current.number}</span> {title(current)}
-        </h2>
+        <span className="sr-tally">
+          <CircleCheck size={16} aria-hidden />
+          {t(`答对 ${score} 题`, `${score} correct`)}
+        </span>
       </div>
-      <div className="sr-paper">
-        {excerpt ? (
+      <div className="sr-sheet">
+        <div className="sr-question">
+          <h2 id="sr-heading" ref={heading} tabIndex={-1} className="sr-title">
+            <span className="sr-num">LeetCode #{current.number}</span>
+            {title(current)}
+          </h2>
+          <Runner />
+        </div>
+        {excerpt && (
           <div className="sr-excerpt" lang={excerptEn ? 'en' : 'zh'}>
             <StatementMarkdown body={excerpt} />
           </div>
-        ) : (
-          !boot.person && (
-            <div className="sr-guest">
-              <p>{t('登录后可以看到每道题的题面首段，更容易判断题型。', 'Sign in to see the opening of each statement, the part that gives the pattern away.')}</p>
-              <button type="button" className="sr-link" onClick={() => window.dispatchEvent(new Event('cswork:auth-required'))}>
-                <LogIn size={15} aria-hidden />
-                {t('登录 / 注册', 'Sign in / Sign up')}
-              </button>
-            </div>
-          )
         )}
         <fieldset className="sr-ask">
           <legend className="sr-ask-label">
-            {t('这道题该在哪一站下车？', 'Which stop does this problem belong to?')}
-            <span className="sr-hint" aria-hidden>
-              {t('按 1–4 作答', 'Press 1–4')}
-            </span>
+            {t('这道题主要考什么？', 'Which pattern fits this problem?')}
           </legend>
           <div className="sr-choices">
             {current.choices.map((slug, i) => {
@@ -304,14 +317,14 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
                   onClick={() => answer(slug)}
                 >
                   <kbd aria-hidden>{i + 1}</kbd>
-                  {/* Stop numbers and group names wait for the answer: they would give it away. */}
-                  <span className="sr-roundel" aria-hidden>
-                    {picked && stopCode(slug)}
-                  </span>
                   <span className="sr-choice-name">
                     {stopName(slug)}
-                    {picked && <small>{groupName(slug)}</small>}
+                    {picked && (
+                      <small>{stopCode(slug)} · {groupName(slug)}</small>
+                    )}
                   </span>
+                  {state === 'right' && <Check size={19} aria-hidden />}
+                  {state === 'wrong' && <X size={19} aria-hidden />}
                   {state === 'right' && <span className="sr-only">{t('（正确答案）', '(correct answer)')}</span>}
                   {state === 'wrong' && <span className="sr-only">{t('（你的选择）', '(your pick)')}</span>}
                 </button>
@@ -319,16 +332,30 @@ export function Speedrun({ boot, navigate }: { boot: Boot; navigate: Navigate })
             })}
           </div>
         </fieldset>
+        {!picked && (
+          <div className="sr-tips">
+            {!excerpt && !boot.person && (
+              <span className="sr-guest">
+                <LockKeyhole size={14} aria-hidden />
+                {t('登录后可查看题干', 'Sign in to see the problem excerpt')}
+              </span>
+            )}
+            <span className="sr-hint" aria-hidden>
+              <Keyboard size={16} aria-hidden />
+              {t('按 1–4 选择答案', 'Press 1–4 to answer')}
+            </span>
+          </div>
+        )}
         <div className="sr-verdict" aria-live="polite">
           {picked && (
             <div data-right={right || undefined}>
               <p className="sr-verdict-head">
-                {right ? <Check size={16} aria-hidden /> : <X size={16} aria-hidden />}
+                <Check size={16} aria-hidden />
                 {right
                   ? t('答对了', 'Correct')
                   : t(
-                      `不对，这题在 ${stopCode(current.answer)} ${stopName(current.answer)}`,
-                      `Not quite: it's stop ${stopCode(current.answer)}, ${stopName(current.answer)}`,
+                      `正确答案是「${stopName(current.answer)}」`,
+                      `Correct answer: ${stopName(current.answer)}`,
                     )}
               </p>
               <p className="sr-reason">{en ? current.reasonEn || current.reason : current.reason || current.reasonEn}</p>
