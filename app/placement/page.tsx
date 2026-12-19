@@ -31,9 +31,6 @@ export default async function PlacementPage() {
         <Link className="public-library-brand" href="/" prefetch={false}>
           cswork<span> / {L('定位测验', 'placement')}</span>
         </Link>
-        <Link href="/?view=speedrun" prefetch={false}>
-          {L('题型快练', 'Pattern speedrun')} <span aria-hidden="true">↗</span>
-        </Link>
       </header>
       <main className="public-library-main" id="main-content">
         <article className="public-library-article">

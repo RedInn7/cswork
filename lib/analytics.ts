@@ -10,7 +10,6 @@ const pages: Record<string, string> = {
   questions: 'Questions',
   experiences: 'Experiences',
   resources: 'Resources',
-  speedrun: 'Pattern speedrun',
   status: 'Service status',
 };
 export function measurementId(value: string | undefined): string {

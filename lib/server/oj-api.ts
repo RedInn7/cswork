@@ -19,7 +19,6 @@ import { requestPrecompile } from './oj-precompile';
 import { currentDrills, handleOaLibrary, oaLibrary } from './oa-library';
 import { handleMockOa } from './mock-oa';
 import { handleSkillTests } from './skill-tests';
-import { handleSpeedrun } from './speedrun';
 import { oaTranslations, oaGuide } from './oa-judge';
 import { contentLanguage, forReader } from '@/lib/language';
 import { handleLeetcodeSync } from './leetcode-sync';
@@ -160,8 +159,6 @@ export async function handleOj(
   // The weekly, standings and the rating board read signed out; the handler checks the rest.
   if (resource === 'contests' && id === 'duel') return handleDuels(request, p, path);
   if (resource === 'contests') return handleContests(request, p, path);
-  if (request.method === 'GET' && resource === 'speedrun' && !id)
-    return handleSpeedrun(request, p);
   if (request.method === 'GET' && resource === 'problems' && id && !action) {
     // OA statements are public; other problems keep the course entitlement gate.
     const oa = id.startsWith('oa-');
@@ -321,7 +318,7 @@ export async function handleOj(
   if (resource === 'reviews') return handleCodeReviews(request, p, path.slice(1));
   // Private resume review links (lib/server/resume-reviews.ts).
   if (resource === 'resume-reviews') return handleResumeReviews(request, p, path.slice(1));
-  // The placement quiz beside the speedrun, signed in (lib/server/placement.ts).
+  // The placement quiz, signed in (lib/server/placement.ts).
   if (resource === 'speedrun' && id === 'placement' && !action) return handlePlacement(request, p);
   if (resource === 'points' && !action) return handlePoints(request, p, id);
   if (request.method === 'GET') {
