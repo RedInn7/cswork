@@ -65,7 +65,7 @@ test('classic lists show groups and progress, link external problems out and swi
           item(9999, false, { slug: '', titleZh: '', titleEn: '' }),
         ],
       },
-      { nameZh: '链表', nameEn: 'Linked List', total: 1, ready: 1, solved: 0, items: [item(21, true)] },
+      { nameZh: '链表', nameEn: 'Linked List', total: 1, ready: 1, solved: 0, items: [item(21, true, { difficulty: 'Easy' })] },
     ],
     sequence: ['lc-1', 'lc-21'],
     nextProblemId: 'lc-21',
@@ -202,6 +202,40 @@ test('classic lists show groups and progress, link external problems out and swi
     assert.equal(sessionStorage.getItem('cswork:problem-library'), 'blind-75');
     await click(document.querySelector('a.study-row'));
     assert.deepEqual(navigations.at(-1), ['problem', { problem: 'lc-1' }]);
+
+    // Filters compose, without replacing the full list's progress with a filtered count.
+    const rowCount = () => document.querySelectorAll('a.study-row').length;
+    const clear = () => click(document.querySelector('.collection-results button'));
+    let revealed = 0;
+    document.querySelector('.collection-feed').scrollIntoView = () => { revealed++; };
+    const easy = document.querySelector('.collection-levels button[data-level="easy"]');
+    await click(easy);
+    assert.equal(easy.getAttribute('aria-pressed'), 'true');
+    assert.equal(revealed, 1);
+    assert.equal(rowCount(), 1);
+    assert.equal(document.querySelector('a.study-row').getAttribute('href'), '/?view=problem&problem=lc-21');
+    await click(document.querySelectorAll('.collection-directory button')[1]);
+    assert.equal(rowCount(), 0);
+    assert.match(document.querySelector('.collection-results output').textContent, /0 results/);
+    assert.equal(bar.value, 2);
+    assert.equal(bar.max, 3);
+    await clear();
+    assert.equal(rowCount(), 3);
+    await act(async () => {
+      const search = document.querySelector('.collection-search input');
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(search, '#9999');
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    assert.equal(rowCount(), 1);
+    assert.ok(document.querySelector('a.study-row').textContent.includes('LeetCode 9999'));
+    await clear();
+    await act(async () => {
+      const status = document.querySelector('select[aria-label="Completion"]');
+      status.value = 'done';
+      status.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.equal(rowCount(), 2);
+    await clear();
 
     // A failed background refresh keeps the list on screen.
     globalThis.fetch = async () => Response.json({ error: 'busy' }, { status: 429 });
