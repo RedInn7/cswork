@@ -10,7 +10,7 @@ import '@/app/bank-home.css';
 export function WorkspaceIntro() {
   const copy = homeCopy(useLanguage());
   return (
-    <section className="bank-intro bank-cover" aria-labelledby="workspace-intro-title">
+    <section className="bank-intro" aria-labelledby="workspace-intro-title">
       <h1 id="workspace-intro-title">{copy.heading}</h1>
       <p>{copy.intro}</p>
     </section>
