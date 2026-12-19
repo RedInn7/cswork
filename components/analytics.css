@@ -8,11 +8,11 @@
   font-size: 13px;
 }
 .analytics-panel {
-  width: 420px;
+  width: 364px;
   max-width: 100%;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 14px;
   background: var(--background);
   box-shadow: 0 4px 24px #0002;
   max-height: 70vh;
@@ -24,7 +24,7 @@
 }
 .analytics-panel a {
   text-decoration: underline;
-  margin-left: 4px;
+  text-underline-offset: 3px;
 }
 .analytics-actions {
   display: flex;
@@ -46,7 +46,16 @@
 .analytics-consent button:hover {
   background: var(--muted);
 }
-.analytics-consent button:focus-visible {
+.workspace > footer .analytics-settings {
+  margin-inline-start: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 24px;
+  margin-block: -4px;
+}
+.analytics-consent button:focus-visible,
+.analytics-panel:focus-visible,
+.workspace > footer .analytics-settings:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
@@ -72,7 +81,12 @@
   .dark .analytics-consent button:hover {
     background: var(--muted);
   }
-  .dark .analytics-consent button:focus-visible {
+  .dark .workspace > footer .analytics-settings {
+    text-decoration: underline;
+  }
+  .dark .analytics-consent button:focus-visible,
+  .dark .analytics-panel:focus-visible,
+  .dark .workspace > footer .analytics-settings:focus-visible {
     outline: 2px solid var(--ring);
   }
 }

@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useT } from '@/lib/i18n';
 import {
   ANALYTICS_CONSENT_KEY,
   ANALYTICS_NAVIGATION_EVENT,
@@ -14,6 +16,11 @@ type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
 };
 export function Analytics({ id }: { id: string }) {
+  const t = useT();
+  const [footer, setFooter] = useState<HTMLElement | null>(null);
+  const settings = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const reopened = useRef(false);
   const [choice, setChoice] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
@@ -36,6 +43,13 @@ export function Analytics({ id }: { id: string }) {
     );
     setOpen(stored !== 'accepted' && stored !== 'declined');
     setReady(true);
+    // The root layout outlives client navigation. Watch page swaps, not edits
+    // inside the workspace (e.g. each keystroke in the code editor).
+    const findFooter = () =>
+      setFooter(document.querySelector<HTMLElement>('.workspace > footer'));
+    findFooter();
+    const pages = new window.MutationObserver(findFooter);
+    pages.observe(document.body, { childList: true });
     const sync = (event: StorageEvent) => {
       if (event.key === ANALYTICS_CONSENT_KEY) {
         (window as unknown as Record<string, unknown>)[
@@ -45,8 +59,27 @@ export function Analytics({ id }: { id: string }) {
       }
     };
     window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
+    return () => {
+      pages.disconnect();
+      window.removeEventListener('storage', sync);
+    };
   }, [validId]);
+  useEffect(() => {
+    // Leave focus where it is on the first visit.
+    if (!reopened.current) return;
+    if (open) {
+      const element = panel.current;
+      const dismiss = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') setOpen(false);
+      };
+      element?.focus();
+      element?.addEventListener('keydown', dismiss);
+      return () => element?.removeEventListener('keydown', dismiss);
+    } else {
+      settings.current?.focus({ preventScroll: true });
+      reopened.current = false;
+    }
+  }, [open]);
   useEffect(() => {
     if (!ready || choice !== 'accepted' || !validId) return;
     const win = window as AnalyticsWindow;
@@ -133,41 +166,59 @@ export function Analytics({ id }: { id: string }) {
     if (!accepted && choice === 'accepted') location.reload();
   }
   if (!ready) return null;
+  if (!open) {
+    const button = (
+      <button
+        type="button"
+        ref={settings}
+        className="analytics-settings"
+        onClick={() => {
+          reopened.current = true;
+          setOpen(true);
+        }}
+      >
+        {t('隐私设置', 'Privacy settings')}
+      </button>
+    );
+    return footer ? (
+      createPortal(button, footer)
+    ) : (
+      <div className="analytics-consent">{button}</div>
+    );
+  }
   return (
     <div className="analytics-consent">
-      {open ? (
-        <section aria-label="Analytics preferences" className="analytics-panel">
-          <strong>Help improve CSWORK / 帮助改进网站</strong>
-          <p>
-            Allow Google Analytics to measure page visits? We do not send your
-            email, code or private messages. Optional; you can change this
-            anytime.
-          </p>
-          <p>
-            是否允许 Google Analytics
-            统计页面访问？不发送邮箱、代码或私密消息。拒绝不影响使用，可随时撤回。
+      <section
+        ref={panel}
+        aria-describedby="analytics-details"
+        tabIndex={-1}
+        aria-labelledby="analytics-title"
+        className="analytics-panel"
+      >
+        <strong id="analytics-title">
+          {t(
+            '允许 Google Analytics 统计页面访问吗？',
+            'Allow Google Analytics to measure page visits?',
+          )}
+        </strong>
+        <p id="analytics-details">
+          {t(
+            '我们不会发送邮箱、代码或私密消息。拒绝不影响使用，你可以随时更改选择。',
+            'We never send your email, code or private messages. Declining won’t affect your access. You can change your choice anytime.',
+          )}{' '}
           {/* A full navigation unloads the existing analytics runtime. */}
           {/* oxlint-disable-next-line next/no-html-link-for-pages */}
-          <a href="/privacy">Privacy / 隐私说明</a>
-          </p>
-          <div className="analytics-actions">
-            <button type="button" onClick={() => save(false)}>
-              Decline / 拒绝
-            </button>
-            <button type="button" onClick={() => save(true)}>
-              Allow / 允许
-            </button>
-          </div>
-        </section>
-      ) : (
-        <button
-          type="button"
-          className="analytics-settings"
-          onClick={() => setOpen(true)}
-        >
-          Privacy / 隐私设置
-        </button>
-      )}
+          <a href="/privacy">{t('隐私说明', 'Privacy notice')}</a>
+        </p>
+        <div className="analytics-actions">
+          <button type="button" onClick={() => save(false)}>
+            {t('拒绝', 'Decline')}
+          </button>
+          <button type="button" onClick={() => save(true)}>
+            {t('允许', 'Allow')}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

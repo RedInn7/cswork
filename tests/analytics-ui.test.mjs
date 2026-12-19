@@ -46,11 +46,58 @@ test('analytics makes no Google request before consent, tracks safe navigation, 
     assert.ok(button, text);
     await act(async () => button.click());
   };
-  await click('Decline');
+  assert.equal(
+    document.querySelector('.analytics-panel a')?.textContent,
+    '隐私说明',
+  );
+  assert.equal(
+    document.querySelector('.analytics-panel')?.textContent.includes('Allow'),
+    false,
+  );
+  await click('拒绝');
   assert.equal(document.querySelector('script'), null);
+  assert.equal(
+    document.querySelector('.analytics-consent button')?.textContent,
+    '隐私设置',
+  );
+  const workspace = document.createElement('main');
+  workspace.className = 'workspace';
+  workspace.innerHTML = '<footer></footer>';
+  await act(async () => document.body.appendChild(workspace));
+  assert.equal(
+    workspace.querySelector('footer .analytics-settings')?.textContent,
+    '隐私设置',
+  );
+  assert.equal(document.querySelector('.analytics-consent'), null);
+  const { setLocale } = await import('../lib/i18n.ts');
+  await act(async () => setLocale('en'));
   assert.equal(window.dataLayer, undefined);
   await click('Privacy');
+  assert.equal(
+    document.activeElement,
+    document.querySelector('.analytics-panel'),
+  );
+  await act(async () =>
+    document.activeElement.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    ),
+  );
+  assert.equal(document.querySelector('script'), null);
+  assert.equal(
+    document.activeElement,
+    workspace.querySelector('.analytics-settings'),
+  );
+  await click('Privacy settings');
   await click('Allow');
+  assert.equal(
+    document.activeElement,
+    workspace.querySelector('.analytics-settings'),
+  );
+  await act(async () => workspace.remove());
+  assert.equal(
+    document.querySelector('.analytics-consent button')?.textContent,
+    'Privacy settings',
+  );
   assert.equal(document.querySelectorAll('script').length, 1);
   assert.equal(document.querySelector('script').referrerPolicy, 'no-referrer');
   const commands = () => window.dataLayer.map((args) => Array.from(args));

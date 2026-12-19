@@ -110,12 +110,15 @@ const OwnerMetrics = lazy(() =>
 );
 // Practice is the product's centre: the problem bank leads and is the landing view.
 // [icon, zh label, en label, view or page path]
-const nav: [LucideIcon, string, string, string][] = [
+type NavItem = [LucideIcon, string, string, string];
+const practiceNav: NavItem[] = [
   [Code2, '算法题库', 'Problem Bank', 'problems'],
   [Zap, '题型快练', 'Pattern Speedrun', 'speedrun'],
   [Timer, '模拟 OA', 'Mock OA', 'mock'],
   [Activity, '评测状态', 'Status', 'status'],
   [TrendingUp, '我的进度', 'My progress', 'progress'],
+];
+const interviewNav: NavItem[] = [
   [MessagesSquare, '面试题', 'Interview Questions', 'questions'],
   [ScrollText, '面经', 'Experiences', 'experiences'],
   [Library, '学习资料', 'Resources', 'resources'],
@@ -123,6 +126,7 @@ const nav: [LucideIcon, string, string, string][] = [
   // A page of its own, not a workspace view: a key starting with / renders as a link.
   [CalendarDays, '面试黄历', 'Interview Almanac', '/almanac'],
 ];
+const nav = [...practiceNav, ...interviewNav];
 /** Views that only show teaching courses. */
 const courseViews = ['courses'];
 const initial: Boot = {
@@ -472,45 +476,47 @@ export function Academy() {
             </span>
             <span>
               cs<span className="brand-light">work</span>
-              <small>BUILD. LEARN. SHIP.</small>
             </span>
           </Link>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>{t('学习空间', 'Workspace')}</SidebarGroupLabel>
-            <SidebarMenu>
-              {nav
-                .filter(
-                  ([, , , key]) => coursesInNav || !courseViews.includes(key),
-                )
-                .map(([Icon, zh, en, key]) => (
-                <SidebarMenuItem key={key}>
-                  <SidebarMenuButton
-                    isActive={
-                      navView === key ||
-                      (view === 'lesson' && key === 'courses') ||
-                      (view === 'problem' &&
-                        key === (params.mock ? 'mock' : 'problems'))
-                    }
-                    render={
-                      key.startsWith('/')
-                        ? ({ children, ...props }) => (
-                            <a {...props} href={key}>
-                              {children}
-                            </a>
-                          )
-                        : undefined
-                    }
-                    onClick={key.startsWith('/') ? undefined : () => navigate(key)}
-                  >
-                    <Icon size={18} />
-                    <span>{t(zh, en)}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                ))}
-            </SidebarMenu>
-          </SidebarGroup>
+          {[
+            { title: t('刷题练习', 'Practice'), items: practiceNav },
+            { title: t('面试准备', 'Interview prep'), items: interviewNav },
+          ].map(({ title, items }) => (
+            <SidebarGroup key={title}>
+              <SidebarGroupLabel>{title}</SidebarGroupLabel>
+              <SidebarMenu>
+                {items
+                  .filter(([, , , key]) => coursesInNav || !courseViews.includes(key))
+                  .map(([Icon, zh, en, key]) => (
+                    <SidebarMenuItem key={key}>
+                      <SidebarMenuButton
+                        isActive={
+                          navView === key ||
+                          (view === 'lesson' && key === 'courses') ||
+                          (view === 'problem' &&
+                            key === (params.mock ? 'mock' : 'problems'))
+                        }
+                        render={
+                          key.startsWith('/')
+                            ? ({ children, ...props }) => (
+                                <a {...props} href={key}>
+                                  {children}
+                                </a>
+                              )
+                            : undefined
+                        }
+                        onClick={key.startsWith('/') ? undefined : () => navigate(key)}
+                      >
+                        <Icon size={18} />
+                        <span>{t(zh, en)}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
           {boot.person?.role === 'teacher' && (
             <SidebarGroup>
               <SidebarGroupLabel>{t('教学管理', 'Teaching')}</SidebarGroupLabel>
@@ -564,7 +570,11 @@ export function Academy() {
           <div className="topbar-actions">
             <DailyGoal />
             {/* The site-wide ⌘K palette (components/command-palette.tsx) covers lessons too. */}
-            <button className="search-shortcut" onClick={() => openCommandPalette()}>
+            <button
+              className="search-shortcut"
+              aria-label={t('搜索全站', 'Search CSWork')}
+              onClick={() => openCommandPalette()}
+            >
               <Search size={15} />
               <span>{t('搜索全站', 'Search CSWork')}</span>
               <PaletteKey />
@@ -605,7 +615,7 @@ export function Academy() {
             </Button>
             {!boot.person && (
               <Button onClick={() => setLogin(true)}>
-                {t('登录 / 注册', 'Sign in / Sign up')}
+                <span>{t('登录', 'Sign in')}<span className="signup-label">{t(' / 注册', ' / Sign up')}</span></span>
               </Button>
             )}
           </div>
