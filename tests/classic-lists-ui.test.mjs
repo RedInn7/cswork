@@ -160,9 +160,13 @@ test('classic lists show groups and progress, link external problems out and swi
     assert.equal(bar.getAttribute('value'), '2');
     assert.equal(document.querySelector('.classic-manual').textContent, '1 ticked by hand');
     assert.equal(posts.length, 0, 'nothing leaves the browser');
-    assert.ok(
-      [...document.querySelectorAll('button')].some((b) => b.textContent === 'Sign in to sync across devices'),
-    );
+    // Guests can jump to a problem without triggering a second login prompt.
+    let picked = null;
+    for (const row of rows) row.scrollIntoView = () => { picked = row; };
+    await click(document.querySelector('.collection-actions button'));
+    assert.ok(rows.includes(picked));
+    assert.equal(document.activeElement, picked);
+    assert.equal(authPrompts, 0);
     await click(rows[0]);
     assert.equal(authPrompts, 1);
     assert.equal(navigations.length, 0);
