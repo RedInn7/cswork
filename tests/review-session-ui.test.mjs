@@ -164,7 +164,8 @@ test('cards & excerpts: a new card is checked and saved as its own note; excerpt
   await settle();
   assert.match(document.querySelector('#rs-cards-title').textContent, /My cards \(1 of 200\)/);
   assert.match(document.querySelector('.rs-list li').textContent, /Old card.*Mastered · #dp/);
-  assert.equal(document.querySelector('.rs-clip a').getAttribute('href'), '/library/concept/two-pointers');
+  assert.equal(document.querySelector('.rs-clip a'), null, 'retired pages no longer get a link');
+  assert.equal(document.querySelector('.rs-clip-head strong').textContent, 'Two Pointers');
   assert.equal(document.querySelector('.rs-snippet').textContent, 'both ends', 'the quote without its citation');
   await act(async () => button('New card').click());
   await settle();

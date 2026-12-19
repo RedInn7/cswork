@@ -6,6 +6,7 @@ import type { Person } from './auth';
 import { untagged as untaggedAll } from './ai-resume';
 import { aiEnabled, runAi, SYSTEM, textReply } from './ai-tutor';
 import { library } from './content-library';
+import { INTERVIEW_CONTENT_TYPES } from '@/lib/interview-content';
 import { setting } from './env';
 import { HttpError, json, limit } from './http';
 import { readJson } from './my-practice';
@@ -20,10 +21,8 @@ import { publicLibraryPath } from './public-library';
 export const SOURCES = 6;
 const EXCERPT_CHARS = 900;
 const CONTEXT_CHARS = 1500;
-// Guides are thin programmatic pages (title and summary indexed only); the rest are written pages.
-const TYPES = ['algorithm', 'concept', 'article', 'cheatsheet', 'coding_question', 'interview_question', 'experience'];
-const PUBLIC = `i.listed=1 AND i.partial=0 AND i.dup_of IS NULL AND i.type IN (${TYPES.map((t) => `'${t}'`).join(',')})`;
-type Row = { rowid: number; type: string; slug: string; title: string; title_zh: string | null; body: string; extra: string; company_slug: string | null };
+const PUBLIC = `i.listed=1 AND i.partial=0 AND i.dup_of IS NULL AND i.type IN (${INTERVIEW_CONTENT_TYPES.map((t) => `'${t}'`).join(',')})`;
+type Row = { rowid: number; type: string; slug: string; title: string; title_zh: string | null; body: string; company_slug: string | null };
 export type AskSource = { n: number; type: string; slug: string; title: string; url: string; excerpt: string };
 
 /** Markdown down to readable text: no images, link targets, tags or emphasis marks. */
@@ -60,13 +59,13 @@ export function askSources(
   hidden: ReadonlySet<string> = hiddenCompanySlugs(setting('HIDDEN_COMPANIES')),
 ): AskSource[] {
   const { words, grams } = askTerms(`${question} ${context.slice(0, 300)}`);
-  const columns = 'i.rowid,i.type,i.slug,i.title,i.title_zh,i.body,i.extra,i.company_slug';
+  const columns = 'i.rowid,i.type,i.slug,i.title,i.title_zh,i.body,i.company_slug';
   const found = new Map<number, Row>();
   if (words.length)
     for (const r of db
       .prepare(
-        `SELECT ${columns} FROM (SELECT rowid AS id, rank AS r FROM items_fts WHERE items_fts MATCH ? ORDER BY rank LIMIT 60) f
-         JOIN items i ON i.rowid=f.id WHERE ${PUBLIC} ORDER BY f.r LIMIT 30`,
+        `SELECT ${columns} FROM items_fts JOIN items i ON i.rowid=items_fts.rowid
+         WHERE items_fts MATCH ? AND ${PUBLIC} ORDER BY items_fts.rank LIMIT 30`,
       )
       // Short words (DP, OA) match exactly, as in content-library's ftsQuery.
       .all(words.map((w) => (w.length >= 3 ? `"${w}"*` : `"${w}"`)).join(' OR ')) as Row[])
@@ -89,16 +88,8 @@ export function askSources(
     .filter((r) => !r.company_slug || !hidden.has(r.company_slug.toLowerCase()))
     .slice(0, SOURCES)
     .map((r, index) => {
-      let body = r.body;
-      if (locale === 'zh' && r.type === 'algorithm') {
-        try {
-          body = (JSON.parse(r.extra) as { bodyZh?: string }).bodyZh || body;
-        } catch {
-          /* The English page stays readable. */
-        }
-      }
       const title = (locale === 'zh' && r.title_zh) || r.title;
-      return { n: index + 1, type: r.type, slug: r.slug, title, url: publicLibraryPath(r.type, r.slug), excerpt: untagged(excerpt(body, terms)) };
+      return { n: index + 1, type: r.type, slug: r.slug, title, url: publicLibraryPath(r.type, r.slug), excerpt: untagged(excerpt(r.body, terms)) };
     });
 }
 

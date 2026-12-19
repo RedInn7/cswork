@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, Circle, Star } from 'lucide-react';
 import { api, type Boot } from '@/lib/types';
+import { isRetiredContentType } from '@/lib/interview-content';
 import { useLocale } from '@/lib/i18n';
 import { englishMessage } from '@/lib/messages-en';
 import { verdictNames } from '@/lib/oj-client';
@@ -619,7 +620,7 @@ export function MyProgress({
             <a className="study-row progress-row" href={`/topics/${topic}`}>
               {main}
             </a>
-          ) : content ? (
+          ) : content && !isRetiredContentType(content[1]) ? (
             <a
               className="study-row progress-row"
               href={`/?${new URLSearchParams({ view: 'content', type: content[1], slug: content[2] })}`}
