@@ -46,7 +46,7 @@ const metaSchema = z
     kind: z.enum(['official', 'recalled']),
     /** Where the original is published, e.g. 百练 OJ 公开题. */
     origin: pair.optional(),
-    source: z.string().url().optional(),
+    source: z.url().optional(),
     /** Seconds and kilobytes, when the defaults (3, 262144) do not fit. */
     timeLimit: z.number().int().min(1).max(10).optional(),
     memoryLimit: z.number().int().optional(),
