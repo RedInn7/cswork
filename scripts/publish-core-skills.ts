@@ -1,7 +1,8 @@
 /**
  * Offline teacher publication of the Core Skills track: content/core-skills/packages.json,
  * which CI rebuilds and reruns in every language (tests/core-skills.test.ts), and of the
- * ML Coding track: content/ml-coding/packages.json (tests/ml-coding.test.ts).
+ * ML Coding track: content/ml-coding/packages.json (tests/ml-coding.test.ts), and of the
+ * 保研机试 track: content/baoyan/packages.json (tests/baoyan.test.ts).
  * Unchanged packages are skipped, so release.sh runs this on every release.
  *   node --env-file=.env --import tsx scripts/publish-core-skills.ts TEACHER_EMAIL
  */
@@ -54,6 +55,13 @@ const prepared = [
     const payload = validateProblemPackage(raw);
     assert.match(payload.problem.id, /^ml-[a-z0-9-]+$/);
     assert.deepEqual(payload.problem.languages, ['python']);
+    return payload;
+  }),
+  // 保研机试 (scripts/baoyan/build.ts): stdin/stdout problems from graduate recommendation exams.
+  ...read('content/baoyan/packages.json').map((raw) => {
+    const payload = validateProblemPackage(raw);
+    assert.match(payload.problem.id, /^by-[a-z]+-(\d{4}|na)-(camp|pre|sep|na)-[a-z0-9-]+$/);
+    assert.deepEqual(payload.problem.languages, ['python', 'cpp', 'java', 'go']);
     return payload;
   }),
 ];
