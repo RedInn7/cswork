@@ -1,6 +1,7 @@
 'use client';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, type Boot } from '@/lib/types';
+import { isRetiredContentUrl } from '@/lib/interview-content';
 import { useLocale } from '@/lib/i18n';
 import { problemTitle } from '@/lib/problems';
 import { STOP_NAMES } from '@/lib/route-stops';
@@ -775,7 +776,11 @@ function CardsAndClips({ t, english, userId, titleOf }: { t: T; english: boolean
               return (
                 <li key={clip.target} className="rs-clip">
                   <span className="rs-clip-head">
-                    {source ? <a href={source.href}>{source.title || source.href}</a> : <strong>{clip.target.slice(5)}</strong>}
+                    {source && !isRetiredContentUrl(source.href) ? (
+                      <a href={source.href}>{source.title || source.href}</a>
+                    ) : (
+                      <strong>{source?.title || clip.target.slice(5)}</strong>
+                    )}
                     <button type="button" className="rs-link" aria-expanded={clipOpen === clip.target} onClick={() => setClipOpen(clipOpen === clip.target ? null : clip.target)}>
                       {clipOpen === clip.target ? t('收起', 'Close') : t('编辑', 'Edit')}
                     </button>

@@ -10,6 +10,7 @@ import { parseRoute, routeFits } from '@/lib/content/role-paths';
 import type { Person } from './auth';
 import { selfPacedCertificate } from './certificates';
 import { library } from './content-library';
+import { isRetiredContentType } from '@/lib/interview-content';
 import { boundedText, HttpError, json, limit } from './http';
 import { lingEditorial } from './ling-editorials';
 import { oaWrittenEditorial } from './oa-written-editorials';
@@ -222,7 +223,7 @@ function searchNotes(userId: string, params: URLSearchParams) {
     const snippet = noteSnippet(body, words);
     // A written answer shows its question's title (null when the library isn't published).
     const content = /^content:(\w+)\/(.+)$/.exec(row.target);
-    const title = content
+    const title = content && !isRetiredContentType(content[1])
       ? ((db
           ?.prepare('SELECT title,title_zh AS titleZh FROM items WHERE type=? AND slug=?')
           .get(content[1], content[2]) as { title: string; titleZh: string | null } | undefined) ?? null)

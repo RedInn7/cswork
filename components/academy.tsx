@@ -2,6 +2,7 @@
 import {
   lazy,
   Suspense,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -11,7 +12,6 @@ import {
 import {
   Activity,
   BarChart3,
-  Library,
   MessagesSquare,
   ScrollText,
   BookOpen,
@@ -19,6 +19,8 @@ import {
   Code2,
   Bell,
   Languages,
+  Menu,
+  X,
   ArrowRight,
   Terminal,
   Search,
@@ -44,6 +46,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import {
   Dialog,
   DialogContent,
@@ -69,6 +72,7 @@ import {
 } from './learning';
 import { JudgeStatus } from './judge-status';
 import { languagePath } from '@/lib/language';
+import { isRetiredContentType } from '@/lib/interview-content';
 import { asLanguage, htmlLang, LANGUAGES, setLocale, useLanguage, useLocale, useT } from '@/lib/i18n';
 import { pageView as beaconPageView, track } from '@/lib/analytics';
 import { englishMessage } from '@/lib/messages-en';
@@ -86,6 +90,7 @@ import { NotificationsPane } from './lms-notifications';
 import { ThemeToggle } from './theme-toggle';
 import { DailyGoal } from './daily-goal';
 import '@/app/lms.css';
+import '@/app/practice-nav.css';
 // Teacher-only screens load on first visit instead of shipping in the main chunk.
 const TeacherView = lazy(() =>
   import('./teacher').then((m) => ({ default: m.TeacherView }), loadFailed),
@@ -117,12 +122,16 @@ const practiceNav: NavItem[] = [
 const interviewNav: NavItem[] = [
   [MessagesSquare, '面试题', 'Interview Questions', 'questions'],
   [ScrollText, '面经', 'Experiences', 'experiences'],
-  [Library, '学习资料', 'Resources', 'resources'],
   [BookOpen, '我的课程', 'My Courses', 'courses'],
   // A page of its own, not a workspace view: a key starting with / renders as a link.
   [CalendarDays, '面试黄历', 'Interview Almanac', '/almanac'],
 ];
 const nav = [...practiceNav, ...interviewNav];
+const bankLinks = nav.filter(([, , , key]) =>
+  ['problems', 'mock', 'questions', 'experiences'].includes(key),
+);
+const retiredView = (view: string | undefined, type: string | undefined) =>
+  view === 'resources' || (view === 'content' && isRetiredContentType(type));
 /** Views that only show teaching courses. */
 const courseViews = ['courses'];
 const initial: Boot = {
@@ -156,6 +165,8 @@ export function Academy({ companies }: { companies: string[] }) {
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
     [view, setView] = useState('problems'),
+    [bankMenuOpen, setBankMenuOpen] = useState(false),
+    [bankVisit, setBankVisit] = useState(0),
     [params, setParams] = useState<Record<string, string>>({}),
     [login, setLogin] = useState(false),
     [notificationOpen, setNotificationOpen] = useState(false);
@@ -186,14 +197,22 @@ export function Academy({ companies }: { companies: string[] }) {
     });
     const sync = () => {
       const url = new URL(location.href);
-      // Retired drill bookmarks should open the bank, not the private-view login prompt.
-      if (url.searchParams.get('view') === 'speedrun') {
+      const route = Object.fromEntries(url.searchParams);
+      // Old bookmarks and history entries must not pass article filters to the
+      // bank. Preserve the language path, invitation fragment and history key.
+      if (retiredView(route.view, route.type)) {
+        url.search = '';
+        if (!new URLSearchParams(url.hash.slice(1)).has('invite')) url.hash = '';
+        history.replaceState(history.state, '', url);
+      } else if (route.view === 'speedrun') {
         url.searchParams.delete('view');
         history.replaceState(history.state, '', url);
       }
       const p = Object.fromEntries(url.searchParams);
+      setBankMenuOpen(false);
       setParams(p);
       setView(p.view || 'problems');
+      if (!p.view || p.view === 'problems') setBankVisit((n) => n + 1);
       pageView();
     };
     sync();
@@ -230,7 +249,15 @@ export function Academy({ companies }: { companies: string[] }) {
     };
   }, [personId, refresh, refreshLite]);
   const navigate: Navigate = useCallback((next, extra = {}) => {
+    if (retiredView(next, extra.type)) {
+      next = 'problems';
+      extra = {};
+    }
+    setBankMenuOpen(false);
     setView(next);
+    // The bank writes filters with replaceState. Re-read them on navigation only,
+    // even when two consecutive history entries both point at the bank.
+    if (next === 'problems') setBankVisit((n) => n + 1);
     const home = next === 'problems' && !Object.keys(extra).length;
     setParams(home ? {} : { view: next, ...extra });
     history.pushState(
@@ -312,7 +339,7 @@ export function Academy({ companies }: { companies: string[] }) {
       !boot.person &&
       ![
         'courses', 'problems', 'problem', 'status',
-        'questions', 'experiences', 'resources', 'content', 'mock',
+        'questions', 'experiences', 'content', 'mock',
       ].includes(view)
     )
       return (
@@ -366,6 +393,7 @@ export function Academy({ companies }: { companies: string[] }) {
       case 'problems':
         return (
           <ProblemList
+            key={bankVisit}
             boot={boot}
             navigate={navigate}
             library={params.library}
@@ -390,7 +418,6 @@ export function Academy({ companies }: { companies: string[] }) {
         return <ReviewSession key={boot.person?.id} boot={boot} navigate={navigate} tab={params.tab} />;
       case 'questions':
       case 'experiences':
-      case 'resources':
         return <ContentList key={view} section={view} params={params} navigate={navigate} />;
       case 'content':
         return (
@@ -460,27 +487,34 @@ export function Academy({ companies }: { companies: string[] }) {
         );
     }
   }
+  const isBank = view === 'problems';
+  const brand = (
+    <Link
+      className="brand"
+      aria-label="CSWork"
+      href={languagePath(language, '/')}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        navigate('problems');
+      }}
+    >
+      <span className="brand-mark">
+        <Terminal size={21} />
+      </span>
+      <span>
+        cs<span className="brand-light">work</span>
+      </span>
+    </Link>
+  );
   return (
-    <SidebarProvider>
-      <CloseMobileNavigation view={view} />
-      <Sidebar className="academy-sidebar">
-        <SidebarHeader>
-          <Link
-            className="brand"
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('problems');
-            }}
-          >
-            <span className="brand-mark">
-              <Terminal size={21} />
-            </span>
-            <span>
-              cs<span className="brand-light">work</span>
-            </span>
-          </Link>
-        </SidebarHeader>
+    <SidebarProvider
+      open={isBank ? bankMenuOpen : undefined}
+      onOpenChange={isBank ? setBankMenuOpen : undefined}
+    >
+      <CloseMobileNavigation params={params} />
+      <AcademyMenu bank={isBank}>
+        <SidebarHeader>{brand}</SidebarHeader>
         <SidebarContent>
           {[
             { title: t('刷题练习', 'Practice'), items: practiceNav },
@@ -562,13 +596,36 @@ export function Academy({ companies }: { companies: string[] }) {
             </button>
           </SidebarFooter>
         )}
-      </Sidebar>
+      </AcademyMenu>
       <SidebarInset className="workspace">
-        <header className="topbar">
-          <div className="flex items-center gap-3">
-            <SidebarTrigger />
-            <span>{heading}</span>
-          </div>
+        <header className={isBank ? 'topbar practice-topbar' : 'topbar'}>
+          {isBank ? (
+            <div className="practice-links">
+              <BankMenuTrigger />
+              {brand}
+              <nav aria-label={t('主导航', 'Main navigation')}>
+                {bankLinks.map(([, zh, en, key]) => (
+                  <a
+                    key={key}
+                    href={languagePath(language, key === 'problems' ? '/' : '/?view=' + key)}
+                    aria-current={key === view ? 'page' : undefined}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      navigate(key);
+                    }}
+                  >
+                    {key === 'problems' ? t('题库', 'Problems') : t(zh, en)}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <SidebarTrigger />
+              <span>{heading}</span>
+            </div>
+          )}
           <div className="topbar-actions">
             <DailyGoal />
             {/* The site-wide ⌘K palette (components/command-palette.tsx) covers lessons too. */}
@@ -689,6 +746,11 @@ export function Academy({ companies }: { companies: string[] }) {
           <Link prefetch={false} href="/library" className="underline underline-offset-4">
             {t('公开面试资料', 'Interview resources')}
           </Link>
+          {isBank && (
+            <Link prefetch={false} href="/almanac" className="underline underline-offset-4">
+              {t('面试黄历', 'Interview Almanac')}
+            </Link>
+          )}
           <Link prefetch={false} href="/mcp" className="underline underline-offset-4">{t('在 AI 编辑器里练题', 'Practice from your AI editor')}</Link>
           <Link prefetch={false} href="/privacy" className="underline underline-offset-4">
             {t('隐私说明', 'Privacy')}
@@ -724,10 +786,52 @@ export function Academy({ companies }: { companies: string[] }) {
     </SidebarProvider>
   );
 }
-function CloseMobileNavigation({ view }: { view: string }) {
+// The bank gives the list the full width. The same menu, including role-specific
+// entries, is still reachable with the menu button or the sidebar shortcut.
+function AcademyMenu({ bank, children }: { bank: boolean; children: ReactNode }) {
+  const { open, setOpen, openMobile, setOpenMobile, isMobile } = useSidebar();
+  const t = useT();
+  if (!bank) return <Sidebar className="academy-sidebar">{children}</Sidebar>;
+  return (
+    <Sheet
+      open={isMobile ? openMobile : open}
+      onOpenChange={isMobile ? setOpenMobile : setOpen}
+    >
+      <SheetContent side="left" className="academy-sidebar practice-drawer" showCloseButton={false}>
+        <SheetTitle className="sr-only">{t('网站导航', 'Site navigation')}</SheetTitle>
+        <SheetClose
+          aria-label={t('关闭菜单', 'Close menu')}
+          render={<Button variant="ghost" size="icon" className="absolute top-4 right-3" />}
+        >
+          <X size={18} />
+        </SheetClose>
+        {children}
+      </SheetContent>
+    </Sheet>
+  );
+}
+function BankMenuTrigger() {
+  const { isMobile, openMobile, open, toggleSidebar } = useSidebar();
+  const t = useT();
+  const label = t('全部菜单', 'All sections');
+  return (
+    <Button
+      size="icon"
+      variant="ghost"
+      aria-label={label}
+      title={label}
+      aria-haspopup="dialog"
+      aria-expanded={isMobile ? openMobile : open}
+      onClick={toggleSidebar}
+    >
+      <Menu size={19} />
+    </Button>
+  );
+}
+function CloseMobileNavigation({ params }: { params: Record<string, string> }) {
   const { setOpenMobile } = useSidebar();
   useEffect(() => {
     setOpenMobile(false);
-  }, [view, setOpenMobile]);
+  }, [params, setOpenMobile]);
   return null;
 }

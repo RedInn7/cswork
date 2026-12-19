@@ -7,7 +7,7 @@ import { splitLanguagePath } from '@/lib/language';
 /** Owner dashboard page views for /library[/<type>/<slug>] and /oa[/<company>/<id>]. */
 export function LibraryPageView() {
   const path = usePathname();
-  // Search too: a soft navigation from /library?type=guide to /library keeps the path.
+  // Search too: a soft navigation from /library?type=experience to /library keeps the path.
   const search = useSearchParams();
   useEffect(() => {
     // /en/library/... counts with /library/...

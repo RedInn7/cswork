@@ -47,10 +47,6 @@ const TYPE_NAMES: Record<string, [string, string]> = {
   coding_question: ['编程题', 'Coding'],
   interview_question: ['面试题', 'Question'],
   experience: ['面经', 'Experience'],
-  concept: ['概念', 'Concept'],
-  article: ['文章', 'Article'],
-  cheatsheet: ['速查表', 'Cheatsheet'],
-  algorithm: ['算法教程', 'Tutorial'],
 };
 const LEVELS_EN: Record<string, string> = { 简单: 'Easy', 中等: 'Medium', 困难: 'Hard' };
 const has = (text: string, q: string) => text.toLocaleLowerCase().includes(q);
@@ -126,7 +122,7 @@ async function searchSite(query: string, zh: boolean, signal: AbortSignal) {
     })),
   );
   const content = read(`/api/content/list?type=search&q=${q}`, signal).then((page) =>
-    items(page).map((c) => {
+    items(page).filter((c) => Object.hasOwn(TYPE_NAMES, text(c.type))).map((c) => {
       const type = text(c.type);
       return {
         group: 'content' as const,

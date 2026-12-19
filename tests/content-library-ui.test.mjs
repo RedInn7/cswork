@@ -15,9 +15,10 @@ for (const name of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Eve
   Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { createRoot } = await import('react-dom/client');
-const { ContentDetail, ContentList } = await import('../components/content-library.tsx');
+const { ContentDetail, ContentList, CONTENT_SECTIONS, contentSection } = await import('../components/content-library.tsx');
 
 const settle = () => act(async () => new Promise((r) => setTimeout(r, 10)));
+const requestUrl = (input) => typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 const facet = (value, n) => ({ value, label: value, n });
 const experience = (slug, o) => ({
   type: 'experience', slug, title: `Experience ${slug}`, summary: null, company: { slug: 'uber', name: 'Uber' },
@@ -86,6 +87,7 @@ test('detail: practice card for the company and judge-ready relations first', as
       ...experience('a', { result: 'Offer', rounds: ['Onsite'] }),
       body: 'Body text.', updatedAt: null, extra: {}, dupOf: null, practice: null,
       relations: [
+        { kind: 'guide', type: 'guide', slug: 'old-guide', title: 'Retired guide' },
         { kind: 'question', type: 'interview_question', slug: 'q1', title: 'Talk about a project', company_name: 'Uber', difficulty: null, problem: null },
         { kind: 'question', type: 'coding_question', slug: 'q2', title: 'Coin change', company_name: 'Uber', difficulty: 'medium', problem: 'lc-322' },
       ],
@@ -119,6 +121,8 @@ test('detail: practice card for the company and judge-ready relations first', as
   await act(async () => card.querySelector('.ct-practice-cta').click());
   assert.deepEqual(navigations.at(-1), ['mock', { company: 'uber' }]);
   const related = [...document.querySelectorAll('.ct-related-item')];
+  assert.equal(related.length, 2, 'stale related guides are omitted');
+  assert.doesNotMatch(document.body.textContent, /Retired guide/);
   assert.ok(related[0].textContent.includes('Coin change') && related[0].textContent.includes('Judge-ready'));
   assert.equal(related[1].textContent.includes('Judge-ready'), false);
   assert.equal(document.querySelector('.ct-result').textContent, 'Offer');
@@ -169,13 +173,14 @@ test('question cards: counts, curated badge, seniority, curated filter and popul
 
 test('detail actions: upvote, a teacher\'s curated pick and "I was asked this too"', async () => {
   const posts = [];
-  globalThis.fetch = async (url, init) => {
+  globalThis.fetch = async (input, init) => {
+    const url = requestUrl(input);
     if (init?.method === 'POST') {
-      posts.push([String(url), JSON.parse(init.body)]);
+      posts.push([url, JSON.parse(init.body)]);
       return Response.json(JSON.parse(init.body));
     }
-    if (String(url).includes('/api/oj/marks')) return Response.json({ items: [{ target: 'content:interview_question/q1', mark: 'up', createdAt: 1 }] });
-    if (String(url).includes('/api/oj/reports')) return Response.json({ problemId: 'q:q1', months: 6, total: 4, last: '2026-09', companies: [], mine: [] });
+    if (url.includes('/api/oj/marks')) return Response.json({ items: [{ target: 'content:interview_question/q1', mark: 'up', createdAt: 1 }] });
+    if (url.includes('/api/oj/reports')) return Response.json({ problemId: 'q:q1', months: 6, total: 4, last: '2026-09', companies: [], mine: [] });
     return Response.json({
       ...experience('q1'), type: 'interview_question', round: null, curated: false,
       stats: { answers: 0, ups: 3, asked: null, practised: null },
@@ -207,7 +212,7 @@ test('detail actions: upvote, a teacher\'s curated pick and "I was asked this to
 
 test('"I was asked this too" on a coding question only when its judge problem opens here', async () => {
   globalThis.fetch = async (url) => {
-    if (String(url).includes('/api/oj/reports')) return Response.json({ problemId: 'lc-146', months: 6, total: 0, last: null, companies: [], mine: [] });
+    if (requestUrl(url).includes('/api/oj/reports')) return Response.json({ problemId: 'lc-146', months: 6, total: 0, last: null, companies: [], mine: [] });
     return Response.json({
       ...experience('lru'), type: 'coding_question', round: null, curated: false,
       stats: { answers: 0, ups: 0, asked: null, practised: null },
@@ -228,7 +233,8 @@ test('"I was asked this too" on a coding question only when its judge problem op
   await act(async () => root.unmount());
 });
 
-test('switching the type tab clears seniority, and the algorithm tab the order', async () => {
+test('interview question tabs clear seniority and preserve order without any resource tabs', async () => {
+  assert.deepEqual(Object.keys(CONTENT_SECTIONS), ['questions', 'experiences']);
   globalThis.fetch = async () =>
     Response.json({ items: [], total: 0, page: 1, pageSize: 20, facets: null });
   const navigations = [];
@@ -236,17 +242,34 @@ test('switching the type tab clears seniority, and the algorithm tab the order',
   await act(async () =>
     root.render(
       createElement(ContentList, {
-        section: 'resources',
-        params: { type: 'guide', seniority: 'Senior', sort: 'popular' },
+        section: 'questions',
+        params: { type: 'interview_question', seniority: 'Senior', sort: 'popular' },
         navigate: (...a) => navigations.push(a),
       }),
     ),
   );
   await settle();
-  const tab = (name) => [...document.querySelectorAll('.rd-segment button')].find((b) => b.textContent === name);
-  await act(async () => tab('Concepts').click());
-  assert.deepEqual(navigations.at(-1), ['resources', { type: 'concept', sort: 'popular' }]);
-  await act(async () => tab('Algorithms').click());
-  assert.deepEqual(navigations.at(-1), ['resources', { type: 'algorithm' }], 'tutorials keep syllabus order');
+  const tabs = [...document.querySelectorAll('.ct-toolbar .rd-segment button')];
+  assert.deepEqual(tabs.map((tab) => tab.textContent), ['All', 'Coding', 'Interview Questions']);
+  await act(async () => tabs[1].click());
+  assert.deepEqual(navigations.at(-1), ['questions', { type: 'coding_question', sort: 'popular' }]);
+  await act(async () => root.unmount());
+});
+
+test('retired study resources have no active section, rendered details or API requests', async () => {
+  const requests = [];
+  globalThis.fetch = async (url) => {
+    requests.push(url);
+    return Response.json({}, { status: 404 });
+  };
+  const root = createRoot(document.getElementById('root'));
+  for (const type of ['algorithm', 'guide', 'concept', 'article', 'cheatsheet']) {
+    assert.equal(contentSection(type), null);
+    await act(async () =>
+      root.render(createElement(ContentDetail, { params: { type, slug: 'old' }, navigate: () => {}, problemIds: [] })),
+    );
+    assert.equal(document.getElementById('root').textContent, '');
+  }
+  assert.deepEqual(requests, []);
   await act(async () => root.unmount());
 });

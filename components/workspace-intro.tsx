@@ -10,7 +10,7 @@ import '@/app/bank-home.css';
 export function WorkspaceIntro() {
   const copy = homeCopy(useLanguage());
   return (
-    <section className="bank-intro bank-cover" aria-labelledby="workspace-intro-title">
+    <section className="bank-intro" aria-labelledby="workspace-intro-title">
       <h1 id="workspace-intro-title">{copy.heading}</h1>
       <p>{copy.intro}</p>
     </section>
@@ -23,7 +23,7 @@ export function WorkspaceResources({ companies }: { companies: string[] }) {
   return (
     <nav
       className="bank-resources"
-      aria-label={t('公开学习资料', 'Public learning resources')}
+      aria-label={t('题库与面试准备', 'Practice and interview preparation')}
     >
       {groups.map(({ title, links }) => (
         <div key={title}>
