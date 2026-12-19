@@ -504,11 +504,6 @@
   unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019,
     U+201C-201D, U+2026;
 }
-@property --frac {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
 /* The mock OA exam strip sits in the problem workspace, outside the bank. */
 .algorithm-library,
 .mock-exam-bar {
@@ -573,41 +568,6 @@
   flex: none;
 }
 
-/* The car display. */
-.study-route {
-  display: grid;
-  grid-template-areas: 'announce' 'line' 'habit';
-  margin-bottom: 18px;
-  color: var(--route-white);
-  border-radius: 14px;
-  background: var(--route-dots), var(--route-navy);
-  font-synthesis-weight: none;
-}
-@container bank (min-width: 860px) {
-  /* 356 - 2 x 22 padding = 312px, room for the 309px LED grid without a scrollbar. */
-  .study-route {
-    grid-template-columns: minmax(0, 1fr) 356px;
-    grid-template-areas: 'announce habit' 'line line';
-  }
-}
-.route-loading {
-  min-block-size: 360px;
-  justify-content: center;
-}
-.route-announce {
-  grid-area: announce;
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 16px 22px 14px;
-  min-width: 0;
-}
-.route-stop-now {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
-}
 .route-led {
   font: 800 40px/1 var(--font-route);
   font-variant-numeric: tabular-nums;
@@ -664,106 +624,6 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-}
-
-/* The next problem, printed like a ticket. */
-.route-ticket {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px dashed rgb(238 243 248 / 0.22);
-  border-radius: 10px;
-  background: rgb(238 243 248 / 0.04);
-  min-width: 0;
-}
-.route-ticket .study-number {
-  min-width: 0;
-  padding-right: 12px;
-  border-right: 1px dashed rgb(238 243 248 / 0.22);
-  color: var(--route-white-3);
-}
-.route-ticket strong {
-  font-size: 15px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.route-ticket .route-level {
-  background: transparent;
-  padding: 0;
-  font-size: 13px;
-  color: #39d4d6;
-}
-.route-ticket .route-level[data-level='medium'],
-.route-ticket .route-level[data-level='中等'] {
-  color: #ffc43d;
-}
-.route-ticket .route-level[data-level='hard'],
-.route-ticket .route-level[data-level='困难'] {
-  color: #ff747c;
-}
-.route-ticket .study-pips i {
-  background: rgb(238 243 248 / 0.18);
-}
-.route-ticket .study-pips[data-level='1'] i:nth-child(-n + 1),
-.route-ticket .study-pips[data-level='2'] i:nth-child(-n + 2),
-.route-ticket .study-pips[data-level='3'] i:nth-child(-n + 3) {
-  background: rgb(238 243 248 / 0.8);
-}
-
-/* Today's problem: the same ticket stock, stamped amber. */
-.route-daily {
-  border-color: rgb(255 178 63 / 0.45);
-  row-gap: 4px;
-}
-.route-daily-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 12px;
-  border-right: 1px dashed rgb(238 243 248 / 0.22);
-  color: var(--route-amber);
-  font-weight: 700;
-}
-.study-bank .route-daily-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: 7px;
-  box-shadow: inset 0 0 0 1px var(--route-amber);
-  color: var(--route-amber);
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.study-bank .route-daily-go:hover {
-  background: rgb(255 178 63 / 0.12);
-}
-.study-bank .route-daily-go:focus-visible {
-  outline: 2px solid var(--route-white);
-  outline-offset: 2px;
-}
-.route-daily[data-done] .route-daily-go {
-  box-shadow: inset 0 0 0 1px var(--route-line);
-  color: var(--route-line);
-}
-.route-daily-meta {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--route-white-3);
-  white-space: normal;
-}
-.route-daily-run {
-  color: var(--route-amber);
 }
 
 .route-actions {
@@ -973,39 +833,6 @@
   color: var(--route-amber);
 }
 
-/* The line itself. */
-.route-line {
-  grid-area: line;
-  min-width: 0;
-  padding: 10px 22px 12px;
-  border-top: 1px solid var(--route-led-off);
-}
-.route-line-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  margin-bottom: 6px;
-}
-.route-head-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  margin-right: auto;
-  font-size: 13px;
-  color: var(--route-white-2);
-}
-.route-head-stats strong {
-  font: 800 18px/1 var(--font-route);
-  color: var(--route-white);
-  font-variant-numeric: tabular-nums;
-}
-.route-head-stats small {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--route-white-3);
-}
 .route-round {
   position: relative;
   font-size: 13px;
@@ -1061,255 +888,11 @@
   color: var(--route-white-2);
   cursor: pointer;
 }
-.route-scroll {
-  position: relative;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--route-slate) transparent;
-}
-.route-stops {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(22px, 1fr));
-  grid-template-rows: 16px 22px 90px;
-  min-width: calc(var(--n) * 22px);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.study-bank:lang(en) .route-stops {
-  padding-inline-end: 64px;
-}
-.route-sections {
-  display: contents;
-}
-.route-sections span {
-  grid-row: 1;
-  min-width: 0;
-  overflow: hidden;
-  padding-inline-start: 6px;
-  border-inline-start: 1px solid var(--route-slate);
-  font: 600 12px/14px var(--font-route);
-  color: var(--route-white-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.route-track {
-  position: relative;
-  grid-row: 2;
-  grid-column: 1 / -1;
-  align-self: center;
-  height: 4px;
-  margin-inline: calc(50% / var(--n));
-  border-radius: 2px;
-  background: var(--route-slate);
-}
-.route-track i {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: calc(var(--p) * 100%);
-  border-radius: inherit;
-  background: var(--route-line);
-  box-shadow: 0 0 8px rgb(46 189 133 / 0.45);
-  transform-origin: left;
-}
-.route-stop {
-  position: relative;
-  grid-row: 2 / 4;
-  display: grid;
-  grid-template-rows: 22px 90px;
-  justify-items: center;
-  min-width: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.route-dot {
-  position: relative;
-  align-self: center;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--route-navy) 0 3px, transparent 3.5px),
-    conic-gradient(var(--route-line) calc(var(--frac) * 1turn), var(--route-slate) 0);
-}
-.route-stop[data-state='todo'] .route-dot {
-  background: var(--route-navy);
-  box-shadow: inset 0 0 0 2px var(--route-ring);
-}
-.route-stop[data-state='done'] .route-dot {
-  background: var(--route-line);
-}
-.route-stop[data-state='empty'] .route-dot {
-  background: var(--route-navy);
-  outline: 1px dashed var(--route-ring);
-}
-.route-stop[data-start] .route-dot {
-  width: 14px;
-  height: 14px;
-  box-shadow: 0 0 0 2px var(--route-white);
-}
-.route-stop[data-start][data-state='todo'] .route-dot {
-  box-shadow: inset 0 0 0 2px var(--route-ring), 0 0 0 2px var(--route-white);
-}
-.route-stop[data-current] .route-dot {
-  width: 18px;
-  height: 18px;
-}
-.route-stop[data-current] .route-dot::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--route-amber), 0 0 14px rgb(255 178 63 / 0.55);
-}
-/* Topic frequency: brighter and hotter the more companies' reports map onto the stop. */
-.route-heat {
-  position: absolute;
-  top: 1px;
-  left: calc(50% + 6px);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--route-amber);
-  opacity: 0.4;
-  pointer-events: none;
-}
-.route-heat[data-heat='2'] {
-  opacity: 0.8;
-}
-.route-heat[data-heat='3'] {
-  background: #ff747c;
-  box-shadow: 0 0 6px rgb(255 116 124 / 0.7);
-  opacity: 1;
-}
-.route-stop[data-current] .route-heat {
-  top: -3px;
-  left: calc(50% + 11px);
-}
-.route-heat-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--route-white-3);
-}
-/* To /roadmap: the stops as a prerequisite graph. */
-.route-graph-link {
-  font-size: 12px;
-  color: var(--route-white-2);
-  text-underline-offset: 3px;
-}
-.route-graph-link:is(:hover, :focus-visible) {
-  color: var(--route-white);
-  text-decoration: underline;
-}
-.route-heat-key i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ff747c;
-  box-shadow: 0 0 6px rgb(255 116 124 / 0.7);
-}
 .route-asked {
   font-size: 12px;
   font-weight: 500;
   color: #8a5a00;
 }
-/* Out of flow, so long names never widen a column: every stop stays evenly spaced. */
-.route-label {
-  position: absolute;
-  top: 28px;
-  left: 50%;
-  font: 500 13px/1 var(--font-route);
-  color: var(--route-white-2);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%);
-}
-.study-bank:lang(en) .route-label {
-  top: 26px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0;
-  writing-mode: horizontal-tb;
-  transform-origin: 0 0;
-  transform: rotate(45deg);
-}
-.route-stop[data-current] .route-label {
-  color: var(--route-amber);
-}
-.route-stop:has(:checked) {
-  background: rgb(238 243 248 / 0.06);
-}
-.route-stop:has(:checked) .route-label {
-  color: var(--route-white);
-  font-weight: 700;
-  text-decoration: underline 2px;
-  text-underline-offset: 4px;
-}
-.route-stop:has(:focus-visible) .route-dot {
-  outline: 2px solid var(--route-white);
-  outline-offset: 3px;
-}
-.route-stop:has(:disabled) {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-/* Folded: the line and one line of status, about 128px. */
-.study-route[data-folded] {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'announce' 'line';
-}
-.study-route[data-folded] :is(.route-habit, .route-ticket, .route-pace, .route-note, .route-target, .route-head-stats, .route-heat-key, .route-sections, .route-label) {
-  display: none;
-}
-.study-route[data-folded] .route-announce {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  padding: 12px 22px 0;
-}
-.study-route[data-folded] .route-stop-now {
-  align-items: center;
-}
-.study-route[data-folded] .route-led {
-  font-size: 22px;
-}
-.study-route[data-folded] .route-name {
-  font-size: 16px;
-}
-.study-route[data-folded] .route-stop-count {
-  margin-top: 2px;
-}
-.study-route[data-folded] .route-line {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding-top: 8px;
-  border-top: 0;
-}
-.study-route[data-folded] .route-line-head {
-  order: 2;
-  margin: 0;
-}
-/* 24px rows for WCAG 2.5.8; no labels, so no room kept for them at the end. */
-.study-route[data-folded] .route-stops {
-  grid-template-rows: 24px;
-  padding-inline-end: 0;
-}
-.study-route[data-folded] .route-stop {
-  grid-row: 1;
-  grid-template-rows: 24px;
-}
-.study-route[data-folded] .route-track {
-  grid-row: 1;
-}
-
 /* Filters: the stage lens as a segmented control. */
 .route-stage {
   display: inline-flex;
@@ -1539,32 +1122,8 @@
 .study-bank .study-row:is(:hover, :focus-visible) .study-pips[data-level='3'] i:nth-child(-n + 3) {
   background: rgb(238 243 248 / 0.8);
 }
-.algorithm-library-switch button[aria-pressed='true'] {
-  background: var(--route-navy);
-  color: var(--route-white);
-}
-
 /* The one orchestrated moment, and motion that answers the learner. */
 @media (prefers-reduced-motion: no-preference) {
-  .route-stop {
-    transition: --frac 500ms ease-out;
-  }
-  .route-dot {
-    transition: transform 120ms;
-  }
-  .route-stop:hover .route-dot {
-    transform: scale(1.15);
-  }
-  .route-stops[data-enter] .route-track i {
-    animation: route-fill 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-  .route-stops[data-enter] .route-dot {
-    animation: stop-pop 240ms ease-out backwards;
-    animation-delay: calc(var(--i) * 18ms);
-  }
-  .route-stops[data-enter] [data-current] .route-dot::after {
-    animation: ring-blink 600ms 760ms backwards;
-  }
   .route-today[data-celebrate] .route-punch[data-on] {
     animation: punch-in 260ms ease-out backwards;
     animation-delay: calc(var(--k) * 90ms);
@@ -1579,28 +1138,6 @@
 @media (prefers-reduced-motion: reduce) {
   .study-bank .study-row {
     transition: none;
-  }
-}
-@keyframes route-fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes stop-pop {
-  from {
-    transform: scale(0.2);
-    opacity: 0;
-  }
-}
-@keyframes ring-blink {
-  0%,
-  50%,
-  100% {
-    opacity: 1;
-  }
-  25%,
-  75% {
-    opacity: 0;
   }
 }
 @keyframes punch-in {
@@ -1621,15 +1158,12 @@
   .route-stop[data-state='done'] .route-dot,
   .route-stop[data-state='partial'] .route-dot,
   .route-stop[data-current] .route-dot::after,
-  .route-track,
-  .route-track i,
   .route-punch[data-on],
   .route-stage label:has(:checked) span {
     forced-color-adjust: none;
     box-shadow: none;
   }
   .route-stop[data-state='done'] .route-dot,
-  .route-track i,
   .route-punch[data-on] {
     background: CanvasText;
   }
@@ -1646,113 +1180,12 @@
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
-  .route-track {
-    background: GrayText;
-  }
   .route-punch {
     border: 1px solid CanvasText;
   }
   .route-stage label:has(:checked) span {
     background: Highlight;
     color: HighlightText;
-  }
-}
-
-/* Narrow containers: one column; the line scrolls inside its card. */
-@container bank (max-width: 859px) {
-  .route-scroll {
-    mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
-  }
-  .route-habit {
-    border-left: 0;
-    border-top: 1px solid var(--route-led-off);
-  }
-}
-
-/* Phones: each part becomes its own card; the list comes before the calendar. */
-@media (max-width: 640px) {
-  .study-bank:has(> .study-route) {
-    display: flex;
-    flex-direction: column;
-  }
-  .study-bank:has(> .study-route) > * {
-    order: 5;
-  }
-  .study-bank .study-library-heading {
-    order: -1;
-  }
-  .study-bank .study-route {
-    display: contents;
-  }
-  .study-bank :is(.route-announce, .route-line, .route-habit) {
-    border: 0;
-    border-radius: 14px;
-    color: var(--route-white);
-    background: var(--route-dots), var(--route-navy);
-  }
-  .study-bank .route-announce {
-    order: 0;
-    padding: 16px;
-  }
-  .study-bank .route-line {
-    order: 1;
-    margin-top: 8px;
-    padding: 12px 14px;
-  }
-  .study-bank .route-habit {
-    order: 10;
-    margin-top: 16px;
-    padding: 16px;
-  }
-  .study-bank .study-route[data-folded] .route-line {
-    display: block;
-  }
-  /* Too narrow to share a row with the CTA, and the announce is its own card here. */
-  .study-bank .study-route[data-folded] .route-announce {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 12px 16px;
-  }
-  /* The round summary can wrap to the card's left edge; open the panel across the card. */
-  .study-bank .route-line-head {
-    position: relative;
-  }
-  .study-bank .route-round {
-    position: static;
-  }
-  .route-round-panel {
-    inset-inline: 0;
-    min-width: 0;
-  }
-  .route-streak-chip {
-    display: inline-flex;
-  }
-  .route-ticket {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .route-ticket .study-pips {
-    display: none;
-  }
-  /* The daily ticket's button shares the second row with its meta line. */
-  .route-daily .route-daily-go {
-    grid-area: 2 / 3;
-    justify-self: end;
-  }
-  .route-daily .route-daily-meta {
-    grid-area: 2 / 1 / 3 / 3;
-    align-self: center;
-  }
-  .study-bank .route-cta {
-    inline-size: 100%;
-    min-block-size: 44px;
-  }
-  .route-name {
-    font-size: 20px;
-  }
-  .study-bank .study-row {
-    min-height: 48px;
-  }
-  .route-selected-actions {
-    margin-left: 0;
   }
 }
 
@@ -1770,10 +1203,6 @@
   .route-round summary,
   .route-round-panel :is(button, select) {
     min-block-size: 44px;
-  }
-  .study-route[data-folded] .route-stops {
-    grid-template-columns: repeat(var(--n), minmax(24px, 1fr));
-    min-width: calc(var(--n) * 24px);
   }
 }
 
@@ -2021,10 +1450,6 @@
     background: var(--route-navy);
     color: var(--route-white);
   }
-  .dark .study-route {
-    color: var(--route-white);
-    background: var(--route-dots), var(--route-navy);
-  }
   .dark .route-led {
     color: var(--route-amber);
     text-shadow: 0 0 18px #ffb23f59;
@@ -2049,57 +1474,6 @@
   .dark .route-to-go {
     border: 1px solid var(--route-amber);
     background: var(--route-navy);
-    color: var(--route-amber);
-  }
-  .dark .route-ticket {
-    border: 1px dashed #eef3f838;
-    background: #eef3f80a;
-  }
-  .dark .route-ticket .study-number {
-    border-right: 1px dashed #eef3f838;
-    color: var(--route-white-3);
-  }
-  .dark .route-ticket .route-level {
-    background: transparent;
-    color: #5cd1d2;
-  }
-  .dark .route-ticket .route-level[data-level='medium'],
-  .dark .route-ticket .route-level[data-level='中等'] {
-    color: #f8c65e;
-  }
-  .dark .route-ticket .route-level[data-level='hard'],
-  .dark .route-ticket .route-level[data-level='困难'] {
-    color: #fa8c90;
-  }
-  .dark .route-ticket .study-pips i {
-    background: #eef3f82e;
-  }
-  .dark .route-daily {
-    border-color: #ffb23f73;
-  }
-  .dark .route-daily-tag {
-    border-right: 1px dashed #eef3f838;
-    color: var(--route-amber);
-  }
-  .dark .study-bank .route-daily-go {
-    box-shadow: inset 0 0 0 1px var(--route-amber);
-    color: var(--route-amber);
-    text-decoration: none;
-  }
-  .dark .study-bank .route-daily-go:hover {
-    background: #ffb23f1f;
-  }
-  .dark .study-bank .route-daily-go:focus-visible {
-    outline: 2px solid var(--route-white);
-  }
-  .dark .route-daily[data-done] .route-daily-go {
-    box-shadow: inset 0 0 0 1px var(--route-line);
-    color: var(--route-line);
-  }
-  .dark .route-daily-meta {
-    color: var(--route-white-3);
-  }
-  .dark .route-daily-run {
     color: var(--route-amber);
   }
   .dark .study-bank .route-cta {
@@ -2204,18 +1578,6 @@
   .dark .route-nudge[data-risk] {
     color: var(--route-amber);
   }
-  .dark .route-line {
-    border-top: 1px solid var(--route-led-off);
-  }
-  .dark .route-head-stats {
-    color: var(--route-white-2);
-  }
-  .dark .route-head-stats strong {
-    color: var(--route-white);
-  }
-  .dark .route-head-stats small {
-    color: var(--route-white-3);
-  }
   .dark .route-round summary {
     border: 1px solid var(--route-slate);
     color: var(--route-white-2);
@@ -2236,89 +1598,8 @@
     background: transparent;
     color: var(--route-white-2);
   }
-  .dark .route-scroll {
-    scrollbar-color: var(--route-slate) transparent;
-  }
-  .dark .route-stops {
-    border: 0;
-  }
-  .dark .route-sections span {
-    border-inline-start: 1px solid var(--route-slate);
-    color: var(--route-white-2);
-  }
-  .dark .route-track {
-    background: var(--route-slate);
-  }
-  .dark .route-track i {
-    background: var(--route-line);
-    box-shadow: 0 0 8px rgb(46 189 133 / 0.45);
-  }
-  .dark .route-dot {
-    background: radial-gradient(circle, var(--route-navy) 0 3px, transparent 3.5px),
-    conic-gradient(var(--route-line) calc(var(--frac) * 1turn), var(--route-slate) 0);
-  }
-  .dark .route-stop[data-state='todo'] .route-dot {
-    background: var(--route-navy);
-    box-shadow: inset 0 0 0 2px var(--route-ring);
-  }
-  .dark .route-stop[data-state='done'] .route-dot {
-    background: var(--route-line);
-  }
-  .dark .route-stop[data-state='empty'] .route-dot {
-    background: var(--route-navy);
-    outline: 1px dashed var(--route-ring);
-  }
-  .dark .route-stop[data-start] .route-dot {
-    box-shadow: 0 0 0 2px var(--route-white);
-  }
-  .dark .route-stop[data-start][data-state='todo'] .route-dot {
-    box-shadow: inset 0 0 0 2px var(--route-ring), 0 0 0 2px var(--route-white);
-  }
-  .dark .route-stop[data-current] .route-dot::after {
-    box-shadow: 0 0 0 3px var(--route-amber), 0 0 14px #ffb23f8c;
-  }
-  .dark .route-heat {
-    background: var(--route-amber);
-  }
-  .dark .route-heat[data-heat='3'] {
-    background: #ff747c;
-    box-shadow: 0 0 6px #ff747cb3;
-  }
-  .dark .route-heat-key {
-    color: var(--route-white-3);
-  }
-  .dark .route-graph-link {
-    color: var(--route-white-2);
-  }
-  .dark .route-graph-link:is(:hover, :focus-visible) {
-    color: var(--route-white);
-    text-decoration: underline;
-  }
-  .dark .route-heat-key i {
-    background: #ff747c;
-    box-shadow: 0 0 6px #ff747cb3;
-  }
   .dark .route-asked {
     color: #e6b97e;
-  }
-  .dark .route-label {
-    color: var(--route-white-2);
-  }
-  .dark .route-stop[data-current] .route-label {
-    color: var(--route-amber);
-  }
-  .dark .route-stop:has(:checked) {
-    background: #eef3f80f;
-  }
-  .dark .route-stop:has(:checked) .route-label {
-    color: var(--route-white);
-    text-decoration: underline 2px;
-  }
-  .dark .route-stop:has(:focus-visible) .route-dot {
-    outline: 2px solid var(--route-white);
-  }
-  .dark .study-route[data-folded] .route-line {
-    border-top: 0;
   }
   .dark .route-stage {
     border: 1px solid #2d3135;
@@ -2395,23 +1676,6 @@
   }
   .dark .study-bank .study-row:is(:hover, :focus-visible) .study-pips i {
     background: var(--route-slate);
-  }
-  .dark .algorithm-library-switch button[aria-pressed='true'] {
-    background: var(--route-navy);
-    color: var(--route-white);
-  }
-  @container bank (max-width: 859px) {
-    .dark .route-habit {
-      border-left: 0;
-      border-top: 1px solid var(--route-led-off);
-    }
-  }
-  @media (max-width: 640px) {
-    .dark .study-bank :is(.route-announce, .route-line, .route-habit) {
-      border: 0;
-      color: var(--route-white);
-      background: var(--route-dots), var(--route-navy);
-    }
   }
   .dark .study-filters .study-pick-one {
     border: 0;

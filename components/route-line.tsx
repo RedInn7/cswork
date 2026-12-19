@@ -1,10 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { askedText, stopHeat, type RouteRun, type RouteStop } from '@/lib/route-stops';
-
-// The entrance plays once per page load, not on every remount or refresh.
-let routeAnimated = false;
+import { useEffect, useRef } from 'react';
+import { askedText, stopHeat, type RouteStop } from '@/lib/route-stops';
 
 /** Per-stage counts under the stage lens, or the whole stop. */
 export function stopCounts(stop: RouteStop, stage: string) {
@@ -12,12 +9,11 @@ export function stopCounts(stop: RouteStop, stage: string) {
 }
 
 /**
- * The 35 topics as stops on one line, in curriculum order. Native radios give
+ * The 35 topics as an ordered topic directory, in curriculum order. Native radios give
  * one Tab stop and arrow keys between stops; choosing a stop filters the list.
  */
 export function RouteLine({
   stops,
-  runs,
   currentSlug,
   selected,
   onSelect,
@@ -26,9 +22,9 @@ export function RouteLine({
   member,
   english,
   disabled,
+  folded,
 }: {
   stops: RouteStop[];
-  runs: RouteRun[];
   currentSlug: string;
   selected: string;
   onSelect: (slug: string) => void;
@@ -37,55 +33,35 @@ export function RouteLine({
   member: boolean;
   english: boolean;
   disabled?: boolean;
+  folded: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [enter] = useState(() => !routeAnimated);
-  useEffect(() => {
-    routeAnimated = true;
-  }, []);
-  const current = Math.max(
-    0,
-    stops.findIndex((stop) => stop.slug === currentSlug),
-  );
-  // Centre the current stop inside the strip without scrolling the page.
+  // Scroll only the topic directory, never the entire page.
   useEffect(() => {
     const scroller = box.current;
-    const stop = scroller?.querySelector<HTMLElement>('[data-current]');
-    if (scroller && stop)
-      scroller.scrollLeft =
-        stop.offsetLeft - (scroller.clientWidth - stop.offsetWidth) / 2;
-  }, [currentSlug, stops.length]);
+    if (!scroller || folded) return;
+    const item = selected
+      ? scroller.querySelector('input:checked')?.closest<HTMLElement>('.route-stop')
+      : scroller.querySelector<HTMLElement>('[data-current]');
+    if (
+      item &&
+      (item.offsetTop < scroller.scrollTop ||
+        item.offsetTop + item.offsetHeight >
+          scroller.scrollTop + scroller.clientHeight)
+    ) {
+      scroller.scrollTop = Math.max(
+        0,
+        item.offsetTop - scroller.clientHeight / 3,
+      );
+    }
+  }, [currentSlug, selected, folded, stops.length]);
   const t = (zh: string, en: string) => (english ? en : zh);
   // Heat dots in thirds of the most asked stop's company count.
   const hottest = Math.max(1, ...stops.map((stop) => stop.companies ?? 0));
   return (
     <div className="route-scroll" ref={box}>
-      <fieldset
-        className="route-stops"
-        data-enter={enter || undefined}
-        disabled={disabled}
-        style={
-          {
-            '--n': stops.length,
-            '--p': stops.length > 1 ? current / (stops.length - 1) : 0,
-          } as React.CSSProperties
-        }
-      >
-        <legend className="sr-only">{t('线路站点', 'Stops on the line')}</legend>
-        <div className="route-sections" aria-hidden="true">
-          {runs.map((run) => (
-            <span
-              key={`${run.from}-${run.en}`}
-              style={{ gridColumn: `${run.from + 1} / span ${run.span}` }}
-              title={t(run.zh, run.en)}
-            >
-              {t(run.zh, run.en)}
-            </span>
-          ))}
-        </div>
-        <div className="route-track" aria-hidden="true">
-          <i />
-        </div>
+      <fieldset className="route-stops" disabled={disabled}>
+        <legend className="sr-only">{t('专题目录', 'Topics')}</legend>
         {stops.map((stop, i) => {
           const { solved, total } = stopCounts(stop, stage);
           const state =
@@ -127,16 +103,11 @@ export function RouteLine({
               key={stop.slug}
               className="route-stop"
               data-state={state}
-              data-start={stop.start || undefined}
+              data-group={
+                stop.start ? t(stop.group.zh, stop.group.en) : undefined
+              }
               data-current={stop.slug === currentSlug || undefined}
               title={label}
-              style={
-                {
-                  gridColumn: i + 1,
-                  '--i': i,
-                  '--frac': total ? solved / total : 0,
-                } as React.CSSProperties
-              }
             >
               <input
                 className="sr-only"
@@ -153,10 +124,19 @@ export function RouteLine({
                   if (selected === stop.slug) onSelect('');
                 }}
               />
-              <span className="route-dot" />
-              {heat > 0 && <span className="route-heat" data-heat={heat} aria-hidden="true" />}
+              <span className="route-dot" aria-hidden="true" />
+              {heat > 0 && (
+                <span
+                  className="route-heat"
+                  data-heat={heat}
+                  aria-hidden="true"
+                />
+              )}
               <span className="route-label" aria-hidden="true">
-                {english ? stop.shortEn : stop.shortZh}
+                {name}
+              </span>
+              <span className="route-size" aria-hidden="true">
+                {member ? `${solved}/${total}` : total}
               </span>
             </label>
           );

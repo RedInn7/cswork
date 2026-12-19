@@ -72,7 +72,7 @@ import { asLanguage, htmlLang, LANGUAGES, setLocale, useLanguage, useLocale, use
 import { pageView as beaconPageView, track } from '@/lib/analytics';
 import { englishMessage } from '@/lib/messages-en';
 import { ContentDetail, ContentList, contentSection } from './content-library';
-import { WorkspaceIntro } from './workspace-intro';
+import { WorkspaceIntro, WorkspaceResources } from './workspace-intro';
 import { workspaceTitle } from '@/lib/seo';
 import { problemTitle } from '@/lib/problems';
 import { ReviewsView, ReleasesView } from './support';
@@ -184,7 +184,13 @@ export function Academy() {
       setLoading(false);
     });
     const sync = () => {
-      const p = Object.fromEntries(new URLSearchParams(location.search));
+      const url = new URL(location.href);
+      // Retired drill bookmarks should open the bank, not the private-view login prompt.
+      if (url.searchParams.get('view') === 'speedrun') {
+        url.searchParams.delete('view');
+        history.replaceState(history.state, '', url);
+      }
+      const p = Object.fromEntries(url.searchParams);
       setParams(p);
       setView(p.view || 'problems');
       pageView();
@@ -674,6 +680,7 @@ export function Academy() {
           >
             {content()}
           </Suspense>
+          {view === 'problems' && !params.library && !boot.person && <WorkspaceResources />}
         </main>
         <footer className="flex flex-wrap gap-5 px-6 pb-6 text-xs text-muted-foreground">
           <Link prefetch={false} href="/library" className="underline underline-offset-4">

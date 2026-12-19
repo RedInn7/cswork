@@ -95,6 +95,16 @@ test('guests open the public daily page', async () => {
   };
   const { root } = await renderBank({ daily });
   try {
+    assert.equal(document.querySelector('.bank-calendar'), null);
+    assert.equal(document.querySelector('.route-announce'), null);
+    const filters = document.querySelector('.bank-filter-toggle');
+    const panel = document.getElementById(filters.getAttribute('aria-controls'));
+    assert.ok(panel.hidden);
+    await act(async () => filters.click());
+    assert.equal(panel.hidden, false);
+    assert.equal(filters.getAttribute('aria-expanded'), 'true');
+    await act(async () => filters.click());
+    assert.ok(panel.hidden);
     const go = document.querySelector('.route-daily .route-daily-go');
     assert.equal(go.getAttribute('href'), '/daily');
     assert.equal(go.textContent, 'View');

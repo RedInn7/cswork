@@ -3,6 +3,7 @@ import { curatedByNumber } from '@/lib/ling-curated';
 import type { ProblemSummary } from '@/lib/problems';
 import { mockCatalogue } from './mock-oa';
 import { shownMockPresets } from './mock-oa-presets';
+import { oaTranslations } from './oa-judge';
 import { listProblemSummaries } from './oj-problems';
 
 type Activity = { problem_id: string; created_at: number };
@@ -37,12 +38,14 @@ export function dailySource(summaries: readonly ProblemSummary[], hot: Hot) {
       const number = /^lc-(\d+)$/.exec(id)?.[1];
       const company = /^oa-(.+)-\d+$/.exec(id)?.[1];
       const stop = number ? curatedByNumber.get(Number(number))?.sectionSlug : undefined;
+      // Only the selected OA needs a translated title. The catalogue is shared by all days.
+      const titleEn = summary.titleEn || (company ? oaTranslations(id)?.en.title : undefined);
       return {
         date,
         id,
         kind: number ? 'lc' : 'oa',
         title: summary.title,
-        ...(summary.titleEn ? { titleEn: summary.titleEn } : {}),
+        ...(titleEn ? { titleEn } : {}),
         difficulty: summary.difficulty,
         ...(stop ? { stop } : {}),
         ...(company ? { company: { slug: company, name: presetName.get(company) ?? company } } : {}),
