@@ -167,6 +167,9 @@ try {
     assert.ok(english.includes('https://cswork.org' + link), link);
   }
   assert.ok(english.includes('CollectionPage'));
+  assert.match(english, /<title>Free LeetCode/);
+  assert.match(chineseHome, /<title>免费刷题网站/);
+  assert.match(chineseHome, /"isAccessibleForFree":true/);
   for (const [from, to] of [['/?view=problems', '/'], ['/en?view=speedrun', '/en']]) {
     const response = await fetch(base + from, { redirect: 'manual' });
     assert.equal(response.status, 308);

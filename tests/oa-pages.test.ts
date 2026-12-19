@@ -58,7 +58,7 @@ void test('OA page titles, breadcrumbs and English statement headings', () => {
   assert.equal(oaPageTitle('en', 'Amazon', 'Two Sum'), 'Amazon OA: Two Sum | CSWork');
   assert.equal(oaPageTitle('zh', 'Amazon', 'Two Sum'), 'Amazon OA 真题：Two Sum | CSWork');
   assert.equal(oaPageTitle('en', 'Amazon'), 'Amazon OA Questions & Practice | CSWork');
-  assert.equal(oaPageTitle('zh'), '公司 OA 真题题库 | CSWork');
+  assert.equal(oaPageTitle('zh'), '免费 OA 真题库 · 按公司练习笔试题 | CSWork');
   const script = breadcrumbJsonLd([
     { name: 'OA', path: '/oa' },
     { name: '</script>', path: '/oa/amazon' },

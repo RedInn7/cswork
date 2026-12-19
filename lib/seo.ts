@@ -15,16 +15,16 @@ export const SITE_NAME = 'CSWork';
  */
 export const SEO_HOME = {
   zh: {
-    title: 'LeetCode 算法 500 题与公司 OA 真题，免费在线判题 | CSWork',
+    title: '免费刷题网站 · 500 道 LeetCode 算法题与公司 OA 真题 | CSWork',
     description:
-      '按 35 个专题练习 500 道 LeetCode 算法题，按公司查找在线笔试（OA）真题和面经。支持 Python、Java、C++ 和 Go 免费在线判题。',
+      'CSWork 是免费的程序员面试刷题网站。按 35 个专题练习 500 道 LeetCode 算法题，按公司查找在线笔试（OA）真题和面经。支持 Python、Java、C++ 和 Go 在线判题。',
     heading: '免费刷 LeetCode 题和 OA 真题',
-    intro: '35 个专题，500 道算法题。按公司查找笔试真题，在线提交代码。',
+    intro: '35 个专题，500 道算法题。按公司找笔试真题，免费在线判题。',
   },
   en: {
-    title: '500 LeetCode Problems & Company OA Practice | CSWork',
+    title: 'Free LeetCode Practice & Company OA Questions | CSWork',
     description:
-      'Practice 500 LeetCode problems across 35 topics and browse company online assessment (OA) questions. Get free online judging in Python, Java, C++ and Go.',
+      'Free coding practice with 500 LeetCode problems in 35 topics and real company online assessment (OA) questions. Submit code in Python, Java, C++ or Go.',
     heading: 'Free LeetCode problems and real OA questions',
     intro:
       'Practice 500 problems across 35 topics, or find OA questions by company.',
@@ -176,8 +176,8 @@ export function oaPageTitle(
   const zh = locale === 'zh';
   const name = !company
     ? zh
-      ? '公司 OA 真题题库'
-      : 'Company OA Questions'
+      ? '免费 OA 真题库 · 按公司练习笔试题'
+      : 'Free Company OA Questions & Online Practice'
     : title
       ? zh
         ? `${company} OA 真题：${title}`

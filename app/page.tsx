@@ -47,6 +47,7 @@ export default async function Home({ searchParams }: HomeProps) {
               },
               {
                 '@type': 'CollectionPage',
+                isAccessibleForFree: true,
                 '@id': `${url}#bank`,
                 url,
                 name: copy.heading,
@@ -68,6 +69,7 @@ export default async function Home({ searchParams }: HomeProps) {
               },
               {
                 '@type': 'WebApplication',
+                isAccessibleForFree: true,
                 name: SITE_NAME,
                 url,
                 applicationCategory: 'EducationalApplication',

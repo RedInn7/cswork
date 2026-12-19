@@ -28,8 +28,8 @@ const load = cache(async () => {
   const lead = own
     ? own.lead(total, companies.length, ready)
     : locale === 'zh'
-      ? `收录 ${companies.length} 家公司的 ${total} 道 OA 真题，其中 ${ready} 道可以在线运行样例、提交评测，支持 Python、Java、C++ 和 Go。`
-      : `${total} online assessment questions from ${companies.length} companies. ${ready} of them run and judge online in Python, Java, C++ and Go.`;
+      ? `免费练习 ${companies.length} 家公司的 ${total} 道 OA 真题，其中 ${ready} 道可以在线运行样例、提交评测，支持 Python、Java、C++ 和 Go。`
+      : `Practice ${total} online assessment questions from ${companies.length} companies for free. ${ready} of them run and judge online in Python, Java, C++ and Go.`;
   // A company's researched OA format, by its slug or an alias.
   const formats = new Map(
     shownMockPresets().flatMap((p) => [p.slug, ...p.aliases].map((slug) => [slug, p] as const)),
