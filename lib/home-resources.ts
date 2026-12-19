@@ -50,9 +50,9 @@ export function homeResources(language: Language, companies: readonly string[]) 
       title: zh ? '面试准备' : 'Interview preparation',
       links: [
         link('/roadmap', '算法学习路线', 'Algorithm roadmap'),
-        link('/library?type=algorithm', '算法题解与教程', 'Algorithm tutorials'),
+        link('/library?type=coding_question', '编程面试题', 'Coding interview questions'),
         link('/library?type=experience', '面试经历', 'Interview experiences'),
-        link('/library', '全部面试资料', 'All interview resources'),
+        link('/library', '面试题与面经', 'Interview questions and experiences'),
       ],
     },
   ];

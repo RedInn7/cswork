@@ -60,10 +60,6 @@ export type ContentSummary = {
   tags: string[];
   publishedAt: string | null;
   partial: boolean;
-  /** Bilingual tutorials only. */
-  titleZh?: string | null;
-  summaryZh?: string | null;
-  level?: 'core' | 'advanced' | null;
   /** Experiences only: self-reported outcome, rounds, and the interview date when the source gives it. */
   result?: string | null;
   rounds?: string[];
@@ -86,7 +82,7 @@ type ContentStats = {
   /** People who solved the judge problem a coding question maps to. */
   practised: number | null;
 };
-/** Experiences and concepts summarise with their opening lines; the page doesn't print them twice. */
+/** An experience's summary may repeat its opening lines. */
 const flat = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
 const opensWith = (body: string, summary: string) =>
   flat(
@@ -95,9 +91,6 @@ const opensWith = (body: string, summary: string) =>
       .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
       .replace(/^#{1,6}\s.*$/gm, ''),
   ).startsWith(flat(summary.replace(/…$/, '')).slice(0, 80));
-/** Tutorials are bilingual: Chinese readers get the Chinese text when there is one. */
-const localized = (locale: string, en: string, zh?: string | null) =>
-  locale === 'zh' && zh ? zh : en;
 type ListPage = {
   items: ContentSummary[];
   total: number;
@@ -134,12 +127,9 @@ type Detail = ContentSummary & {
   updatedAt: string | null;
   extra: {
     constraints?: string[];
-    /** Chinese body of a bilingual tutorial. */
-    bodyZh?: string;
     /** The body uses TeX math. */
     math?: boolean;
     result?: string;
-    faq?: { q: string; a: string }[];
   };
   relations: Relation[];
   /** `problem` is the judge problem id when the bank has one for it. */
@@ -152,12 +142,13 @@ type Detail = ContentSummary & {
   questions?: MemberQuestion[];
 } & { member?: MemberInfo };
 
+type ContentSection = 'questions' | 'experiences';
 /**
  * Sections of the library and the content types behind them. Texts are [zh, en];
  * tabs are [type, zh, en].
  */
 export const CONTENT_SECTIONS: Record<
-  string,
+  ContentSection,
   { title: [string, string]; lead: [string, string]; tabs: [string, string, string][] }
 > = {
   questions: {
@@ -180,40 +171,18 @@ export const CONTENT_SECTIONS: Record<
     ],
     tabs: [['experience', '全部面经', 'All experiences']],
   },
-  resources: {
-    title: ['学习资料', 'Resources'],
-    lead: [
-      '面试向的算法专题、公司面试指南、核心概念、文章和速查表。',
-      'Interview-focused algorithm tutorials, company interview guides, core concepts, articles and cheatsheets.',
-    ],
-    tabs: [
-      ['algorithm', '算法专题', 'Algorithms'],
-      ['guide', '面试指南', 'Interview Guides'],
-      ['concept', '概念', 'Concepts'],
-      ['article', '文章', 'Articles'],
-      ['cheatsheet', '速查表', 'Cheatsheets'],
-    ],
-  },
 };
 /** One item's type as [zh, en]; the plural English names live in the section tabs. */
 const TYPE_NAMES: Record<string, [string, string]> = {
   coding_question: ['编程题', 'Coding'],
   interview_question: ['面试题', 'Interview question'],
   experience: ['面经', 'Interview experience'],
-  guide: ['面试指南', 'Interview guide'],
-  concept: ['概念', 'Concept'],
-  article: ['文章', 'Article'],
-  cheatsheet: ['速查表', 'Cheatsheet'],
-  algorithm: ['算法专题', 'Algorithm tutorial'],
 };
 /** The list view an item of this type belongs to. */
-export const contentSection = (type: string | undefined) =>
-  (type && Object.hasOwn(SECTION_OF, type) && SECTION_OF[type]) || 'resources';
-const SECTION_OF: Record<string, string> = {
-  coding_question: 'questions',
-  interview_question: 'questions',
-  experience: 'experiences',
-};
+export function contentSection(type: string | undefined): ContentSection | null {
+  if (type === 'coding_question' || type === 'interview_question') return 'questions';
+  return type === 'experience' ? 'experiences' : null;
+}
 /** [zh, en] */
 const DIFFICULTY: Record<string, [string, string]> = {
   easy: ['简单', 'Easy'],
@@ -270,11 +239,6 @@ export function ContentMeta({ item }: { item: ContentSummary }) {
         <span className={`ct-diff is-${item.difficulty}`}>
           <span className="ct-diff-dot" aria-hidden="true" />
           {labelOf(t, DIFFICULTY, item.difficulty)}
-        </span>
-      )}
-      {item.level && (
-        <span className={`rd-badge${item.level === 'advanced' ? ' is-warn' : ''}`}>
-          {item.level === 'advanced' ? t('拓展', 'Advanced') : t('核心', 'Core')}
         </span>
       )}
       {[item.role, rounds.length ? null : item.round, item.seniority].filter(Boolean).map((label) => (
@@ -357,7 +321,7 @@ export function ContentCard({
   onOpen: (item: ContentSummary) => void;
 }) {
   const t = useT();
-  const locale = useLocale();
+  if (!contentSection(item.type)) return null;
   return (
     <a
       href={`/?view=content&type=${encodeURIComponent(item.type)}&slug=${encodeURIComponent(item.slug)}`}
@@ -369,10 +333,8 @@ export function ContentCard({
       }}
     >
       <ContentMeta item={item} />
-      <h3>{localized(locale, item.title, item.titleZh)}</h3>
-      {item.summary && (
-        <p className="ct-summary">{localized(locale, item.summary, item.summaryZh)}</p>
-      )}
+      <h3>{item.title}</h3>
+      {item.summary && <p className="ct-summary">{item.summary}</p>}
       {item.stats && <StatsLine stats={item.stats} type={item.type} />}
       <div className="ct-foot">
         <span className="ct-tags">
@@ -454,7 +416,7 @@ export function ContentList({
   params,
   navigate,
 }: {
-  section: string;
+  section: ContentSection;
   params: Record<string, string>;
   navigate: Navigate;
 }) {
@@ -523,14 +485,12 @@ export function ContentList({
             </div>
             <div className="rd-stat-value">{data?.facets ? data.facets.total.toLocaleString() : '—'}</div>
           </div>
-          {type !== 'algorithm' && (
-            <div>
-              <div className="rd-stat-label">
-                <Building2 size={13} /> {t('公司', 'Companies')}
-              </div>
-              <div className="rd-stat-value">{data?.facets ? data.facets.companyTotal.toLocaleString() : '—'}</div>
+          <div>
+            <div className="rd-stat-label">
+              <Building2 size={13} /> {t('公司', 'Companies')}
             </div>
-          )}
+            <div className="rd-stat-value">{data?.facets ? data.facets.companyTotal.toLocaleString() : '—'}</div>
+          </div>
         </div>
 
         <div className="ct-toolbar rd-reveal" style={{ '--i': 2 } as React.CSSProperties}>
@@ -553,8 +513,6 @@ export function ContentList({
                       round: '',
                       seniority: '',
                       result: '',
-                      // Algorithm tutorials keep syllabus order and have no order tabs.
-                      ...(value === 'algorithm' && { sort: '' }),
                     })
                   }
                 >
@@ -643,17 +601,14 @@ export function ContentList({
                   />
                 );
               })}
-            {type !== 'algorithm' && (
-              // Latest (experiences: by when they happened, or newly shared), popular, or trending lately.
-              <fieldset className="rd-segment ct-sorts">
-                <legend className="sr-only">{t('排序', 'Order')}</legend>
-                {(type === 'experience' ? EXPERIENCE_SORTS : SORTS).map(([value, zh, en]) => (
-                  <button key={value} type="button" aria-pressed={(filters.sort || '') === value} onClick={() => apply({ sort: value })}>
-                    {t(zh, en)}
-                  </button>
-                ))}
-              </fieldset>
-            )}
+            <fieldset className="rd-segment ct-sorts">
+              <legend className="sr-only">{t('排序', 'Order')}</legend>
+              {(type === 'experience' ? EXPERIENCE_SORTS : SORTS).map(([value, zh, en]) => (
+                <button key={value} type="button" aria-pressed={(filters.sort || '') === value} onClick={() => apply({ sort: value })}>
+                  {t(zh, en)}
+                </button>
+              ))}
+            </fieldset>
           </div>
         )}
 
@@ -689,12 +644,10 @@ export function ContentList({
                   ? t('，按近期热度排序', ', trending first')
                   : filters.q
                     ? t('，按相关度排序', ', sorted by relevance')
-                    : type === 'algorithm'
-                      ? t('，核心专题在前', ', core topics first')
-                      : type === 'experience' && filters.sort !== 'new'
-                        ? // Two thirds of reports give only the post's date, so say so rather than "interview date".
-                          t('，按面试时间（没有则按原帖时间），最近的在前', ", most recent first (interview date, else the original post's)")
-                        : t('，最新的在前', ', newest first')}
+                    : type === 'experience' && filters.sort !== 'new'
+                      ? // Two thirds of reports give only the post's date, so say so rather than "interview date".
+                        t('，按面试时间（没有则按原帖时间），最近的在前', ", most recent first (interview date, else the original post's)")
+                      : t('，最新的在前', ', newest first')}
             </div>
             <div className="ct-list">
               {data.items.map((item) => (
@@ -929,10 +882,11 @@ export function ContentDetail({
   teacher?: boolean;
 }) {
   const t = useT();
-  const locale = useLocale();
+  const section = contentSection(params.type);
   const key = `${params.type}:${params.slug}`;
   const [state, setState] = useState<{ key: string; item?: Detail; error?: string } | null>(null);
   useEffect(() => {
+    if (!section) return;
     let cancelled = false;
     api<Detail>(`content/item?type=${encodeURIComponent(params.type || '')}&slug=${encodeURIComponent(params.slug || '')}`)
       .then((item) => !cancelled && setState({ key, item }))
@@ -940,7 +894,7 @@ export function ContentDetail({
     return () => {
       cancelled = true;
     };
-  }, [key, params.type, params.slug]);
+  }, [key, params.type, params.slug, section]);
   const current = state?.key === key ? state : null;
   const item = current?.item;
   const dup = item?.dupOf;
@@ -950,7 +904,9 @@ export function ContentDetail({
     item?.practice && problemIds.includes(item.practice) && !(dup && dup.kind !== 'prachub') ? item.practice : null;
   // Related questions this visitor can practise come first (the sort is stable).
   const canPractise = (rel: Relation) => !!rel.problem && problemIds.includes(rel.problem);
-  const relations = [...(item?.relations ?? [])].sort((a, b) => Number(canPractise(b)) - Number(canPractise(a)));
+  const relations = (item?.relations ?? [])
+    .filter((rel) => contentSection(rel.type))
+    .sort((a, b) => Number(canPractise(b)) - Number(canPractise(a)));
   // Questions with a reference answer show it after "write your answer first"; one that won't split shows whole.
   const split = useMemo(
     () => (item && (item.type === 'interview_question' || item.type === 'coding_question') ? splitBody(item.body) : null),
@@ -959,9 +915,8 @@ export function ContentDetail({
   const gated = split && (split.solution || split.rubric) ? split : null;
   const [revealed, setRevealed] = useState('');
   const open = revealed === key;
-  const section = contentSection(params.type);
-  const back = () =>
-    navigate(section, lastList[section] ?? (section === 'resources' ? { type: params.type } : {}));
+  if (!section) return null;
+  const back = () => navigate(section, lastList[section] ?? {});
 
   return (
     <div className="rd">
@@ -983,9 +938,9 @@ export function ContentDetail({
           <>
             <header className="ct-detail-head rd-reveal" style={{ '--i': 0 } as React.CSSProperties}>
               <ContentMeta item={item} />
-              <h1>{localized(locale, item.title, item.titleZh)}</h1>
+              <h1>{item.title}</h1>
               {item.summary && !opensWith(item.body, item.summary) && (
-                <p className="ct-lead">{localized(locale, item.summary, item.summaryZh)}</p>
+                <p className="ct-lead">{item.summary}</p>
               )}
               <ItemActions
                 key={key}
@@ -1067,11 +1022,11 @@ export function ContentDetail({
               <SelectionAsk
                 clip={{
                   target: `clip:${item.type}/${item.slug}`,
-                  title: localized(locale, item.title, item.titleZh),
+                  title: item.title,
                   href: `/?view=content&type=${encodeURIComponent(item.type)}&slug=${encodeURIComponent(item.slug)}`,
                 }}
               >
-                <SafeMarkdown body={gated ? gated.question : localized(locale, item.body, item.extra.bodyZh)} math={!!item.extra.math} />
+                <SafeMarkdown body={gated ? gated.question : item.body} math={!!item.extra.math} />
               </SelectionAsk>
               {gated?.hints && (
                 <details className="ct-hints">
@@ -1117,24 +1072,13 @@ export function ContentDetail({
               <RecallRate
                 key={key}
                 target={`content:${item.type}/${item.slug}`}
-                title={localized(locale, item.title, item.titleZh)}
+                title={item.title}
                 points={keyPoints(gated.rubric, gated.solution)}
                 signedIn={!!userId}
               />
             )}
             {item.companyPractice && (
               <PracticeCard practice={item.companyPractice} navigate={navigate} problemIds={problemIds} />
-            )}
-            {!!item.extra.faq?.length && (
-              <section className="ct-section">
-                <h2>{t('常见问题', 'FAQ')}</h2>
-                {item.extra.faq.map((f, i) => (
-                  <details key={i} className="rd-card ct-faq">
-                    <summary>{f.q}</summary>
-                    <OaMarkdown body={f.a} />
-                  </details>
-                ))}
-              </section>
             )}
             {!!relations.length && (
               <section className="ct-section">

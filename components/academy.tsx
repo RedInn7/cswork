@@ -12,7 +12,6 @@ import {
 import {
   Activity,
   BarChart3,
-  Library,
   MessagesSquare,
   ScrollText,
   BookOpen,
@@ -73,6 +72,7 @@ import {
 } from './learning';
 import { JudgeStatus } from './judge-status';
 import { languagePath } from '@/lib/language';
+import { isRetiredContentType } from '@/lib/interview-content';
 import { asLanguage, htmlLang, LANGUAGES, setLocale, useLanguage, useLocale, useT } from '@/lib/i18n';
 import { pageView as beaconPageView, track } from '@/lib/analytics';
 import { englishMessage } from '@/lib/messages-en';
@@ -122,15 +122,16 @@ const practiceNav: NavItem[] = [
 const interviewNav: NavItem[] = [
   [MessagesSquare, '面试题', 'Interview Questions', 'questions'],
   [ScrollText, '面经', 'Experiences', 'experiences'],
-  [Library, '学习资料', 'Resources', 'resources'],
   [BookOpen, '我的课程', 'My Courses', 'courses'],
   // A page of its own, not a workspace view: a key starting with / renders as a link.
   [CalendarDays, '面试黄历', 'Interview Almanac', '/almanac'],
 ];
 const nav = [...practiceNav, ...interviewNav];
 const bankLinks = nav.filter(([, , , key]) =>
-  ['problems', 'mock', 'questions', 'experiences', 'resources'].includes(key),
+  ['problems', 'mock', 'questions', 'experiences'].includes(key),
 );
+const retiredView = (view: string | undefined, type: string | undefined) =>
+  view === 'resources' || (view === 'content' && isRetiredContentType(type));
 /** Views that only show teaching courses. */
 const courseViews = ['courses'];
 const initial: Boot = {
@@ -196,8 +197,14 @@ export function Academy({ companies }: { companies: string[] }) {
     });
     const sync = () => {
       const url = new URL(location.href);
-      // Retired drill bookmarks should open the bank, not the private-view login prompt.
-      if (url.searchParams.get('view') === 'speedrun') {
+      const route = Object.fromEntries(url.searchParams);
+      // Old bookmarks and history entries must not pass article filters to the
+      // bank. Preserve the language path, invitation fragment and history key.
+      if (retiredView(route.view, route.type)) {
+        url.search = '';
+        if (!new URLSearchParams(url.hash.slice(1)).has('invite')) url.hash = '';
+        history.replaceState(history.state, '', url);
+      } else if (route.view === 'speedrun') {
         url.searchParams.delete('view');
         history.replaceState(history.state, '', url);
       }
@@ -242,6 +249,10 @@ export function Academy({ companies }: { companies: string[] }) {
     };
   }, [personId, refresh, refreshLite]);
   const navigate: Navigate = useCallback((next, extra = {}) => {
+    if (retiredView(next, extra.type)) {
+      next = 'problems';
+      extra = {};
+    }
     setBankMenuOpen(false);
     setView(next);
     // The bank writes filters with replaceState. Re-read them on navigation only,
@@ -328,7 +339,7 @@ export function Academy({ companies }: { companies: string[] }) {
       !boot.person &&
       ![
         'courses', 'problems', 'problem', 'status',
-        'questions', 'experiences', 'resources', 'content', 'mock',
+        'questions', 'experiences', 'content', 'mock',
       ].includes(view)
     )
       return (
@@ -407,7 +418,6 @@ export function Academy({ companies }: { companies: string[] }) {
         return <ReviewSession key={boot.person?.id} boot={boot} navigate={navigate} tab={params.tab} />;
       case 'questions':
       case 'experiences':
-      case 'resources':
         return <ContentList key={view} section={view} params={params} navigate={navigate} />;
       case 'content':
         return (

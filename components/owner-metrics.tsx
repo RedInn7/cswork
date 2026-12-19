@@ -95,7 +95,6 @@ const VIEW_NAMES: Record<string, [string, string]> = {
   status: ['评测状态', 'Status'],
   questions: ['面试题', 'Interview Questions'],
   experiences: ['面经', 'Experiences'],
-  resources: ['学习资料', 'Resources'],
   content: ['内容详情', 'Content page'],
   courses: ['我的课程', 'My Courses'],
   knowledge: ['算法知识点', 'Algorithm Concepts'],
@@ -940,7 +939,7 @@ function Dashboard({
         className="om-span-4"
         i={7}
         title={t('热门内容', 'Top content')}
-        note={t('面试题、面经和学习资料的浏览量', 'Views of questions, experiences and resources')}
+        note={t('面试题和面经的浏览量', 'Views of questions and experiences')}
       >
         <BarList
           none={t('还没有内容被浏览。', 'No content views yet.')}
