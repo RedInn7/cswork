@@ -1,6 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import {
+  Building2,
+  ChevronDown,
+  CodeXml,
+  Database,
+  ListChecks,
+  Network,
+  Timer,
+} from 'lucide-react';
 import { StudyLibrary } from './study-library';
 import { OaLibrary } from './oa-library';
 import { ClassicList } from './classic-list';
@@ -10,6 +19,10 @@ import { MlCoding } from './ml-coding';
 import { classicList, classicLists } from '@/lib/classic-lists';
 import type { Navigate } from './learning';
 import { useT } from '@/lib/i18n';
+
+function centerTrack(row: HTMLElement, button: HTMLButtonElement) {
+  row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+}
 
 /** Problem bank sections: Ling's list, OA problems, the timed mock OA, the SQL, Core Skills and ML Coding tracks and the classic lists. */
 export function LibrarySwitch({
@@ -29,9 +42,7 @@ export function LibrarySwitch({
     const active = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
     if (!row || !active) return;
     // Keep the selected track in view without scrolling the document on navigation.
-    const reveal = () => {
-      row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
-    };
+    const reveal = () => centerTrack(row, active);
     reveal();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(reveal);
@@ -41,22 +52,38 @@ export function LibrarySwitch({
   }, [section, t]);
 
   const tracks = [
-    ['leetcode', t('灵神题单', "Ling's Problem List")],
-    ['oa', t('OA 题目', 'OA problems'), 'OA Master'],
-    ['mock', t('模拟 OA', 'Mock OA'), t('限时', 'Timed')],
-    ['sql', t('SQL 专项', 'SQL track'), 'SQLite'],
-    ['core', 'Core Skills', t('手写实现', 'By hand')],
-    ['ml', 'ML Coding', 'NumPy'],
+    ['leetcode', ListChecks, t('灵神题单', "Ling's Problem List")],
+    ['oa', Building2, t('OA 题目', 'OA problems'), 'OA Master'],
+    ['mock', Timer, t('模拟 OA', 'Mock OA'), t('限时', 'Timed')],
+    ['sql', Database, t('SQL 专项', 'SQL track'), 'SQLite'],
+    ['core', CodeXml, 'Core Skills', t('手写实现', 'By hand')],
+    ['ml', Network, 'ML Coding', 'NumPy'],
   ] as const;
+  const pickerLabel = t('经典题单', 'Classic lists');
+  const selected = classicList(list);
+  const listName = selected ? t(selected.nameZh, selected.nameEn) : pickerLabel;
+  // Only abbreviate the closed picker. The native menu keeps the full titles.
+  const shortNames: Record<string, string> = {
+    'leetcode-hot-100': t('热题 100', 'Hot 100'),
+    'top-interview-150': t('面试 150', 'Top 150'),
+    'leetcode-75': 'LC 75',
+    'sword-offer': '剑指 Offer',
+    'cracking-the-coding-interview': t('面试金典', 'CtCI'),
+  };
+  const shortName = shortNames[list] ?? listName;
   return (
     <nav className="algorithm-library-switch" aria-label={t('算法题库', 'Problem Bank')}>
       <div ref={strip} className="algorithm-library-tracks">
-        {tracks.map(([key, name, hint]) => (
+        {tracks.map(([key, Icon, name, hint]) => (
           <button
             key={key}
             type="button"
             title={hint}
             aria-pressed={section === key}
+            onFocus={({ currentTarget }) => {
+              if (strip.current && currentTarget.matches(':focus-visible'))
+                centerTrack(strip.current, currentTarget);
+            }}
             onClick={() => {
               // Re-navigating would drop the URL filters OaLibrary keeps in sync.
               if (key === 'oa' && section === 'oa') return;
@@ -66,19 +93,28 @@ export function LibrarySwitch({
             }}
           >
             {name}
+            <Icon className="algorithm-track-icon" size={16} aria-hidden="true" />
           </button>
         ))}
       </div>
       <label className="algorithm-library-lists" data-active={!!list || undefined}>
+        <span className="algorithm-list-caption" aria-hidden="true">
+          <span className="algorithm-list-long">
+            {selected?.refLabel ? shortName : listName}
+          </span>
+          <span className="algorithm-list-short">{shortName}</span>
+          <ChevronDown className="algorithm-list-caret" size={14} />
+        </span>
         <select
-          aria-label={t('经典题单', 'Classic lists')}
+          aria-label={pickerLabel}
+          title={listName}
           value={list}
           onChange={(event) =>
             event.target.value && navigate('problems', { library: event.target.value })
           }
         >
           <option value="" disabled>
-            {t('经典题单', 'Classic lists')}
+            {pickerLabel}
           </option>
           {classicLists.map((item) => (
             <option key={item.slug} value={item.slug}>
