@@ -68,6 +68,7 @@ import {
   type Navigate,
 } from './learning';
 import { JudgeStatus } from './judge-status';
+import { languagePath } from '@/lib/language';
 import { asLanguage, htmlLang, LANGUAGES, setLocale, useLanguage, useLocale, useT } from '@/lib/i18n';
 import { pageView as beaconPageView, track } from '@/lib/analytics';
 import { englishMessage } from '@/lib/messages-en';
@@ -144,7 +145,7 @@ function pageView() {
     slug: content ? p.get('slug') : null,
   });
 }
-export function Academy() {
+export function Academy({ companies }: { companies: string[] }) {
   const language = useLanguage(),
     locale = useLocale(),
     t = useT();
@@ -230,12 +231,14 @@ export function Academy() {
   }, [personId, refresh, refreshLite]);
   const navigate: Navigate = useCallback((next, extra = {}) => {
     setView(next);
-    setParams({ view: next, ...extra });
+    const home = next === 'problems' && !Object.keys(extra).length;
+    setParams(home ? {} : { view: next, ...extra });
     history.pushState(
       null,
       '',
-      '/?' +
-        new URLSearchParams({ view: next, ...extra }) +
+      (home
+        ? languagePath(language, '/')
+        : '/?' + new URLSearchParams({ view: next, ...extra })) +
         (new URLSearchParams(location.hash.slice(1)).has('invite')
           ? location.hash
           : ''),
@@ -243,7 +246,7 @@ export function Academy() {
     pageView();
     window.scrollTo({ top: 0, behavior: 'instant' });
     window.dispatchEvent(new Event('cswork:analytics-navigation'));
-  }, []);
+  }, [language]);
   const bootRef = useRef(boot);
   useLayoutEffect(() => {
     bootRef.current = boot;
@@ -680,7 +683,7 @@ export function Academy() {
           >
             {content()}
           </Suspense>
-          {view === 'problems' && !params.library && !boot.person && <WorkspaceResources />}
+          {view === 'problems' && !params.library && !boot.person && <WorkspaceResources companies={companies} />}
         </main>
         <footer className="flex flex-wrap gap-5 px-6 pb-6 text-xs text-muted-foreground">
           <Link prefetch={false} href="/library" className="underline underline-offset-4">

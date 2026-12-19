@@ -1,6 +1,7 @@
 'use client';
 
 import { useLanguage, useT } from '@/lib/i18n';
+import { homeResources } from '@/lib/home-resources';
 import { homeCopy } from '@/lib/seo';
 import Link from 'next/link';
 import '@/app/bank-home.css';
@@ -16,55 +17,26 @@ export function WorkspaceIntro() {
   );
 }
 
-export function WorkspaceResources() {
+export function WorkspaceResources({ companies }: { companies: string[] }) {
   const t = useT();
+  const groups = homeResources(useLanguage(), companies);
   return (
     <nav
       className="bank-resources"
       aria-label={t('公开学习资料', 'Public learning resources')}
     >
-      <Link
-        prefetch={false}
-        className="underline underline-offset-4"
-        href="/oa"
-      >
-        {t('免费 OA 真题', 'Free OA questions')}
-      </Link>
-      <Link
-        prefetch={false}
-        className="underline underline-offset-4"
-        href="/topics"
-      >
-        {t('免费算法题', 'Free algorithm problems')}
-      </Link>
-      <Link
-        prefetch={false}
-        className="underline underline-offset-4"
-        href="/library"
-      >
-        {t('浏览面试资料', 'Browse interview resources')}
-      </Link>
-      <Link
-        prefetch={false}
-        className="underline underline-offset-4"
-        href="/library?type=algorithm"
-      >
-        {t('算法专题', 'Algorithm tutorials')}
-      </Link>
-      <Link
-        prefetch={false}
-        className="underline underline-offset-4"
-        href="/library?type=guide"
-      >
-        {t('公司面试指南', 'Company interview guides')}
-      </Link>
-      <Link
-        prefetch={false}
-        className="underline underline-offset-4"
-        href="/library?type=experience"
-      >
-        {t('面试经历', 'Interview experiences')}
-      </Link>
+      {groups.map(({ title, links }) => (
+        <div key={title}>
+          <h2>{title}</h2>
+          <ul>
+            {links.map(({ href, label }) => (
+              <li key={href}>
+                <Link prefetch={false} href={href}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }

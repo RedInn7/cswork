@@ -15,19 +15,19 @@ export const SITE_NAME = 'CSWork';
  */
 export const SEO_HOME = {
   zh: {
-    title: 'CSWork · 免费刷 LeetCode 算法题和 OA 真题',
+    title: 'LeetCode 算法 500 题与公司 OA 真题，免费在线判题 | CSWork',
     description:
-      '免费刷 LeetCode 算法题和各公司 OA 真题，在线判题支持 Python、Java、C++ 和 Go。还有北美公司面经和系统设计，帮你准备实习和全职软件工程师面试。',
+      '按 35 个专题练习 500 道 LeetCode 算法题，按公司查找在线笔试（OA）真题和面经。支持 Python、Java、C++ 和 Go 免费在线判题。',
     heading: '免费刷 LeetCode 题和 OA 真题',
-    intro: '按专题练算法，按公司找真题。支持 Python、Java、C++ 和 Go 在线判题。',
+    intro: '35 个专题，500 道算法题。按公司查找笔试真题，在线提交代码。',
   },
   en: {
-    title: 'CSWork · Free LeetCode Problems & Real OA Questions',
+    title: '500 LeetCode Problems & Company OA Practice | CSWork',
     description:
-      'Practice LeetCode problems and real company online assessment (OA) questions for free, judged online in Python, Java, C++ and Go. Plus interview experiences and system design notes for software engineering internships and jobs.',
+      'Practice 500 LeetCode problems across 35 topics and browse company online assessment (OA) questions. Get free online judging in Python, Java, C++ and Go.',
     heading: 'Free LeetCode problems and real OA questions',
     intro:
-      'Practice by topic or company. Submit solutions in Python, Java, C++ or Go.',
+      'Practice 500 problems across 35 topics, or find OA questions by company.',
   },
   ja: {
     title: 'CSWork · 無料で解ける LeetCode 問題と OA（コーディングテスト）過去問',
