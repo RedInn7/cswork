@@ -158,6 +158,9 @@ const EN: Record<string, string> = {
 
   // Resources library
   未知的内容类型: 'Unknown content type',
+  编程题: 'Coding questions',
+  面试题: 'Interview questions',
+  面经: 'Interview experiences',
   内容不存在: 'Content not found',
   内容库尚未发布: 'The content library is not published yet',
   未知题单: 'Unknown problem list',
