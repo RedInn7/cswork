@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import {
   Building2,
   ChevronDown,
@@ -23,8 +23,11 @@ import { classicList, classicLists } from '@/lib/classic-lists';
 import type { Navigate } from './learning';
 import { useT } from '@/lib/i18n';
 
-function centerTrack(row: HTMLElement, button: HTMLButtonElement) {
-  row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+function revealTrack(row: HTMLElement, button: HTMLButtonElement) {
+  const left = button.offsetLeft;
+  const right = left + button.offsetWidth;
+  if (left < row.scrollLeft) row.scrollLeft = left;
+  else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
 }
 
 /** Problem bank sections: Ling's list, OA problems, the timed mock OA, the SQL, Core Skills, ML Coding and 保研机试 tracks and the classic lists. */
@@ -40,12 +43,12 @@ export function LibrarySwitch({
 }) {
   const t = useT();
   const strip = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const row = strip.current;
     const active = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
     if (!row || !active) return;
     // Keep the selected track in view without scrolling the document on navigation.
-    const reveal = () => centerTrack(row, active);
+    const reveal = () => revealTrack(row, active);
     reveal();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(reveal);
@@ -86,11 +89,11 @@ export function LibrarySwitch({
             aria-pressed={section === key}
             onFocus={({ currentTarget }) => {
               if (strip.current && currentTarget.matches(':focus-visible'))
-                centerTrack(strip.current, currentTarget);
+                revealTrack(strip.current, currentTarget);
             }}
             onClick={() => {
               // Re-navigating would drop the URL filters OaLibrary keeps in sync.
-              if (key === 'oa' && section === 'oa') return;
+              if (key === section) return;
               if (key === 'mock') navigate('mock');
               else if (key === 'leetcode') navigate('problems');
               else navigate('problems', { library: key });
@@ -135,6 +138,7 @@ export function AlgorithmLibrary(props: {
   navigate: Navigate;
   availableProblemIds: string[];
   collection?: string;
+  visit?: number;
   activity: { problem_id: string; created_at: number }[];
   daily?: import('@/lib/daily-problem').DailyProblem | null;
   purchasedFreezes?: number[];
@@ -158,48 +162,50 @@ export function AlgorithmLibrary(props: {
             : 'leetcode';
   return (
     <div className="algorithm-library">
-      {section === 'leetcode' && <FeaturedPlans navigate={props.navigate} />}
+      <FeaturedPlans navigate={props.navigate} />
       <LibrarySwitch section={section} navigate={props.navigate} list={list} />
-      {section === 'oa' ? (
-        <OaLibrary navigate={props.navigate} />
-      ) : section === 'sql' ? (
-        <SqlTrack
-          navigate={props.navigate}
-          availableProblemIds={props.availableProblemIds}
-          activity={props.activity}
-          signedIn={props.signedIn}
-        />
-      ) : section === 'core' ? (
-        <CoreSkills
-          navigate={props.navigate}
-          availableProblemIds={props.availableProblemIds}
-          activity={props.activity}
-          signedIn={props.signedIn}
-        />
-      ) : section === 'ml' ? (
-        <MlCoding
-          navigate={props.navigate}
-          availableProblemIds={props.availableProblemIds}
-          activity={props.activity}
-          signedIn={props.signedIn}
-        />
-      ) : section === 'by' ? (
-        <Baoyan
-          navigate={props.navigate}
-          availableProblemIds={props.availableProblemIds}
-          activity={props.activity}
-          signedIn={props.signedIn}
-        />
-      ) : list ? (
-        <ClassicList
-          key={list}
-          slug={list}
-          navigate={props.navigate}
-          signedIn={props.signedIn}
-        />
-      ) : (
-        <StudyLibrary {...props} />
-      )}
+      <Fragment key={props.visit}>
+        {section === 'oa' ? (
+          <OaLibrary navigate={props.navigate} />
+        ) : section === 'sql' ? (
+          <SqlTrack
+            navigate={props.navigate}
+            availableProblemIds={props.availableProblemIds}
+            activity={props.activity}
+            signedIn={props.signedIn}
+          />
+        ) : section === 'core' ? (
+          <CoreSkills
+            navigate={props.navigate}
+            availableProblemIds={props.availableProblemIds}
+            activity={props.activity}
+            signedIn={props.signedIn}
+          />
+        ) : section === 'ml' ? (
+          <MlCoding
+            navigate={props.navigate}
+            availableProblemIds={props.availableProblemIds}
+            activity={props.activity}
+            signedIn={props.signedIn}
+          />
+        ) : section === 'by' ? (
+          <Baoyan
+            navigate={props.navigate}
+            availableProblemIds={props.availableProblemIds}
+            activity={props.activity}
+            signedIn={props.signedIn}
+          />
+        ) : list ? (
+          <ClassicList
+            key={list}
+            slug={list}
+            navigate={props.navigate}
+            signedIn={props.signedIn}
+          />
+        ) : (
+          <StudyLibrary {...props} />
+        )}
+      </Fragment>
     </div>
   );
 }

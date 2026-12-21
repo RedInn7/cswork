@@ -3,11 +3,15 @@ const key = 'cswork:problem-sequence';
 // The classic list the sequence came from; every other list clears it.
 const libraryKey = 'cswork:problem-library';
 
-export function rememberProblemSequence(ids: string[], library?: string) {
+const patternKey = 'cswork:sql-pattern';
+
+export function rememberProblemSequence(ids: string[], library?: string, pattern?: string) {
   try {
     sessionStorage.setItem(key, JSON.stringify(ids));
     if (library) sessionStorage.setItem(libraryKey, library);
     else sessionStorage.removeItem(libraryKey);
+    if (library === 'sql' && pattern) sessionStorage.setItem(patternKey, pattern);
+    else sessionStorage.removeItem(patternKey);
   } catch {
     // Storage can be unavailable (private mode); navigation still works without it.
   }
@@ -76,4 +80,20 @@ export function nextUnsolved(
   return [...ids.slice(at + 1), ...ids.slice(0, Math.max(at, 0))].find(
     (id) => id !== current && !solved.has(id),
   );
+}
+
+/** Direct links and new tabs have no saved sequence. Return them to their own track. */
+export function problemListParams(problemId: string, library?: string): Record<string, string> | undefined {
+  if (problemId.startsWith('oa-')) return { library: 'oa' };
+  if (library === 'sql') {
+    try {
+      const pattern = sessionStorage.getItem(patternKey);
+      if (pattern && problemSequence().includes(problemId)) return { library, pattern };
+    } catch {
+      // The track itself remains available when storage is blocked.
+    }
+  }
+  if (library) return { library };
+  const prefix = /^(sql|pd|core|ml|by)-/.exec(problemId)?.[1];
+  return prefix ? { library: prefix === 'pd' ? 'sql' : prefix } : undefined;
 }

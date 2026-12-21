@@ -10,6 +10,7 @@ import {
 import {
   nextUnsolved,
   problemNeighbors,
+  problemListParams,
   problemSequence,
   randomPickQuery,
   rememberProblemSequence,
@@ -3244,7 +3245,7 @@ function Workspace({
               className="cs-back"
               aria-label={t('返回题库', 'Back to problems')}
               onClick={() =>
-                navigate('problems', backTo(problem.id, neighbors.library))
+                navigate('problems', problemListParams(problem.id, neighbors.library))
               }
             >
               <ArrowLeft size={18} />
@@ -3774,14 +3775,6 @@ function Distribution({
   );
 }
 
-/** Back to the list the learner came from: the OA library, a classic list, or the bank. */
-const backTo = (problemId: string, library?: string) =>
-  problemId.startsWith('oa-')
-    ? { library: 'oa' }
-    : library
-      ? { library }
-      : undefined;
-
 /**
  * A collection (a classic list or Line 500): the server's next unsolved
  * problem in it. OA: the company's next unsolved judgeable problem.
@@ -3958,7 +3951,7 @@ function AcceptedDialog({
   }, [problemId, line, library, staticTrack, fallbackNext]);
   const go = () => {
     if (next === 'loading') return;
-    if (!next) return navigate('problems', backTo(problemId, library));
+    if (!next) return navigate('problems', problemListParams(problemId, library));
     if (next.sequence) rememberProblemSequence(next.sequence, library);
     navigate('problem', { problem: next.id });
   };

@@ -11,7 +11,7 @@ export function GET() {
 <link rel="stylesheet" href="/sduoj-assets/style.css">
 <script type="module" src="/sduoj-assets/app.js"></script>
 </head>
-<body><div id="app"><noscript>请开启 JavaScript 或<a href="/">返回主站</a>。</noscript></div></body>
+<body><div id="app"><noscript>请开启 JavaScript 后使用题库。</noscript></div></body>
 </html>`,
     {
       headers: {

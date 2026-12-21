@@ -903,7 +903,9 @@ export function ProblemList({
   boot,
   navigate,
   library,
+  visit,
 }: {
+  visit?: number;
   boot: Boot;
   navigate: Navigate;
   library?: string;
@@ -913,6 +915,7 @@ export function ProblemList({
       key={boot.person?.id || 'anonymous'}
       navigate={navigate}
       collection={library}
+      visit={visit}
       availableProblemIds={boot.problems.map((problem) => problem.id)}
       activity={boot.activity || []}
       daily={boot.daily}

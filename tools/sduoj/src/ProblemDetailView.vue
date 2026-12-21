@@ -14,7 +14,8 @@
       <Col :xs="24" :lg="17" class="main-lf">
         <div class="problem-title">
           <h1>
-            <ProblemCode :problemCode="'LC-' + problem.id" /> :
+            <strong v-if="track">{{ codeOf(problem) }}</strong>
+            <ProblemCode v-else :problemCode="codeOf(problem)" /> :
             {{ problem.title }}
           </h1>
         </div>
@@ -25,7 +26,8 @@
               <h4>输入格式</h4>
               <p>{{ detail.input }}</p>
               <h4>输出格式</h4>
-              <p>{{ detail.output }}</p>
+              <div v-if="track" v-html="outputFormat"></div>
+              <p v-else>{{ detail.output }}</p>
             </template>
             <p v-if="detail.sourceStatement" class="muted">
               {{ detail.sourceStatement.attribution }}
@@ -38,13 +40,6 @@
               {{ loadError || '登录后可查看完整题面、运行代码和提交评测。' }}
             </p>
             <Button v-if="loadError && !expired" @click="load">重新加载</Button>
-            <a
-              v-else-if="problem.url"
-              :href="problem.url"
-              target="_blank"
-              rel="noopener"
-              >在 CSWork 查看原题 ↗</a
-            >
           </div>
         </Card>
         <Card
@@ -162,15 +157,8 @@
       <Col :xs="24" :lg="7">
         <Card title="题目信息" dis-hover :padding="0" class="box">
           <CellGroup>
-            <Cell title="题号" :extra="'LC-' + problem.id" />
-            <Cell
-              title="难度"
-              :extra="
-                { Easy: '简单', Medium: '中等', Hard: '困难' }[
-                  problem.difficulty
-                ]
-              "
-            />
+            <Cell title="题号" :extra="codeOf(problem)" />
+            <Cell title="难度" :extra="difficultyLabel" />
             <Cell v-if="detail" title="时间限制" :extra="limit + ' 秒'" />
             <Cell
               v-if="detail"
@@ -181,16 +169,16 @@
           </CellGroup>
         </Card>
         <Card title="同专题题目" dis-hover :padding="0">
-          <a slot="extra" href="#/problem">返回题库</a>
+          <a slot="extra" :href="track ? '#/sql' : '#/problem'">返回题库</a>
           <a
             class="related"
             v-for="p in related"
-            :key="p.id"
-            :href="'#/problem/' + p.id"
-            ><span>LC-{{ p.id }}</span
+            :key="p.key || p.id"
+            :href="track ? '#/sql/' + p.key : '#/problem/' + p.id"
+            ><span>{{ codeOf(p) }}</span
             >{{ p.title
             }}<Icon
-              v-if="solved.includes(p.id)"
+              v-if="solved.includes(track ? p.key : p.id)"
               type="md-checkmark"
               color="green"
           /></a>
@@ -205,6 +193,7 @@ import 'codemirror/lib/codemirror.css';
 import 'codemirror/mode/python/python';
 import 'codemirror/mode/clike/clike';
 import 'codemirror/mode/go/go';
+import 'codemirror/mode/sql/sql';
 import MarkdownIt from 'markdown-it';
 import ProblemCode from './ProblemCode.vue';
 import { judgeRequest, pending, verdicts } from './judge.js';
@@ -214,13 +203,20 @@ const md = new MarkdownIt({ html: false, breaks: true }).disable([
   'link',
   'autolink',
 ]);
+const trackOf = (key) =>
+  key?.startsWith('sql-') ? 'sql' : key?.startsWith('pd-') ? 'pandas' : null;
 const syntax = {
   python: 'python',
   cpp: 'text/x-c++src',
   go: 'go',
   java: 'text/x-java',
+  sql: 'text/x-sqlite',
+  pandas: 'python',
 };
 const starters = {
+  sql: '-- 使用 SQLite 方言编写查询\nSELECT 1;\n',
+  pandas:
+    "import pandas as pd\n\n\ndef solve(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:\n    # tables['表名'] 是对应的数据表\n    return pd.DataFrame()\n",
   python:
     'import sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    \n\nsolve()\n',
   cpp: '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n',
@@ -244,7 +240,14 @@ export default {
     loadError: '',
     error: '',
     expired: false,
-    labels: { python: 'Python 3', cpp: 'C++', java: 'Java', go: 'Go' },
+    labels: {
+      python: 'Python 3',
+      cpp: 'C++',
+      java: 'Java',
+      go: 'Go',
+      sql: 'SQL (SQLite)',
+      pandas: 'Pandas (Python)',
+    },
     saveHint: '',
     result: null,
     receipt: null,
@@ -260,12 +263,25 @@ export default {
     related() {
       return this.bank
         .filter(
-          (p) => p.id !== this.problem.id && p.tags[0] === this.problem.tags[0],
+          (p) =>
+            (p.key || 'lc-' + p.id) !== this.key &&
+            Boolean(trackOf(p.key)) === Boolean(this.track) &&
+            p.tags[0] === this.problem.tags[0],
         )
         .slice(0, 7);
     },
     key() {
-      return 'lc-' + this.problem.id;
+      return this.problem.key || 'lc-' + this.problem.id;
+    },
+    difficultyLabel() {
+      const levels = { Easy: '简单', Medium: '中等', Hard: '困难' };
+      return levels[this.problem.difficulty] || this.problem.difficulty;
+    },
+    track() {
+      return trackOf(this.key);
+    },
+    outputFormat() {
+      return md.render(this.detail?.output || '');
     },
     owner() {
       return this.user?.id || 'guest';
@@ -274,7 +290,10 @@ export default {
       return this.detail?.codingModes || ['acm'];
     },
     available() {
-      return (this.detail?.languages || Object.keys(syntax)).filter(
+      const defaults = this.track
+        ? [this.track]
+        : ['python', 'cpp', 'go', 'java'];
+      return (this.detail?.languages || defaults).filter(
         (x) => this.codingMode === 'acm' || this.detail?.leetcodeTemplates?.[x],
       );
     },
@@ -361,6 +380,9 @@ export default {
     this.persist();
   },
   methods: {
+    codeOf(p) {
+      return p.code || p.key?.toUpperCase() || 'LC-' + p.id;
+    },
     persist() {
       if (!this.dirty || !this.draftKey) return;
       try {

@@ -7,11 +7,12 @@ import Link from 'next/link';
 import '@/app/bank-home.css';
 
 /** Visible to readers as well as crawlers, including before bootstrap completes. */
-export function WorkspaceIntro() {
+export function WorkspaceIntro({ hasTrackTitle = false }: { hasTrackTitle?: boolean }) {
+  const Heading = hasTrackTitle ? 'strong' : 'h1';
   const copy = homeCopy(useLanguage());
   return (
     <section className="bank-intro" aria-labelledby="workspace-intro-title">
-      <h1 id="workspace-intro-title">{copy.heading}</h1>
+      <Heading id="workspace-intro-title">{copy.heading}</Heading>
       <p>{copy.intro}</p>
     </section>
   );

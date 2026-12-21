@@ -253,6 +253,10 @@ export function Academy({ companies }: { companies: string[] }) {
       next = 'problems';
       extra = {};
     }
+    const previous = new URLSearchParams(location.search);
+    const switchingTrack = next === 'problems' &&
+      (previous.get('view') || 'problems') === 'problems' &&
+      (previous.get('library') || '') !== (extra.library || '');
     setBankMenuOpen(false);
     setView(next);
     // The bank writes filters with replaceState. Re-read them on navigation only,
@@ -271,7 +275,7 @@ export function Academy({ companies }: { companies: string[] }) {
           : ''),
     );
     pageView();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!switchingTrack) window.scrollTo({ top: 0, behavior: 'instant' });
     window.dispatchEvent(new Event('cswork:analytics-navigation'));
   }, [language]);
   const bootRef = useRef(boot);
@@ -393,7 +397,7 @@ export function Academy({ companies }: { companies: string[] }) {
       case 'problems':
         return (
           <ProblemList
-            key={bankVisit}
+            visit={bankVisit}
             boot={boot}
             navigate={navigate}
             library={params.library}
@@ -729,11 +733,10 @@ export function Academy({ companies }: { companies: string[] }) {
           )}
           {/* Visitors and crawlers get the introduction; members go straight to the line. */}
           {view === 'problems' &&
-            !params.library &&
             (boot.person ? (
-              <h1 className="sr-only">{t('算法题库', 'Problem Bank')}</h1>
+              !params.library && <h1 className="sr-only">{t('算法题库', 'Problem Bank')}</h1>
             ) : (
-              <WorkspaceIntro />
+              <WorkspaceIntro hasTrackTitle={!!params.library && params.library !== 'oa'} />
             ))}
           <Suspense
             fallback={<output className="page-loading">{t('正在加载…', 'Loading…')}</output>}
