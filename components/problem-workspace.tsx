@@ -1129,6 +1129,17 @@ function Workspace({
           summary.languages = track ? [track] : /^(ml|rest)-/.test(summary.id) ? ['python'] : ['python','cpp','go','java'];
           setProblem(summary);
           setLoadedProblem(summary);
+          if (summary.id.startsWith('lc-')) {
+            void import('../tools/sduoj/src/bank.json').then(({ default: catalog }) => {
+              const item = catalog.find(p => 'lc-' + p.id === summary.id);
+              if (!item || controller.signal.aborted) return;
+              setProblem({
+                ...summary,
+                description: item.reason,
+                samples: item.samples.map((example, i) => ({ ...example, name: '样例 ' + (i + 1) })),
+              });
+            }).catch(() => {});
+          }
         }
       });
     return () => controller.abort();

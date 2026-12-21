@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-rippling-3",
+  "packageChecksum": "2d834a79537bed77eae278df2c23690e8a457f298c7f97a91ae416f5056bb5ed",
+  "en": {
+    "title": "REST API: TV Series by Year",
+    "description": "The TV series API returns up to 10 records per page.\n\n```text\nGET https://data.cswork.test/api/tvseries?page=<page>\n```\n\n```json\n{\"page\": 1, \"per_page\": 10, \"total\": 87, \"total_pages\": 9,\n \"data\": [{\"name\": \"Copper Atlas\", \"runtime_of_series\": \"(2011-2019)\", \"genre\": \"Drama\", \"imdb_rating\": 8.1}, ...]}\n```\n\nFetch all pages from 1 through `total_pages`. The `runtime_of_series` field takes one of three forms:\n\n- `(A-B)`: the series began in year A and ended in year B.\n- `(A)`: it began and ended in year A.\n- `(A- )`: it began in year A and is still running.\n\nSelect series that began **on or before** `start_year` and meet the following condition:\n\n- If `end_year = -1`, include only series that are still running.\n- Otherwise, include only series that ended on or before `end_year`.\n\nSort the names lexicographically by Unicode code point, with uppercase letters before lowercase letters.\n\nThe judge has no external network access. It answers Python calls to `requests.get` and `urllib.request.urlopen` using fixed data bundled with the problem. Unknown URLs return HTTP 404 with a JSON error message. Only Python is supported.",
+    "input": "One line contains two integers start_year end_year, where 1980 ≤ start_year ≤ 2030 and either end_year = -1 or 1980 ≤ end_year ≤ 2030.",
+    "output": "Print the number k of matching series on the first line. On each of the next k lines, print one title in sorted order, preserving spaces.",
+    "explanation": "Example 1: series that began by 2000 and ended by 2010. Example 2: series that began by 2015 and are still running. Example 3: series that began by 1990 and ended by 1995.",
+    "hints": [
+      "Read total_pages from page 1 and fetch the remaining pages. The last page may contain fewer than 10 records.",
+      "Extract the four-digit years from runtime_of_series with a regular expression. A single year plus a hyphen means the series is ongoing.",
+      "Python sorted() compares strings by Unicode code point."
+    ]
+  }
+}

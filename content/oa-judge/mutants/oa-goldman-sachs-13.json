@@ -1,0 +1,14 @@
+[
+  {
+    "name": "误把 D 当作每次移动的步长",
+    "code": "def solve(raw):\n n,t,d=map(int,raw.split()); return str((d*t)%n+1)\n"
+  },
+  {
+    "name": "把 D 当作从零开始的座位偏移",
+    "code": "def solve(raw):\n n,t,d=map(int,raw.split()); return str((d+t-1)%n+1)\n"
+  },
+  {
+    "name": "忽略发放起点",
+    "code": "def solve(raw):\n n,t,d=map(int,raw.split()); return str((t-1)%n+1)\n"
+  }
+]

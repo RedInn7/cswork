@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-canva-1",
+  "packageChecksum": "93a7c9504a6acc7db8e4caeef3dc35f5974a67d941072fcbbb8d00838c7328c2",
+  "en": {
+    "title": "Delete moves without changing the destination",
+    "description": "A controller has four buttons: U moves up, D down, L left and R right. You may delete any moves, even if they are not consecutive. What is the largest number of moves you can delete and still reach the same destination?",
+    "input": "One line contains a nonempty string s of length 1..200000 consisting only of U, D, L and R.",
+    "output": "Print the maximum number of moves you can delete.",
+    "explanation": "Example 1 has only right moves, so the answer is 0. In example 2, one U/D pair and one L/R pair cancel, removing 4 moves. In example 3, two U/D pairs and one L/R pair cancel, removing 6 moves.",
+    "hints": [
+      "The deleted moves must have zero net displacement.",
+      "Count pairs of opposite moves separately on each axis."
+    ]
+  },
+  "ja": {
+    "title": "到着点を変えずに移動を削除する",
+    "description": "上下左右に移動するボタン U、D、L、R がある。連続していない命令も削除できる。元と同じ場所に着くには、最大何個の命令を削除できるか。",
+    "input": "長さが 1 以上 200000 以下で、U、D、L、R のみからなる文字列 s が 1 行で与えられる。",
+    "output": "削除できる命令の最大数を出力する。",
+    "explanation": "例 1 は右移動しかないので答えは 0。例 2 は上下と左右の組が各 1 組で 4 個、例 3 は上下が 2 組、左右が 1 組で 6 個削除できる。",
+    "hints": [
+      "削除した命令の変位の合計はゼロになる。",
+      "縦と横で逆向きの組を別々に数える。"
+    ]
+  },
+  "ko": {
+    "title": "도착점을 유지하며 명령 삭제하기",
+    "description": "U는 위, D는 아래, L은 왼쪽, R은 오른쪽으로 이동한다. 연속하지 않은 명령도 삭제할 수 있다. 같은 도착점에 도달하면서 최대 몇 개의 명령을 삭제할 수 있는지 구하라.",
+    "input": "한 줄에 U, D, L, R로만 이루어진 길이 1 이상 200000 이하의 문자열 s가 주어진다.",
+    "output": "삭제 가능한 최대 명령 수를 출력한다.",
+    "explanation": "예제 1은 오른쪽 이동뿐이라 답이 0이다. 예제 2는 상하와 좌우 각각 한 쌍으로 4개, 예제 3은 상하 두 쌍과 좌우 한 쌍으로 6개를 삭제한다.",
+    "hints": [
+      "삭제된 명령의 총 변위는 0이다.",
+      "축별로 반대 방향 쌍을 센다."
+    ]
+  },
+  "vi": {
+    "title": "Xóa lệnh mà vẫn đến đúng đích",
+    "description": "Bốn nút U, D, L và R lần lượt di chuyển lên, xuống, trái và phải. Có thể xóa các lệnh không liên tiếp. Hãy tìm số lệnh lớn nhất có thể xóa mà vẫn đến đích ban đầu.",
+    "input": "Một dòng chứa chuỗi s chỉ gồm U, D, L và R, dài từ 1 đến 200000 ký tự.",
+    "output": "In số lệnh tối đa có thể xóa.",
+    "explanation": "Ví dụ 1 chỉ đi sang phải nên đáp án là 0. Ví dụ 2 có một cặp dọc và một cặp ngang, xóa được 4 lệnh. Ví dụ 3 có hai cặp dọc và một cặp ngang, xóa được 6 lệnh.",
+    "hints": [
+      "Tổng độ dời của các lệnh bị xóa phải bằng 0.",
+      "Đếm riêng các cặp ngược chiều trên từng trục."
+    ]
+  }
+}

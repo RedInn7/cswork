@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-roblox-16",
+  "packageChecksum": "ef0fdcc7bf66bf987d41d4eaac6b957f7f34626c1888aaff9a7025aa401554ef",
+  "en": {
+    "title": "Roblox OA #16: Count Valid Index Pairs",
+    "description": "Given two integer arrays a and b of the same length, count the index pairs (i, j) such that i < j and a[i] - b[j] = a[j] - b[i]. Count different positions separately even if their values are equal.",
+    "input": "The first line contains the length n, where 0 ≤ n ≤ 65536. The second line contains the n integers of a. The third line contains the n integers of b. Each integer is in [-2147483648, 2147483647]. When n = 0, the last two lines are empty.",
+    "output": "Print the number of valid index pairs as an integer.",
+    "explanation": "In example 1, with indices starting at 1, only (1, 2) and (3, 4) satisfy the equation. In example 2, every pair of distinct positions qualifies. In example 3, there are no valid pairs.",
+    "hints": [
+      "Move the terms with the same index to the same side of the equation.",
+      "Count the occurrences of each sum. How many ways can you choose two positions from one group?"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "engine": "go-judge",
+  "batch": "canva-1-recovered",
+  "batchSha256": "ec7e8e38f3169c5f82e6e4c6919e349fa533ffb9a875d15670f37e893f4254a3",
+  "allPassed": true,
+  "problems": [
+    {
+      "id": "oa-canva-1",
+      "entrySha256": "1e00bd07625b7c4380c1114e46e217542d615383e97780d53a3d1e5704cf702e",
+      "packageSha256": "e880546bd2b2b848ef67ec1076e70f091c129db29bb701e6e5e79e347a5092ba",
+      "referenceLanguage": "python",
+      "referenceSha256": "5b9c9c2c04315cf8b7fdf4ba4a9343a3a138d150a8081e871f51a2684b164d53",
+      "oracleSha256": "6bfaf2d5677504ecfd679d9d2e1efa1955a4c2218fbdb22dbaf1a29e236e91a1",
+      "mutantsSha256": "3bd480d21ef5ae28164f3b045489be8c6266645a3b31bc6c69bd35980db188fe",
+      "passed": 187,
+      "formal": 24,
+      "oracle": 163,
+      "killed": [
+        "误将不同轴上的相反符号相互抵消",
+        "只处理上下方向，忽略左右方向",
+        "配对数误当成删除指令数，漏乘二"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-21T22:20:28.193Z"
+}

@@ -3,7 +3,7 @@
 
 Builds, from seeded original data:
 - three OAMaster REST problems that were blocked for depending on a live API
-  (oa-oracle-6, oa-palantir-2, oa-rippling-3) as the OA candidate batch
+  (oa-oracle-6, oa-palantir-2, oa-rippling-3) as the OA batch
   `rest-api-next`: packages, references, 163-input independent oracles, mutants,
   negative controls, editorials, local validation and the resolutions;
 - six original problems, rest-01..rest-06, as the free `rest-` track:
@@ -11,8 +11,8 @@ Builds, from seeded original data:
   content/rest-api/programs.json (reference + incorrect programs, for CI).
 
 Every program runs locally the way the judge runs it: `python3 -I -c BOOTSTRAP main.py`
-beside cswork_fixtures.json. Local validation is not a sandbox: the OA batch still needs
-`node scripts/verify-oa-judge.mjs --candidate-batch rest-api-next` against GoJudge.
+beside cswork_fixtures.json. Already published OA problems are checked, never overwritten.
+Changes to published OA inputs require a fresh candidate and GoJudge verification.
 Usage (repo root): python3 scripts/rest-api/build.py
 """
 import hashlib
@@ -279,6 +279,7 @@ number = input().strip()
 print(phone_number(country, number))
 '''
     mutants = [
+        {'name': '把号码转成整数丢掉前导零', 'code': reference.replace("number = input().strip()", "number = str(int(input().strip()))")},
         {'name': '取第一个区号', 'code': reference.replace("codes[-1]", "codes[0]")},
         {'name': '区号为空仍拼接', 'code': reference.replace("return '+' + codes[-1] + ' ' + number if codes else '-1'",
                                                        "return ('+' + codes[-1] + ' ' + number) if codes else ('+ ' + number if body['data'] else '-1')")},
@@ -1160,6 +1161,8 @@ def main():
                                          accounts_problem, articles_problem, events_problem, tickets_problem)]
     catalog = {x['id']: x for x in json.loads((ROOT / 'content/oa-master/catalog.json').read_text())['items']}
     coverage = {x['id']: x for x in json.loads((OA / 'coverage.json').read_text())['items']}
+    published_path = OA / 'batches' / f'{BATCH}.json'
+    published = json.loads(published_path.read_text())['items'] if published_path.exists() else None
     track, programs, entries, resolutions, validation = [], {}, [], [], []
     for p in problems:
         distinct_hidden(p, rng)
@@ -1175,6 +1178,14 @@ def main():
             programs[p['id']] = {'reference': p['reference'], 'mutants': p['mutants']}
             continue
         pid, source = p['id'], catalog[p['id']]
+        if published is not None:
+            entry = next(item for item in published if item['id'] == pid)
+            assert coverage[pid]['status'] == 'sandbox_verified', pid
+            assert entry['packageChecksum'] == sha(normalized) and entry['sourceContentHash'] == source['contentHash'], pid
+            assert entry['authoredSolutions'] == [{'language': 'python', 'code': p['reference']}], pid
+            assert json.loads((OA / 'mutants' / f'{pid}.json').read_text()) == p['mutants'], pid
+            assert entry['editorial'] == p['editorial'], pid
+            continue
         assert coverage[pid]['status'] in ('blocked', 'awaiting_sandbox'), pid
         oracle = [{'input': raw, 'expectedOutput': p['expected'](raw)} for raw in p['oracle']]
         assert len(oracle) == 163 and len({o['input'] for o in oracle}) == 163, pid
@@ -1201,10 +1212,11 @@ def main():
                            'referenceSha256': sha(p['reference']), 'negativeControls': kills, 'fixtureKeys': len(p['fixtures']),
                            'oracleMethod': 'Expected outputs computed directly from the generated records (exact fractions, structured fields), never through the HTTP stubs or the reference program.',
                            'subprocessValidation': True, 'normalExitChecked': True, 'localValidationOnly': True})
-    put(OA / 'candidate-batches' / f'{BATCH}.json', {'schemaVersion': 1, 'items': entries})
-    put(OA / 'resolutions' / f'{BATCH}.json', {'schemaVersion': 1, 'items': resolutions})
-    put(OA / 'validation' / f'{BATCH}.json', {'schemaVersion': 1, 'seed': SEED, 'problems': validation,
-                                               'elapsedSeconds': round(time.perf_counter() - started, 3)})
+    if published is None:
+        put(OA / 'candidate-batches' / f'{BATCH}.json', {'schemaVersion': 1, 'items': entries})
+        put(OA / 'resolutions' / f'{BATCH}.json', {'schemaVersion': 1, 'items': resolutions})
+        put(OA / 'validation' / f'{BATCH}.json', {'schemaVersion': 1, 'seed': SEED, 'problems': validation,
+                                                   'elapsedSeconds': round(time.perf_counter() - started, 3)})
     TRACK.mkdir(parents=True, exist_ok=True)
     (TRACK / 'packages.json').write_text(json.dumps(track, ensure_ascii=False) + '\n')
     put(TRACK / 'programs.json', programs)

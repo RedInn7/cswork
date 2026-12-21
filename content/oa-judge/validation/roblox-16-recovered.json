@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261221,
+  "problems": [
+    {
+      "id": "oa-roblox-16",
+      "oracleCases": 150,
+      "uniqueOracleInputs": 150,
+      "publicCases": 3,
+      "hiddenCases": 27,
+      "referenceFormalCases": 30,
+      "referenceLanguage": "cpp",
+      "referenceSha256": "be69a88cb8537385887816f3110531a113917865a160396c842bf13bd9fbe95f",
+      "negativeControls": [
+        {
+          "name": "把同一位置的和写成差",
+          "rejectedCases": 20,
+          "rejectedCaseIndices": [
+            0,
+            1,
+            2,
+            5,
+            6,
+            7,
+            9,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            26,
+            29
+          ],
+          "normalExitCases": 30
+        },
+        {
+          "name": "把一对下标的两个方向都计入答案",
+          "rejectedCases": 22,
+          "rejectedCaseIndices": [
+            0,
+            1,
+            5,
+            7,
+            8,
+            9,
+            10,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            26,
+            27,
+            29
+          ],
+          "normalExitCases": 30
+        },
+        {
+          "name": "每组只配对相邻元素",
+          "rejectedCases": 16,
+          "rejectedCaseIndices": [
+            1,
+            8,
+            9,
+            10,
+            13,
+            14,
+            15,
+            16,
+            18,
+            19,
+            20,
+            21,
+            22,
+            26,
+            27,
+            29
+          ],
+          "normalExitCases": 30
+        }
+      ],
+      "oracleMethod": "Enumerate i < j by cross-subtraction; cross-check sorted sums and closed-form maximum-length cases.",
+      "exhaustiveSmallDomain": {
+        "cases": 820,
+        "nMin": 0,
+        "nMax": 3,
+        "values": [
+          -1,
+          0,
+          1
+        ]
+      },
+      "largeBoundaries": [
+        {
+          "name": "完整长度单组",
+          "n": 65536,
+          "inputBytes": 1441798,
+          "expectedOutput": "2147450880",
+          "elapsedSeconds": 0.01228
+        },
+        {
+          "name": "完整长度互异",
+          "n": 65536,
+          "inputBytes": 1168544,
+          "expectedOutput": "0",
+          "elapsedSeconds": 0.01158
+        },
+        {
+          "name": "完整长度交错双组",
+          "n": 65536,
+          "inputBytes": 917510,
+          "expectedOutput": "1073709056",
+          "elapsedSeconds": 0.0134
+        }
+      ],
+      "subprocessValidation": true,
+      "normalExitChecked": true,
+      "localValidationOnly": true,
+      "elapsedSeconds": 6.569
+    }
+  ]
+}

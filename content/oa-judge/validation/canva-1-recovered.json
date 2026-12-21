@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261006,
+  "problems": [
+    {
+      "id": "oa-canva-1",
+      "oracleCases": 163,
+      "uniqueOracleInputs": 149,
+      "referenceStdioCases": 187,
+      "publicCases": 3,
+      "hiddenCases": 21,
+      "exhaustiveDifferentialComparisons": 21844,
+      "negativeControls": [
+        {
+          "name": "误将不同轴上的相反符号相互抵消",
+          "rejectedByCases": [
+            10,
+            14,
+            15,
+            20
+          ]
+        },
+        {
+          "name": "只处理上下方向，忽略左右方向",
+          "rejectedByCases": [
+            1,
+            2,
+            8,
+            9,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            23
+          ]
+        },
+        {
+          "name": "配对数误当成删除指令数，漏乘二",
+          "rejectedByCases": [
+            1,
+            2,
+            7,
+            8,
+            9,
+            11,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ],
+      "referenceSha256": "5b9c9c2c04315cf8b7fdf4ba4a9343a3a138d150a8081e871f51a2684b164d53",
+      "stressMaxLength": 200000,
+      "localValidationOnly": true
+    }
+  ]
+}

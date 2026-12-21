@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-palantir-2",
+  "packageChecksum": "62f18f1eb46b052fb2d447077f2d0689cb2b71df6a1c20732a1603c0dea78cbc",
+  "en": {
+    "title": "REST API: Country Calling Codes",
+    "description": "Look up the calling code for a country and format a phone number as `+<calling code> <phone number>`.\n\n```text\nGET https://data.cswork.test/api/countries?name=<country>\n```\n\nThe JSON response contains a `data` array with either no match or a single country record:\n\n```json\n{\"page\": 1, \"per_page\": 10, \"total\": 1, \"total_pages\": 1,\n \"data\": [{\"name\": \"Puerto Rico\", \"capital\": \"San Juan\", \"region\": \"Americas\", \"callingCodes\": [\"1787\", \"1939\"]}]}\n```\n\n- The `name` parameter must match exactly, including case. URL-encode spaces in country names.\n- If `callingCodes` contains multiple entries, use the one with the highest index.\n- Print -1 if either `data` or `callingCodes` is empty.\n\nThe judge has no external network access. It answers Python calls to `requests.get` and `urllib.request.urlopen` using fixed data bundled with the problem. Unknown URLs return HTTP 404 with a JSON error message. Only Python is supported.",
+    "input": "The first line contains the country name in English letters and spaces, with no leading or trailing spaces. The second line contains a phone number of 5 to 15 digits.",
+    "output": "Print `+<calling code> <phone number>` on one line, preserving all digits, or print -1.",
+    "explanation": "Example 1: Afghanistan has only one code, 93. Example 2: the last code for Puerto Rico is 1939. Example 3: Oceania is not a country, so data is empty.",
+    "hints": [
+      "Encode spaces using the params argument of requests or urllib.parse.urlencode.",
+      "The highest index refers to the last entry in the array.",
+      "Even when data is present, an empty callingCodes array means the result is -1."
+    ]
+  }
+}

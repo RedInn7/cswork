@@ -27,7 +27,7 @@
         >
           <template slot="code" slot-scope="{ row }"
             ><span class="oj-num" :title="row.key">{{
-              row.key.toUpperCase()
+              compact ? mobileCode(row.key) : row.key.toUpperCase()
             }}</span></template
           >
           <template slot="title" slot-scope="{ row }">
@@ -222,7 +222,8 @@ export default {
         .trim()
         .toLowerCase()
         .replace(/^lc[- ]?/, '');
-      return this.pool.filter(
+      const exact = this.pool.find((p) => p.key.toLowerCase() === q);
+      return (exact ? [exact] : this.pool).filter(
         (p) =>
           (!q ||
             (/^\d+$/.test(q)
@@ -261,7 +262,7 @@ export default {
         { title: '#', slot: 'code', width: this.compact ? 80 : 190 },
         { title: '题目', slot: 'title' },
         {
-          title: '通过',
+          title: '状态',
           slot: 'state',
           width: this.compact ? 68 : 95,
           align: 'right',
@@ -302,6 +303,10 @@ export default {
     window.removeEventListener('resize', this.resize);
   },
   methods: {
+    mobileCode(key) {
+      const oa = /^oa-(.+)-(\d+)$/.exec(key);
+      return oa ? oa[1].toUpperCase() + ' · ' + oa[2] : key.toUpperCase();
+    },
     href(row) {
       return questionLink(row, this.listHash);
     },

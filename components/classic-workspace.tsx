@@ -40,8 +40,25 @@ export function ClassicWorkspace() {
       if (menu.current && !menu.current.contains(e.target as Node))
         menu.current.open = false;
     };
+    // Shared panels also contain ordinary anchors (including "open in new tab").
+    // Only rebase workspace links, leaving standalone pages and other origins alone.
+    function routeLink(event: Event) {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest<HTMLAnchorElement>('a[href^="/?"]');
+      if (!anchor) return;
+      const url = new URL(anchor.href);
+      if (url.origin === location.origin && url.searchParams.has('view'))
+        anchor.href = location.pathname + url.search + url.hash;
+    }
+    const actions = ['click', 'auxclick', 'contextmenu'];
+    for (const type of actions)
+      document.addEventListener(type, routeLink, true);
     document.addEventListener('click', close);
-    return () => document.removeEventListener('click', close);
+    return () => {
+      document.removeEventListener('click', close);
+      for (const type of actions)
+        document.removeEventListener(type, routeLink, true);
+    };
   }, []);
   const item = (key: string, title: string) => (
     <button

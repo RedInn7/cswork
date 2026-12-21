@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "oa-roblox-16",
+      "sourceContentHash": "a99ad8fe3f09380dc4857130d38deb0df60d6b18d71ac97fe0e25baefa883e25",
+      "packageChecksum": "ef0fdcc7bf66bf987d41d4eaac6b957f7f34626c1888aaff9a7025aa401554ef",
+      "editorial": "## 把交叉相减变成同一位置相加\n\n对下标 i < j，给等式 a[i] - b[j] = a[j] - b[i] 两边同时加上 b[i] + b[j]，得到 a[i] + b[i] = a[j] + b[j]。这样每个位置只需计算一次和，再将所有和排序。相等的和会形成连续的一段。\n\n例如，第一组输入中，两个数组依次相加得到 3、3、4、4。前两个位置能配对，后两个位置也能配对。不同段之间无法配对。\n\n## 正确性\n\n移项可逆，所以一对下标合法当且仅当对应的和相等。排序只改变这些和的排列顺序，保留了每个和出现的次数。同一段中若有 m 个位置，任选两个不同的位置，都恰有一种方式让较小的下标在前，因此该段贡献 m × (m - 1) / 2 对。每个下标只属于一段，累加各段贡献恰好得到全部合法对数。\n\n## 实现与复杂度\n\n使用 64 位有符号整数计算和及乘积。两个输入均为 2147483647 时，和已超出 32 位有符号整数的范围。先将结果存入宽类型再相加，避免中间步骤溢出。空数组和只有一个元素的数组都返回 0。\n\n排序用时 O(n log n)，扫描用时 O(n)，保存所有和需要 O(n) 空间。\n",
+      "authoredSolutions": [
+        {
+          "language": "cpp",
+          "code": "#include <algorithm>\n#include <cstdio>\n#include <vector>\nint main() {\n    int n;\n    if (std::scanf(\"%d\", &n) != 1) return 1;\n    std::vector<long long> values(n);\n    for (auto &x : values) std::scanf(\"%lld\", &x);\n    for (auto &x : values) {\n        long long b;\n        std::scanf(\"%lld\", &b);\n        x += b;\n    }\n    std::sort(values.begin(), values.end());\n    long long answer = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && values[j] == values[i]) ++j;\n        long long count = j - i;\n        answer += count * (count - 1) / 2;\n        i = j;\n    }\n    std::printf(\"%lld\\n\", answer);\n}\n"
+        }
+      ]
+    }
+  ]
+}
