@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   nextUnsolved,
   problemNeighbors,
+  problemListParams,
   problemSequence,
   randomPickQuery,
   rememberLibraryQuery,
@@ -65,4 +66,13 @@ void test("the shuffle draws under the bank's last filters, else unsolved proble
     },
   });
   assert.equal(randomPickQuery(), 'status=todo&random=1');
+});
+
+void test('direct problem links go back to their own tracks', () => {
+  for (const library of ['sql', 'core', 'ml', 'by', 'oa']) {
+    assert.deepEqual(problemListParams(library + '-01'), { library });
+  }
+  assert.deepEqual(problemListParams('pd-01'), { library: 'sql' });
+  assert.equal(problemListParams('lc-1'), undefined);
+  assert.deepEqual(problemListParams('lc-1', 'blind-75'), { library: 'blind-75' });
 });

@@ -36,10 +36,12 @@ export function ProblemTrack({
   track,
   copy,
   judgeId = (id) => id,
+  pattern,
   controls,
 }: TrackProps & {
   /** The ?library= key, remembered for the workspace's next-problem button. */
   library: string;
+  pattern?: string;
   track: {
     groups: { key: string; zh: string; en: string; ids: string[] }[];
     /** tagZh / tagEn: a short label after the title, e.g. the exam a 保研机试 problem comes from. */
@@ -79,7 +81,7 @@ export function ProblemTrack({
       window.dispatchEvent(new Event('cswork:auth-required'));
       return;
     }
-    rememberProblemSequence(sequence, library);
+    rememberProblemSequence(sequence, library, pattern);
     navigate('problem', { problem: id });
   };
 
@@ -250,6 +252,7 @@ export function SqlTrack(props: TrackProps) {
     <ProblemTrack
       {...props}
       library="sql"
+      pattern={active}
       track={track}
       judgeId={pandas ? pandasId : undefined}
       controls={

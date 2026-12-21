@@ -53,6 +53,13 @@ test('the SQL track lists published problems by topic and opens them', async () 
       (b) => b.getAttribute('aria-pressed') === 'true',
     );
     assert.ok(pressed?.textContent.includes('SQL track'));
+    await click(pressed);
+    assert.equal(navigations.length, 0, 'clicking the current tab must not reset filters or scroll');
+    const core = [...document.querySelectorAll('.algorithm-library-switch button')].find(
+      (b) => b.textContent.includes('Core Skills'),
+    );
+    await click(core);
+    assert.deepEqual(navigations.pop(), ['problems', { library: 'core' }]);
     assert.equal(document.querySelectorAll('h1').length, 1);
     assert.ok(document.querySelector('.classic-board h1').textContent.includes('SQL Practice Track'));
     const headings = [...document.querySelectorAll('.classic-group h2')].map((h) => h.textContent.replace(/\d.*$/, ''));
@@ -222,7 +229,13 @@ test('the SQL track filters by interview pattern, from the URL and the chips', a
     assert.equal(new URL(location.href).searchParams.get('pattern'), 'self-join');
     assert.equal(new URL(location.href).searchParams.get('library'), 'sql');
 
+    const { problemListParams } = await import('../lib/problem-sequence.ts');
+    await click(document.querySelector('a.study-row'));
+    assert.deepEqual(problemListParams('sql-01', 'sql'), { library: 'sql', pattern: 'self-join' });
+    assert.deepEqual(problemListParams('sql-04', 'sql'), { library: 'sql' });
     await click(chip('All patterns'));
+    await click(document.querySelector('a.study-row'));
+    assert.deepEqual(problemListParams('sql-01', 'sql'), { library: 'sql' });
     assert.deepEqual(rows(), ['sql-01', 'sql-04', 'sql-05', 'sql-26', 'sql-17']);
     assert.equal(new URL(location.href).searchParams.has('pattern'), false);
 
