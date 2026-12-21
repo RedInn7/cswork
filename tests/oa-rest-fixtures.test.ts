@@ -301,3 +301,12 @@ void test('every reference passes its cases through the stubs; every incorrect p
     }
   }
 });
+
+void test('Oracle 折扣价的正式用例和独立验证输入都必须是八位条码', () => {
+  const { cases, problem } = oaPackage('oa-oracle-6');
+  const validation = JSON.parse(readFileSync('content/oa-judge/oracles/oa-oracle-6.json', 'utf8')) as { input: string }[];
+  for (const { input } of [...cases, ...validation]) {
+    assert.match(input, /^[0-9]{8}\n?$/);
+    assert.ok(Object.hasOwn(problem.httpFixtures ?? {}, 'GET /api/inventory?barcode=' + input.trim()));
+  }
+});

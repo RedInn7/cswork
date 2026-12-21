@@ -129,7 +129,7 @@ def discount_problem(rng):
         rows.append({'barcode': code, 'item': f'{rng.choice(WORDS_A)} {rng.choice(WORDS_B)}', 'category': rng.choice(cats),
                      'price': price, 'discount': off, 'available': rng.randrange(2)})
     by = {r['barcode']: r for r in rows}
-    unknown = ['00000000', '99999999', '7400231', '740023140']
+    unknown = ['00000000', '99999999', '74002313', '74002315']
     while len(unknown) < 30:
         code = ''.join(rng.choice('0123456789') for _ in range(8))
         if code not in by:
@@ -144,6 +144,8 @@ def discount_problem(rng):
     half_even = [r['barcode'] for r in rows if r['price'] * (100 - r['discount']) % 100 == 50 and r['price'] * (100 - r['discount']) // 100 % 2 == 0]
     zeros = [r['barcode'] for r in rows if r['barcode'].startswith('0')]
     assert len(half_even) >= 5 and len(zeros) >= 5
+    assert not seen.intersection(unknown)
+    assert all(len(code) == 8 and code.isascii() and code.isdigit() for code in [*by, *unknown])
     fixtures = {}
     for code in [*by, *unknown]:
         fixtures.update(one_or_none(path, by.get(code), barcode=code))
