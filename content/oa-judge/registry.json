@@ -11991,7 +11991,7 @@
     {
       "id": "oa-oracle-6",
       "sourceContentHash": "6c5de4f813329069bb5206f6e4fddd4e873fea2762e40f530aeb0031413fe8f4",
-      "packageChecksum": "49e806f6cdf5bb16862bfb6f64b7f299260522fbdf51e6af86681294257ea9db",
+      "packageChecksum": "cce3da021f142b985663417a3e6ea3a246c96bef4b7176f4ec921d9d3d723971",
       "editorial": "## 思路\n\n请求一次 `/api/inventory?barcode=<条码>`：`data` 为空输出 -1；否则取唯一商品的 `price` 与 `discount`，用整数计算 `(price × (100 − discount) + 50) // 100`。\n\n## 正确性证明\n\n折后价为 x = price × (100 − discount) / 100，记 P = price × (100 − discount)（非负整数）。题目要求 .5 向上的四舍五入，即 ⌊x + 1/2⌋ = ⌊(P + 50) / 100⌋，整数整除恰好给出这个值，不经过浮点数，因此不会出现 2.4999… 之类的误差，也不会像 Python 的 round() 那样把 2.5 舍成 2。条码以字符串原样作为查询参数，前导零不会丢失；`data` 为空时按题意输出 -1。\n\n## 复杂度\n\n一次请求，O(1) 时间与空间（不计 JSON 解析）。",
       "authoredSolutions": [
         {

@@ -1,122 +1,189 @@
 <!-- Copyright 2020–2021 the original author or authors. GPL-3.0.
      SDUOJ ProblemListView, adapted for CSWork on 2026-12-21. -->
 <template>
-  <div class="grid">
-    <Card class="problem-set" :padding="0" dis-hover>
-      <div class="problem-set-header" slot="title">
-        <h1>{{ groupNames[group] || '题库' }}</h1>
-        <small>{{ filtered.length }} 题</small>
-        <a
-          class="advanced"
-          :href="
-            '/sduoj/work?view=problems' +
-            (advanced ? '&library=' + advanced : '')
-          "
-          >专题训练</a
-        >
-        <button v-if="tag" class="clearTag" @click="tag = ''">
-          {{ tag }} ×
-        </button>
-      </div>
-      <div class="problem-set-content">
-        <Table
-          :columns="columns"
-          :data="problems"
-          class="problem-set-content-table"
-          no-data-text="没有符合条件的题目，请调整筛选条件"
-        >
-          <template slot="code" slot-scope="{ row }"
-            ><span class="oj-num" :title="row.key">{{
-              compact ? mobileCode(row.key) : row.key.toUpperCase()
-            }}</span></template
+  <div>
+    <TrackNav :active="group" :counts="counts" />
+    <div class="grid" :class="{ chaptered: isList }">
+      <Card class="problem-set" :padding="0" dis-hover>
+        <div class="problem-set-header" slot="title">
+          <h1>{{ groupNames[group] || '题库' }}</h1>
+          <small>{{ filtered.length }} 题</small>
+          <small v-if="externalCount"
+            >站内 {{ filtered.length - externalCount }} · 站外
+            {{ externalCount }}</small
           >
-          <template slot="title" slot-scope="{ row }">
-            <a class="question" :href="href(row)" @click="remember(row)">{{
-              row.title
-            }}</a>
-          </template>
-          <template slot="state" slot-scope="{ row }"
-            ><span v-if="done.has(row.key)" class="Easy">已通过</span
-            ><span v-else-if="row.judgeAvailable === false" class="reading"
-              >仅阅读</span
-            ><span v-else class="empty">—</span></template
+          <small v-if="group === 'oa'"
+            >可评测 {{ filtered.filter((p) => p.judgeAvailable).length }} ·
+            仅阅读 {{ filtered.filter((p) => !p.judgeAvailable).length }}</small
           >
-        </Table>
-        <Page
-          class="problem-set-content-page"
-          size="small"
-          :show-elevator="!compact"
-          :show-sizer="!compact"
-          :simple="compact"
-          :total="filtered.length"
-          :current="page"
-          :page-size="size"
-          :page-size-opts="[15, 30, 50]"
-          @on-change="turn"
-          @on-page-size-change="changeSize"
-        />
-      </div>
-    </Card>
-    <aside>
-      <select class="bank-source" aria-label="题库分类" v-model="group">
-        <option value="">全部题目（{{ bank.length }}）</option>
-        <option v-for="(label, key) in groupNames" :key="key" :value="key">
-          {{ label }}（{{ counts[key] || 0 }}）
-        </option>
-      </select>
-      <Input
-        v-model="query"
-        clearable
-        suffix="ios-search"
-        placeholder="搜索题号、题名或标签"
-      />
-      <Card dis-hover class="problem-tags" :padding="0">
-        <h2 slot="title">标签</h2>
-        <select class="mobileTopic" v-model="tag" aria-label="专题">
-          <option value="">全部专题</option>
-          <option v-for="t in topics" :key="t[0]" :value="t[0]">
-            {{ t[0] }} ({{ t[1] }})
-          </option>
-        </select>
-        <div class="taglist">
-          <button
-            v-for="t in topics"
-            :key="t[0]"
-            :class="{ chosen: tag === t[0] }"
-            :title="t[0]"
-            @click="filterTag(t[0])"
+          <select
+            v-if="isList"
+            aria-label="章节目录"
+            v-model="tag"
+            class="chapter-select"
           >
-            {{ short[t[0]] || t[0] }}
+            <option value="">全部 {{ topics.length }} 个章节</option>
+            <option v-for="[label, n] in topics" :key="label" :value="label">
+              {{ label }}（{{ n }}）
+            </option>
+          </select>
+          <a
+            class="advanced"
+            :href="
+              '/sduoj/work?view=problems' +
+              (advanced ? '&library=' + advanced : '')
+            "
+            >专题训练</a
+          >
+          <button v-if="tag && !isList" class="clearTag" @click="tag = ''">
+            {{ tag }} ×
           </button>
         </div>
+        <div class="problem-set-content">
+          <div v-if="isList" class="chapter-bar">
+            <button :aria-pressed="!tag" @click="tag = ''">全部章节</button>
+            <button
+              v-for="item in topics"
+              :key="item[0]"
+              :aria-pressed="tag === item[0]"
+              @click="filterTag(item[0])"
+            >
+              {{ item[0] }} <small>{{ item[1] }}</small>
+            </button>
+          </div>
+          <Table
+            :columns="columns"
+            :data="problems"
+            class="problem-set-content-table"
+            no-data-text="没有符合条件的题目，请调整筛选条件"
+          >
+            <template slot="code" slot-scope="{ row }"
+              ><span class="oj-num" :title="row.key">{{
+                row.ref ||
+                (compact ? mobileCode(row.key) : row.key.toUpperCase())
+              }}</span></template
+            >
+            <template slot="title" slot-scope="{ row }">
+              <a
+                v-if="row.external"
+                class="question"
+                :href="row.external"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ row.title }} ↗</a
+              >
+              <a
+                v-else
+                class="question"
+                :href="href(row)"
+                @click="remember(row)"
+                >{{ row.title }}</a
+              ><small class="chapter-label" v-if="row.chapter"
+                >{{ row.stage ? row.stage + ' · ' : ''
+                }}{{ row.chapter }}</small
+              >
+            </template>
+            <template slot="state" slot-scope="{ row }"
+              ><span v-if="row.external" class="reading">站外</span
+              ><span v-else-if="done.has(row.key)" class="Easy">已通过</span
+              ><span v-else-if="row.judgeAvailable === false" class="reading"
+                >仅阅读</span
+              ><span v-else class="empty">—</span></template
+            >
+          </Table>
+          <Page
+            class="problem-set-content-page"
+            size="small"
+            :show-elevator="!compact"
+            :show-sizer="!compact"
+            :simple="compact"
+            :total="filtered.length"
+            :current="page"
+            :page-size="size"
+            :page-size-opts="[15, 30, 50]"
+            @on-change="turn"
+            @on-page-size-change="changeSize"
+          />
+        </div>
       </Card>
-      <div class="filters">
-        <select v-model="level" aria-label="难度">
-          <option value="">全部难度</option>
-          <option v-for="(label, k) in levels" :value="k" :key="k">
-            {{ label }}
+      <aside>
+        <select class="bank-source" aria-label="题库分类" v-model="group">
+          <option value="">全部题目（{{ bank.length }}）</option>
+          <option v-for="(label, key) in groupNames" :key="key" :value="key">
+            {{ label }}（{{ counts[key] || 0 }}）
           </option>
         </select>
-        <select v-model="status" aria-label="状态">
-          <option value="">全部状态</option>
-          <option value="solved">已通过</option>
-          <option value="todo">未通过</option>
-          <option value="ready">可评测</option>
-          <option value="read">仅阅读</option>
-        </select>
-        <Button @click="reset">重置</Button
-        ><Button icon="ios-shuffle" :disabled="!filtered.length" @click="pick"
-          >随机一题</Button
+        <Input
+          v-model="query"
+          clearable
+          suffix="ios-search"
+          placeholder="搜索题号、题名或标签"
+        />
+        <select
+          v-if="group === 'oa'"
+          class="bank-source"
+          v-model="company"
+          aria-label="选择公司"
         >
-      </div>
-    </aside>
+          <option value="">全部公司</option>
+          <option v-for="c in companies" :key="c[0]" :value="c[0]">
+            {{ c[0] }}（{{ c[1] }}）
+          </option>
+        </select>
+        <Card v-if="!isList" dis-hover class="problem-tags" :padding="0">
+          <h2 slot="title">标签</h2>
+          <select class="mobileTopic" v-model="tag" aria-label="专题">
+            <option value="">全部专题</option>
+            <option v-for="t in topics" :key="t[0]" :value="t[0]">
+              {{ t[0] }} ({{ t[1] }})
+            </option>
+          </select>
+          <div class="taglist">
+            <button
+              v-for="t in topics"
+              :key="t[0]"
+              :class="{ chosen: tag === t[0] }"
+              :title="t[0]"
+              @click="filterTag(t[0])"
+            >
+              {{ short[t[0]] || t[0] }}
+            </button>
+          </div>
+        </Card>
+        <div class="filters">
+          <select v-model="level" aria-label="难度">
+            <option value="">全部难度</option>
+            <option v-for="(label, k) in levels" :value="k" :key="k">
+              {{ label }}
+            </option>
+          </select>
+          <select v-model="status" aria-label="状态">
+            <option value="">全部状态</option>
+            <option value="solved">已通过</option>
+            <option value="todo">未通过</option>
+            <option value="ready">可评测</option>
+            <option v-if="isList && group !== 'line500'" value="external">
+              站外练习
+            </option>
+            <option v-else-if="!isList" value="read">仅阅读</option>
+          </select>
+          <Button @click="reset">重置</Button
+          ><Button icon="ios-shuffle" :disabled="!filtered.length" @click="pick"
+            >随机一题</Button
+          >
+        </div>
+      </aside>
+    </div>
   </div>
 </template>
 <script>
+import TrackNav from './TrackNav.vue';
+import { trackRows, chapters } from './tracks.js';
 import { groupNames } from './catalog.js';
 import { questionLink } from './links.js';
 import { rememberProblemSequence } from '../../../lib/problem-sequence.ts';
 export default {
+  components: { TrackNav },
   props: ['bank', 'solved', 'filters', 'sql'],
   data() {
     const params = new URLSearchParams(this.filters);
@@ -125,6 +192,7 @@ export default {
     return {
       groupNames,
       group: this.sql ? 'sql' : Object.hasOwn(groupNames, group) ? group : '',
+      company: group === 'oa' ? params.get('company') || '' : '',
       query: params.get('q') || '',
       level: params.get('level') || '',
       tag: params.get('tag') || '',
@@ -140,6 +208,8 @@ export default {
       const result = {};
       for (const p of this.bank)
         for (const key of p.groups) result[key] = (result[key] || 0) + 1;
+      for (const [key, entries] of chapters)
+        if (key !== 'line500') result[key] = entries.length;
       return result;
     },
     advanced() {
@@ -149,15 +219,30 @@ export default {
           ? 'sql'
           : this.group;
     },
+    companies() {
+      const counts = new Map();
+      for (const p of this.bank)
+        if (p.companyName && p.groups.includes('oa'))
+          counts.set(p.companyName, (counts.get(p.companyName) || 0) + 1);
+      return [...counts].sort((a, b) => a[0].localeCompare(b[0]));
+    },
+    isList() {
+      return chapters.has(this.group);
+    },
+    externalCount() {
+      return this.filtered.filter((p) => p.external).length;
+    },
     pool() {
-      return this.group
-        ? this.bank.filter((p) => p.groups.includes(this.group))
-        : this.bank;
+      const rows = trackRows(this.bank, this.group);
+      return this.company
+        ? rows.filter((p) => p.companyName === this.company)
+        : rows;
     },
     listHash() {
       const params = new URLSearchParams();
       for (const [k, v] of Object.entries({
         group: this.group,
+        company: this.company,
         q: this.query,
         level: this.level,
         status: this.status,
@@ -213,7 +298,9 @@ export default {
     topics() {
       const map = new Map();
       this.pool.forEach((p) =>
-        p.tags.forEach((t) => map.set(t, (map.get(t) || 0) + 1)),
+        (this.isList ? [p.chapter] : p.tags).forEach((t) =>
+          map.set(t, (map.get(t) || 0) + 1),
+        ),
       );
       return Array.from(map);
     },
@@ -229,6 +316,8 @@ export default {
             (/^\d+$/.test(q)
               ? p.id === Number(q)
               : [
+                  p.ref,
+                  p.stage,
                   p.title,
                   p.titleEn,
                   p.key,
@@ -242,13 +331,15 @@ export default {
           (!this.tag || p.tags.includes(this.tag)) &&
           (!this.level || this.level === p.difficulty) &&
           (!this.status ||
-            (this.status === 'read'
-              ? p.judgeAvailable === false
-              : this.status === 'ready'
-                ? p.judgeAvailable !== false
-                : this.status === 'solved'
-                  ? this.done.has(p.key)
-                  : p.judgeAvailable !== false && !this.done.has(p.key))),
+            (this.status === 'external'
+              ? !!p.external
+              : this.status === 'read'
+                ? !p.external && p.judgeAvailable === false
+                : this.status === 'ready'
+                  ? p.judgeAvailable !== false
+                  : this.status === 'solved'
+                    ? this.done.has(p.key)
+                    : p.judgeAvailable !== false && !this.done.has(p.key))),
       );
     },
     problems() {
@@ -271,7 +362,12 @@ export default {
     },
   },
   watch: {
+    company() {
+      this.tag = '';
+      this.page = 1;
+    },
     group() {
+      this.reset();
       this.$emit('category', this.group);
       this.tag = '';
       this.page = 1;
@@ -323,7 +419,7 @@ export default {
       this.compact = innerWidth < 820;
     },
     reset() {
-      this.query = this.level = this.status = this.tag = '';
+      this.company = this.query = this.level = this.status = this.tag = '';
     },
     filterTag(t) {
       this.tag = this.tag === t ? '' : t;
@@ -340,7 +436,8 @@ export default {
     pick() {
       const p = this.filtered[Math.floor(Math.random() * this.filtered.length)];
       this.remember(p);
-      location.assign(this.href(p));
+      if (p.external) window.open(p.external, '_blank', 'noopener,noreferrer');
+      else location.assign(this.href(p));
     },
   },
 };

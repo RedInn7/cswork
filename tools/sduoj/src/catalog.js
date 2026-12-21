@@ -4,10 +4,10 @@ import classic from '../../../lib/content/classic-lists.json' with { type: 'json
 export const groupNames = {
   line500: '灵神题单',
   lc: '全部算法题',
-  oa: '公司笔试',
+  oa: 'OA 题目',
   by: '保研机试',
-  core: '编程基础',
-  ml: '机器学习',
+  core: 'Core Skills',
+  ml: 'ML Coding',
   pd: 'Pandas',
   sql: 'SQL',
   bk: '书籍专项',
