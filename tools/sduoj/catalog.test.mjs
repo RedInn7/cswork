@@ -110,3 +110,14 @@ test('经典题单保留章节、书号、原题和站外条目，不能把取�
     }
   }
 });
+
+import { uniqueExercises } from './src/tracks.js';
+test('Blind 75 的第 23 题在链表和堆均可练习，总进度只计一次', () => {
+  const rows = trackRows(buildCatalog([{ id: 'lc-23' }]), 'blind-75');
+  assert.deepEqual(
+    rows.filter((p) => p.key === 'lc-23').map((p) => p.chapter),
+    ['链表', '堆'],
+  );
+  assert.equal(uniqueExercises(rows).length, 75);
+  assert.equal(uniqueExercises(trackRows([], 'sword-offer')).length, 75);
+});
