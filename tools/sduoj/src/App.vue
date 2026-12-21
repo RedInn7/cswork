@@ -12,7 +12,7 @@
           <a class="logo" href="#/problem" aria-label="CSWork 题库">CSWORK</a>
           <MenuItem name="home">首页</MenuItem>
           <MenuItem name="problem">题库</MenuItem>
-          <MenuItem name="contest">模拟笔试</MenuItem>
+          <MenuItem class="optional-link" name="contest">模拟笔试</MenuItem>
           <MenuItem name="submission">提交记录</MenuItem>
           <div class="navbar-user">
             <a v-if="user" href="/?view=account">{{

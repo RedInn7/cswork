@@ -236,7 +236,15 @@ footer a {
     font-size: 18px;
     margin-right: 6px;
   }
-  .header .ivu-menu-item {
+  .header .ivu-menu-horizontal {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .header .navbar-user {
+    margin-left: auto;
+  }
+  .header .ivu-menu-horizontal .ivu-menu-item {
     padding: 0 6px;
     font-size: 13px;
   }
@@ -270,4 +278,8 @@ footer a {
   .filters .ivu-btn {
     padding: 0 6px;
   }
+}
+
+@media (max-width: 374px) {
+  .header .ivu-menu-horizontal .optional-link {display: none;}
 }
