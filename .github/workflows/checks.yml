@@ -21,6 +21,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run build:sduoj
       - run: npm run typecheck
       - run: node --import tsx --test tests/seo.test.ts tests/public-library.test.ts
       - run: node --import tsx --test tests/analytics.test.ts tests/analytics-events.test.ts tests/analytics-ui.test.mjs

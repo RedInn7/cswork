@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env node_modules/vinext/dist/cli.js dev",
-    "build": "vinext build && vite build --config vite.worker.config.ts && node scripts/package-oj-worker.mjs && node scripts/package-oa-library.mjs",
+    "build:sduoj": "npm ci --prefix tools/sduoj --no-audit --no-fund --ignore-scripts && npm run build --prefix tools/sduoj",
+    "build": "npm run build:sduoj && vinext build && vite build --config vite.worker.config.ts && node scripts/package-oj-worker.mjs && node scripts/package-oa-library.mjs",
     "start": "node --env-file-if-exists=.env dist/standalone/server.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.mjs",
