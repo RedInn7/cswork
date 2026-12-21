@@ -546,7 +546,7 @@ export function LoginDialog({
                                 location.search +
                                 location.hash,
                               errorCallbackURL:
-                                '/?view=account&auth_error=1' + location.hash,
+                                accountCallback() + '&auth_error=1' + location.hash,
                             })
                           ).error,
                         );
@@ -931,8 +931,8 @@ export function AccountView({
                         (
                           await authClient.linkSocial({
                             provider,
-                            callbackURL: '/?view=account',
-                            errorCallbackURL: '/?view=account&auth_error=1',
+                            callbackURL: accountCallback(),
+                            errorCallbackURL: accountCallback() + '&auth_error=1',
                           })
                         ).error,
                       );
@@ -1276,4 +1276,8 @@ export function AccountView({
       </Dialog>
     </>
   );
+}
+
+function accountCallback() {
+  return location.pathname.endsWith('/sduoj/work') ? location.pathname + '?view=account' : '/?view=account';
 }

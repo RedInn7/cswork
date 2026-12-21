@@ -148,6 +148,7 @@ import {
   defaultEditorSettings,
   draftStorageKey,
   flushCloudDrafts,
+  importSduojDraft,
   languageFiles,
   readCloudDraft,
   readEditorDraft,
@@ -298,6 +299,9 @@ function Workspace({
   drill,
 }: WorkspaceProps) {
   const userId = boot.person?.id || 'guest';
+  const sduoj = typeof window !== 'undefined' && /\/sduoj\/work\/?$/.test(window.location.pathname);
+  const fallbackLayout = sduoj ? 'vertical' : 'horizontal';
+  const allowImport = sduoj && !mock && !room && !drill;
   // A debugging drill, never inside a mock or contest (the API refuses it in a running contest too).
   const drillN = !mock && !room && drill && /^\d{1,4}$/.test(drill) ? Number(drill) : null;
   // A running mock OA or contest hides solutions, hints and the way to other problems.
@@ -547,7 +551,7 @@ function Workspace({
   const [mobilePane, setMobilePane] = useState<'statement' | 'editor'>(
     'statement',
   );
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(!sduoj);
   // Browser full screen, stacking with focus mode; null where it's unavailable (iPhone Safari).
   const [fullscreen, setFullscreen] = useState<boolean | null>(null);
   useEffect(() => {
@@ -558,7 +562,7 @@ function Workspace({
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
   // Focus mode hides the top bar (and its sign-in button), so the notice carries the one entry.
-  const signIn = expanded && !boot.person && (
+  const signIn = (expanded || sduoj) && !boot.person && (
     <button onClick={() => window.dispatchEvent(new Event('cswork:auth-required'))}>
       {t('登录 / 注册', 'Sign in / Sign up')}
     </button>
@@ -947,7 +951,7 @@ function Workspace({
   useEffect(() => {
     if (!loadedProblem || (drillN !== null && !drillItem && !drillError)) return;
     alive.current = true;
-    setSettings(readEditorSettings(userId));
+    setSettings(readEditorSettings(userId, fallbackLayout));
     let chosen: Language = 'python';
     // A drill's program is a Python stdin program.
     const initialMode: CodingMode = !drillItem && loadedProblem.codingModes?.includes(
@@ -1033,18 +1037,31 @@ function Workspace({
       document.removeEventListener('visibilitychange', visibility);
     };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- cloudFor only reads cloudSync and draftId, both fixed for this workspace.
-  }, [userId, draftId, persistDraft, loadedProblem, drillItem, drillError]);
+  }, [userId, draftId, persistDraft, loadedProblem, drillItem, drillError, fallbackLayout]);
 
   // A newer copy from another device replaces the draft unless it was edited since opening; undo puts it back.
   useEffect(() => {
+    if (!ready) return;
     const target = draft.current.cloud;
-    if (!ready || !target) return;
     const key = draft.current.key;
+    const restoreLegacy = () => {
+      if (!allowImport || draftDirty.current || draft.current.key !== key) return;
+      const code = importSduojDraft(userId, draftId, language, codingMode);
+      if (code === null) return;
+      draft.current.code = code;
+      setCode(code);
+      setSaveStatus(['已恢复山大版草稿', 'Restored your SDUOJ draft']);
+    };
+    if (!target) {
+      if (userId === 'guest') restoreLegacy();
+      return;
+    }
     const controller = new AbortController();
-    readCloudDraft(target, controller.signal).then(
+    readCloudDraft(target, controller.signal, allowImport ? restoreLegacy : undefined).then(
       (cloud) => {
         if (
           !cloud ||
+          controller.signal.aborted ||
           draft.current.key !== key ||
           draftDirty.current ||
           cloud.code === draft.current.code
@@ -1072,7 +1089,7 @@ function Workspace({
       },
     );
     return () => controller.abort();
-  }, [ready, language, codingMode, userId, draftId]);
+  }, [ready, language, codingMode, userId, draftId, allowImport]);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 900px)');
@@ -1102,10 +1119,20 @@ function Workspace({
         setLoadedProblem((previous) => previous || next);
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setProblemError((e as Error).message);
+        if (controller.signal.aborted) return;
+        setProblemError((e as Error).message);
+        // A guest can edit locally even when the full statement needs sign-in.
+        // Keep the public summary separate from the permission to run code.
+        if (sduoj && userId === 'guest' && !initialProblem.id.startsWith('oa-')) {
+          const track = trackLanguageOf(initialProblem.id);
+          const summary = summaryProblem(initialProblem);
+          summary.languages = track ? [track] : /^(ml|rest)-/.test(summary.id) ? ['python'] : ['python','cpp','go','java'];
+          setProblem(summary);
+          setLoadedProblem(summary);
+        }
       });
     return () => controller.abort();
-  }, [initialProblem.id, problemRevision]);
+  }, [initialProblem.id, problemRevision, sduoj, userId]);
 
   useEffect(() => {
     if (!boot.person) return;
@@ -1909,7 +1936,7 @@ function Workspace({
                     changeSettings({
                       // Before the problem loads, settings are still the defaults:
                       // merge onto the stored ones instead of overwriting them.
-                      ...(loadedProblem ? settings : readEditorSettings(userId)),
+                      ...(loadedProblem ? settings : readEditorSettings(userId, fallbackLayout)),
                       hideTags: !settings.hideTags,
                     })
                   }
