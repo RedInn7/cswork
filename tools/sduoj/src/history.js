@@ -8,15 +8,36 @@ async function read(path) {
   return response.json();
 }
 
-// The bootstrap contains the last 100 formal submissions; completion status
-// must come from the full curated sequence, independently of the history cap.
+// The authenticated history groups every formal attempt by problem, even if
+// the first AC predates the activity calendar or a later attempt failed.
 export async function loadHistory() {
-  const { person, submissions } = await read('bootstrap?lite=1');
-  if (!person) return { user: null, records: [], solved: [] };
-  const { sequence, planTodo } = await read('oj/library');
-  const pending = new Set(planTodo.map(([id]) => id));
-  const solved = sequence
-    .filter((id) => /^lc-\d+$/.test(id) && !pending.has(id))
-    .map((id) => Number(id.slice(3)));
-  return { user: person, records: submissions, solved };
+  const [boot, catalog] = await Promise.all([
+    read('bootstrap'),
+    read('oj/oa-library?catalog=1'),
+  ]);
+  const { person: user, submissions: records, daily } = boot;
+  const byId = new Map(boot.problems.map((problem) => [problem.id, problem]));
+  for (const item of catalog.items) {
+    const original = byId.get(item.id);
+    // Only the bootstrap grants access to judgeable problems. The OA
+    // catalogue additionally exposes public read-only statements.
+    if (!original && item.judgeStatus !== 'reading_only') continue;
+    byId.set(item.id, {
+      ...item,
+      ...original,
+      judgeAvailable: !!original && item.judgeStatus === 'ready',
+    });
+  }
+  const history = user ? await read('oj/history') : { items: [] };
+  const solved = history.items
+    .filter((row) => row.firstAcAt != null)
+    .map((row) => row.problemId);
+  return {
+    showCourses: !!boot.courses?.length,
+    user,
+    records,
+    solved,
+    problems: [...byId.values()],
+    daily: daily?.id ?? null,
+  };
 }

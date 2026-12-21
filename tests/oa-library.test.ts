@@ -28,6 +28,12 @@ const fixture = () => ({
 void test('OA library paginates and searches metadata without leaking bodies or enabling judging', () => {
   const library = createOaLibrary(fixture());
   const list = library.list(new URLSearchParams());
+  const catalog = library.catalog(new Map([['oa-meta-1', { tags: ['OA', 'Meta', '计数'], difficulty: '简单' }]]));
+  assert.equal(catalog.length, 35);
+  assert.equal(catalog[0].judgeStatus, 'ready');
+  assert.deepEqual(catalog[0].tags, ['计数']);
+  assert.equal(catalog[1].judgeStatus, 'reading_only');
+  assert(!JSON.stringify(catalog).includes('SENTINEL'));
   assert.equal(list.total, 35);
   assert.equal(list.items.length, 30);
   assert.equal(library.list(new URLSearchParams('page=2')).items.length, 5);
@@ -147,6 +153,7 @@ void test('companies in HIDDEN_COMPANIES leave the list, the company menu, detai
     const list = library.list(new URLSearchParams());
     assert.equal(list.total, 0);
     assert.deepEqual(list.companies, []);
+    assert.deepEqual(library.catalog(new Map()), []);
     assert.throws(() => library.list(new URLSearchParams('company=meta')), { status: 400 });
     assert.throws(() => library.detail('oa-meta-1'), { status: 404 });
     assert.throws(() => library.solution('oa-meta-1'), { status: 404 });

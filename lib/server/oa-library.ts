@@ -210,6 +210,24 @@ export function createOaLibrary(
   }
   return {
     problem,
+    /** Compact, public index for the separate problem browser. No source or solution fields. */
+    catalog(problems: ReadonlyMap<string, { difficulty?: string; tags: string[] }>) {
+      return visible().items.map((item) => {
+        const meta = problems.get(item.id);
+        const companyName = employer(item).name;
+        const tags = meta
+          ? meta.tags.filter((tag) => tag !== 'OA' && tag !== companyName)
+          : (topicOf(item.id)?.t ?? []).map((slug) => TOPIC_NAMES[slug]?.[0] ?? slug);
+        return {
+          id: item.id,
+          title: item.title,
+          companyName,
+          tags: tags.slice(0, 3),
+          judgeStatus: meta ? 'ready' : 'reading_only',
+          difficulty: oaDifficulty(item.id, meta?.difficulty).difficulty ?? null,
+        };
+      });
+    },
     /** Server-rendered company page: the employer and its visible problems in catalog order. */
     company(slug: string, ready: ReadonlySet<string> = new Set()) {
       const shown = visible(ready);
@@ -505,6 +523,8 @@ export async function handleOaLibrary(
     return json({ ...scoreReview(bugLines, d.lines), bugLines, nameZh, ...(nameEn ? { nameEn } : {}) } satisfies DrillReview);
   }
   const problems = await oaReadyProblems();
+  if (!id && new URL(request.url).searchParams.get('catalog') === '1')
+    return json({ items: data.catalog(problems) });
   const ready = new Set(problems.keys());
   if (id) {
     const detail = data.detail(id, ready);
