@@ -58,7 +58,11 @@
             :key="link[0]"
             :href="'/sduoj/work?view=' + link[0]"
             >{{ link[1] }}</a
-          ><a href="/almanac">面试黄历</a>
+          ><a href="/almanac">面试黄历</a><a href="/playground">代码演练</a
+          ><a href="/daily">每日练习日历</a><a href="/topics">算法专题</a
+          ><a href="/leaderboard">排行榜</a><a href="/library">公开面试资料</a
+          ><a href="/judge-environment">评测环境</a><a href="/mcp">MCP 接入</a
+          ><a href="/privacy">隐私说明</a>
         </nav>
       </Card>
       <p v-if="!ready && !failed">正在加载题库…</p>
