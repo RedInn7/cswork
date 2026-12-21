@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-oracle-6",
+  "packageChecksum": "49e806f6cdf5bb16862bfb6f64b7f299260522fbdf51e6af86681294257ea9db",
+  "en": {
+    "title": "REST API: Discounted Price",
+    "description": "Look up an item by barcode and calculate its discounted price.\n\n```text\nGET https://data.cswork.test/api/inventory?barcode=<barcode>\n```\n\nIn the JSON response, ignore `page`, `per_page`, `total`, and `total_pages`. The `data` array is empty if the barcode is missing. Otherwise, it contains exactly one item:\n\n```json\n{\"page\": 1, \"per_page\": 10, \"total\": 1, \"total_pages\": 1,\n \"data\": [{\"barcode\": \"74002314\", \"item\": \"Copper Kettle\", \"category\": \"kitchen\", \"price\": 3705, \"discount\": 20, \"available\": 1}]}\n```\n\nThe original `price` is a positive integer. The percentage `discount` is an integer from 0 to 100. Compute `price - discount / 100 × price` and round to the nearest integer, rounding .5 up (for example, 2.5 → 3). If the barcode is missing, print -1.\n\nThe judge has no external network access. It answers Python calls to `requests.get` and `urllib.request.urlopen` using fixed data bundled with the problem. Unknown URLs return HTTP 404 with a JSON error message. Only Python is supported.",
+    "input": "One line contains an 8-digit barcode. Keep any leading 0 and pass the string unchanged as the query parameter.",
+    "output": "Print the rounded price, or -1 if the item is missing.",
+    "explanation": "Example 1: price=3705 and discount=20 give 2964. Example 2: the barcode is missing, so data is empty. Example 3: the result ends in .5 and rounds up.",
+    "hints": [
+      "Use integer arithmetic: (price × (100 − discount) + 50) // 100 rounds .5 up.",
+      "Python round() rounds ties to the nearest even integer.",
+      "Keep the barcode as a string to preserve leading zeros."
+    ]
+  }
+}

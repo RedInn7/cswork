@@ -1,0 +1,14 @@
+[
+  {
+    "name": "误将不同轴上的相反符号相互抵消",
+    "code": "def solve(raw):\n s=raw.strip(); return str(2*min(s.count(\"U\")+s.count(\"R\"),s.count(\"D\")+s.count(\"L\")))\n"
+  },
+  {
+    "name": "只处理上下方向，忽略左右方向",
+    "code": "def solve(raw):\n s=raw.strip(); return str(2*min(s.count(\"U\"),s.count(\"D\")))\n"
+  },
+  {
+    "name": "配对数误当成删除指令数，漏乘二",
+    "code": "def solve(raw):\n s=raw.strip(); return str(min(s.count(\"U\"),s.count(\"D\"))+min(s.count(\"L\"),s.count(\"R\")))\n"
+  }
+]

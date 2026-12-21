@@ -8,7 +8,7 @@ def phone_number(country, number):
     with urllib.request.urlopen(url, timeout=10) as response:
         body = json.load(response)
     codes = body['data'][0]['callingCodes'] if body['data'] else []
-    return ('+' + codes[-1] + ' ' + number) if codes else ('+ ' + number if body['data'] else '-1')
+    return '+' + codes[0] + ' ' + number if codes else '-1'
 
 
 country = input().strip()

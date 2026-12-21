@@ -1,0 +1,17 @@
+[
+  {
+    "name": "把同一位置的和写成差",
+    "language": "cpp",
+    "code": "#include <algorithm>\n#include <cstdio>\n#include <vector>\nint main() {\n    int n;\n    if (std::scanf(\"%d\", &n) != 1) return 1;\n    std::vector<long long> values(n);\n    for (auto &x : values) std::scanf(\"%lld\", &x);\n    for (auto &x : values) {\n        long long b;\n        std::scanf(\"%lld\", &b);\n        x -= b;\n    }\n    std::sort(values.begin(), values.end());\n    long long answer = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && values[j] == values[i]) ++j;\n        long long count = j - i;\n        answer += count * (count - 1) / 2;\n        i = j;\n    }\n    std::printf(\"%lld\\n\", answer);\n}\n"
+  },
+  {
+    "name": "把一对下标的两个方向都计入答案",
+    "language": "cpp",
+    "code": "#include <algorithm>\n#include <cstdio>\n#include <vector>\nint main() {\n    int n;\n    if (std::scanf(\"%d\", &n) != 1) return 1;\n    std::vector<long long> values(n);\n    for (auto &x : values) std::scanf(\"%lld\", &x);\n    for (auto &x : values) {\n        long long b;\n        std::scanf(\"%lld\", &b);\n        x += b;\n    }\n    std::sort(values.begin(), values.end());\n    long long answer = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && values[j] == values[i]) ++j;\n        long long count = j - i;\n        answer += count * (count - 1);\n        i = j;\n    }\n    std::printf(\"%lld\\n\", answer);\n}\n"
+  },
+  {
+    "name": "每组只配对相邻元素",
+    "language": "cpp",
+    "code": "#include <algorithm>\n#include <cstdio>\n#include <vector>\nint main() {\n    int n;\n    if (std::scanf(\"%d\", &n) != 1) return 1;\n    std::vector<long long> values(n);\n    for (auto &x : values) std::scanf(\"%lld\", &x);\n    for (auto &x : values) {\n        long long b;\n        std::scanf(\"%lld\", &b);\n        x += b;\n    }\n    std::sort(values.begin(), values.end());\n    long long answer = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && values[j] == values[i]) ++j;\n        long long count = j - i;\n        answer += count - 1;\n        i = j;\n    }\n    std::printf(\"%lld\\n\", answer);\n}\n"
+  }
+]

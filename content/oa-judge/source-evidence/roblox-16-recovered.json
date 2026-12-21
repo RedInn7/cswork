@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "upstreamCommit": "e66f809f4c953bce129f68491726176615db6afc",
+  "items": {
+    "oa-roblox-16": {
+      "contentHash": "a99ad8fe3f09380dc4857130d38deb0df60d6b18d71ac97fe0e25baefa883e25",
+      "catalogContentHash": "a99ad8fe3f09380dc4857130d38deb0df60d6b18d71ac97fe0e25baefa883e25",
+      "sourceUrl": "https://oamaster.com/docs/companies/roblox#16-find-number-of-valid-pairs",
+      "sources": [
+        {
+          "path": "fastprep/Roblox/roblox-valid-pairs.md",
+          "gitBlobSha": "a00bb2f70711556aa6144eea40a251fecf551d52",
+          "rawSha256": "52865a9615d117baca9bd027e9db4951dd843e6d6fcf5e2021b06e4ef59f30dc"
+        }
+      ],
+      "upstreamCodeExecuted": false,
+      "rangeDisclosure": "The raw source specifies equal-length int[] arrays and an int result but no numeric bounds. Use the full signed 32-bit value range and 0..65536 elements. 65536 is the largest length for which every possible pair count fits a signed int: 65536 choose 2 = 2147450880, but 65537 choose 2 = 2147516416.",
+      "corrections": [
+        "The raw example reports 6. With one-based pair order 12,13,14,23,24,34 the differences (a[i]-b[j])-(a[j]-b[i]) are 0,-1,-1,-1,-1,0. Thus precisely 2 pairs qualify. The catalog explanation independently groups sums 3,3,4,4 under the same equation. Additional samples 2 and 3 are authored."
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "upstreamRepository": "https://github.com/RedInn7/OA-Master",
+  "upstreamCommit": "e66f809f4c953bce129f68491726176615db6afc",
+  "origin": "https://oamaster.com",
+  "items": {
+    "oa-goldman-sachs-13": {
+      "url": "https://oamaster.com/docs/companies/goldman-sachs#13-find-last-kid",
+      "contentHash": "eec7c206a19bc10ca7db9e994f20867e471c6ab642608c0c9334718536e21e99",
+      "catalogContentHash": "eec7c206a19bc10ca7db9e994f20867e471c6ab642608c0c9334718536e21e99",
+      "company": "Goldman Sachs",
+      "title": "Find Last Kid",
+      "path": "fastprep/Goldman Sachs/goldman-find-last-kid.md",
+      "gitBlobSha": "907870929974ca030d6c91e1b94aa256c1e18fc4",
+      "blobVerification": "Read from the immutable upstream commit; git hash-object matches the FastPrep source blob.",
+      "upstreamRuleStatus": "The upstream copy is truncated at 'random numbe'; it contributes the title, N/T/D parameters, and sample only.",
+      "corroboratingSource": {
+        "url": "https://www.fastprep.io/problems/goldman-find-last-kid",
+        "title": "Find Last Kid (Goldman Sachs Online Assessment)",
+        "sourceImage": "https://www.fastprep.io/api/problem-source-images/goldman-find-last-kid/0",
+        "imageSha256": "cdc1cc768989bdbe2b7ce2486f854af85ca7097108b81370737c84a04720c325",
+        "corrections": "The original screenshot defines D as the starting child. The OAMaster solution treating D as a stride yields 3 instead of 2 on the source example and is rejected.",
+        "supports": "Full sentence says D is the starting point and kids sit in ascending circular order; sample N=5,T=2,D=1 returns 2 with explanation that distribution starts at child 1.",
+        "relationship": "Same-title secondary transcription; sample exactly matches the immutable OAMaster snapshot."
+      },
+      "siteAdded": "D is formalized as a 1-based child number; standard input protocol and numeric limits N≤100000, T≤10^18 are platform choices, not claims about the original assessment."
+    }
+  }
+}

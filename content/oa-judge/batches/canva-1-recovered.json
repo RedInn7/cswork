@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "oa-canva-1",
+      "sourceContentHash": "133da60e5431f4668eaebc1c2216d466bc2697236347f1fb205a79957534a42f",
+      "packageChecksum": "93a7c9504a6acc7db8e4caeef3dc35f5974a67d941072fcbbb8d00838c7328c2",
+      "editorial": "## 思路\n\n起点无论在哪里，执行完整串后的终点只由净位移决定。删掉某些命令后仍到达同一终点，当且仅当被删命令的合位移为 `(0,0)`。纵向只有 U/D 能互相抵消，最多删 `min(U,D)` 对；横向只有 L/R 能互相抵消，最多删 `min(L,R)` 对。每对删除两条指令，所以答案为 `2 × (min(U,D)+min(L,R))`。\n\n## 正确性证明\n\n任一合法删除集合的纵向位移为零，故其中 U 与 D 数量相等，最多各取原串较少的一方；横向同理，因此删除数不超过公式。反过来，任选 `min(U,D)` 个 U 和同数 D，再任选 `min(L,R)` 个 L 和同数 R 删除，两个坐标方向的净位移均为零，保留指令后的终点与原串相同，达到该上界。因此公式最优。\n\n## 复杂度\n\n一次计数，时间 O(n)，空间 O(1)。\n\n## 验证\n\n163 组独立 oracle 输入使用枚举所有可删除子序列、检查被删命令净位移是否为零；另穷举长度 1..7 的全部 21,844 个方向串。三个正常退出的错误程序均被公开样例/边界用例拒绝。满长度 200,000 的对向与同向输入纳入正式测试。\n\n## 来源说明\n\n原文明确四个按键 U/D/L/R、目标是删除尽可能多指令同时保持终点不变；固定上游题解给出的配对公式与本文证明一致。原文未给 N 上限，本站明确补充 `1≤N≤200000` 作为判题边界。标准输入输出协议也由本站补充。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    s = raw.strip()\n    up = s.count(\"U\")\n    down = s.count(\"D\")\n    left = s.count(\"L\")\n    right = s.count(\"R\")\n    return str(2 * (min(up, down) + min(left, right)))\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    }
+  ]
+}

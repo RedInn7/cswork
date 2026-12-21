@@ -4,9 +4,9 @@
   "note": "沙箱通过不等于已线上发布；未审阅不等于题目有错。",
   "totals": {
     "total": 1634,
-    "sandbox_verified": 1269,
-    "awaiting_sandbox": 3,
-    "blocked": 362,
+    "sandbox_verified": 1275,
+    "awaiting_sandbox": 0,
+    "blocked": 359,
     "unreviewed": 0
   },
   "items": [
@@ -5313,7 +5313,7 @@
     {
       "id": "oa-oracle-6",
       "company": "oracle",
-      "status": "awaiting_sandbox",
+      "status": "sandbox_verified",
       "batch": "rest-api-next",
       "reason": "原题依赖外部实时 REST API；改用题目自带的离线 HTTP 桩（固定原创 JSON 数据，requests/urlopen 由评测机应答），明确舍入、匹配与分页语义，Python 判题。"
     },
@@ -6870,7 +6870,7 @@
     {
       "id": "oa-palantir-2",
       "company": "palantir",
-      "status": "awaiting_sandbox",
+      "status": "sandbox_verified",
       "batch": "rest-api-next",
       "reason": "原题依赖外部实时 REST API；改用题目自带的离线 HTTP 桩（固定原创 JSON 数据，requests/urlopen 由评测机应答），明确舍入、匹配与分页语义，Python 判题。"
     },
@@ -6991,8 +6991,9 @@
     {
       "id": "oa-roblox-16",
       "company": "roblox",
-      "status": "blocked",
-      "reason": "按题面等式 a[i]-b[j]=a[j]-b[i] 化简为 a[i]+b[i]=a[j]+b[j]；样例配对和只能得到 2 对，原输出却为 6，矛盾未能消解。"
+      "status": "sandbox_verified",
+      "batch": "roblox-16-recovered",
+      "reason": "原始题面明确指定交叉相减和下标顺序。直接枚举与按和分组均得到唯一答案，样例按等式计算。"
     },
     {
       "id": "oa-duolingo-1",
@@ -7488,8 +7489,9 @@
     {
       "id": "oa-canva-1",
       "company": "canva",
-      "status": "blocked",
-      "reason": "原始页面示例只有“RRR→0”，没有明示目标坐标/起点与允许指令字母以外字符的处理；本批不额外补输入契约。"
+      "status": "sandbox_verified",
+      "batch": "canva-1-recovered",
+      "reason": "原题目标可由位移等价定义唯一确定：被删指令合位移为零；四种按钮已在原文列明。本站仅补充标准输入输出协议及 N=1..200000 的判题范围，参考解与独立子集枚举验证通过。"
     },
     {
       "id": "oa-canva-2",
@@ -7602,7 +7604,7 @@
     {
       "id": "oa-rippling-3",
       "company": "rippling",
-      "status": "awaiting_sandbox",
+      "status": "sandbox_verified",
       "batch": "rest-api-next",
       "reason": "原题依赖外部实时 REST API；改用题目自带的离线 HTTP 桩（固定原创 JSON 数据，requests/urlopen 由评测机应答），明确舍入、匹配与分页语义，Python 判题。"
     },
@@ -8648,8 +8650,9 @@
     {
       "id": "oa-goldman-sachs-13",
       "company": "goldman-sachs",
-      "status": "blocked",
-      "reason": "FastPrep 完整题干称 D 是起始位置；不可变 OAMaster 的解释与 Python/Java/C++ 代码则将 D 当作每件玩具的移动步长，按其算法原样例会得到 3，但样例期望为 2。单个样例无法消解规则冲突，暂不建立判题包。"
+      "status": "sandbox_verified",
+      "batch": "goldman-sachs-13-recovered",
+      "reason": "FastPrep 原题截图明确说明 D 是起点；上游题解误把 D 当成步长，样例将输出 3 而非 2，故采用原图规则。原图确认 D 是起始孩子且按升序环形发放；同题样例与不可变 OAMaster 样例逐项一致。本站明确公开 D 的 1-based 定义、IO 和数值限制。独立逐件模拟及穷举差分验证通过。"
     },
     {
       "id": "oa-goldman-sachs-14",

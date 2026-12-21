@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "problem": {
+    "id": "oa-goldman-sachs-13",
+    "courseId": "gomall",
+    "lessonId": "00-overview",
+    "title": "环形顺序发放玩具",
+    "difficulty": "简单",
+    "tags": [
+      "OA",
+      "Goldman Sachs",
+      "数学",
+      "模拟"
+    ],
+    "description": "N 个孩子按编号 1..N 升序围成一圈。每件玩具发给当前孩子后，下一件沿编号递增方向移动一位，N 后回到 1。给定玩具数 T 和首位接收者 D，求最后拿到玩具的孩子编号。",
+    "input": "一行三个整数 N T D。1≤N≤100000，1≤T≤10^18，1≤D≤N。D 为首位接收者的编号。",
+    "output": "输出最后一件玩具的接收者编号。",
+    "explanation": "样例中从 1 号开始发放：第一件给 1 号，第二件给 2 号，因此输出 2。",
+    "hints": [
+      "T 件玩具只有 T−1 次换位。",
+      "环形编号可以用取模处理。"
+    ],
+    "timeLimit": 2,
+    "memoryLimit": 65536,
+    "outputLimit": 1024,
+    "checker": "tokens",
+    "languages": [
+      "python",
+      "go",
+      "java",
+      "cpp"
+    ]
+  },
+  "cases": [
+    {
+      "name": "样例 1",
+      "input": "5 2 1\n",
+      "expectedOutput": "2\n",
+      "hidden": false,
+      "weight": 1
+    },
+    {
+      "name": "单人单件",
+      "input": "1 1 1\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "多轮后回到一号",
+      "input": "6 14 6\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "恰好结束在最后一位",
+      "input": "9 5 5\n",
+      "expectedOutput": "9\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "隔位起点",
+      "input": "12 9 3\n",
+      "expectedOutput": "11\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "首位接收",
+      "input": "5 1 4\n",
+      "expectedOutput": "4\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "跨过末尾",
+      "input": "5 3 4\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "回到起点",
+      "input": "5 6 5\n",
+      "expectedOutput": "5\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "单个孩子",
+      "input": "1 1000000000000000000 1\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "刚好一整圈",
+      "input": "17 17 1\n",
+      "expectedOutput": "17\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "末位再绕回",
+      "input": "17 18 17\n",
+      "expectedOutput": "17\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "最大玩具数",
+      "input": "100000 1000000000000000000 100000\n",
+      "expectedOutput": "99999\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "大数整圈余数",
+      "input": "97 1000000000000000000 73\n",
+      "expectedOutput": "64\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "小规模无回绕",
+      "input": "8 3 2\n",
+      "expectedOutput": "4\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "两个孩子往返",
+      "input": "2 9 2\n",
+      "expectedOutput": "2\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "一个玩具且从首位",
+      "input": "100000 1 1\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "一个玩具且从末位",
+      "input": "100000 1 100000\n",
+      "expectedOutput": "100000\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "玩具数为整圈加一",
+      "input": "31 32 19\n",
+      "expectedOutput": "19\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "玩具数为多圈余二",
+      "input": "31 126 19\n",
+      "expectedOutput": "20\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "大 N 小 T",
+      "input": "99991 2 99990\n",
+      "expectedOutput": "99991\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "最大 N 最大 D",
+      "input": "100000 100000 100000\n",
+      "expectedOutput": "99999\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "最大 N 最后一位",
+      "input": "100000 999999999999999999 99999\n",
+      "expectedOutput": "99997\n",
+      "hidden": true,
+      "weight": 1
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { readReferenceProgram } from '../scripts/oa-judge/reference-program.mjs'
  */
 import assert from 'node:assert/strict';
 import {
+  existsSync,
   mkdtempSync,
   chmodSync,
   readFileSync,
@@ -289,7 +290,13 @@ try {
       .prepare("SELECT 1 FROM oj_runtime WHERE id='worker' AND healthy=1")
       .get(),
   );
-  await request('/api/oj/oa-library', null, 401);
+  // The catalog is public. Solutions, drills and submissions still require sign-in.
+  const catalog = await request('/api/oj/oa-library', null);
+  assert(catalog.items.length > 0);
+  for (const item of catalog.items)
+    for (const key of ['solutions', 'authoredSolutions', 'editorial', 'cases', 'httpFixtures'])
+      assert(!Object.hasOwn(item, key), 'Public listing exposed ' + key);
+  await request(`/api/oj/oa-library/${selected.items[0].id}/solution`, null, 401);
   const readyList = await request('/api/oj/oa-library?ready=1', students[0]);
   assert.equal(readyList.total, selected.items.length);
   assert(
@@ -501,7 +508,14 @@ print('\\n'.join(format(Decimal(token), 'E') for token in capture.getvalue().spl
       `/api/oj/oa-library/${item.id}/solution`,
       student,
     );
-    assert.equal(editorial.explanation, item.editorial);
+    // Judged problems prefer the full write-up but keep the verified registry programs.
+    const writtenFile = resolve('content/oa-master/editorials', item.id + '.json');
+    const written = existsSync(writtenFile)
+      ? JSON.parse(readFileSync(writtenFile, 'utf8'))
+      : null;
+    assert.equal(editorial.explanation, written?.explanation ?? item.editorial);
+    if (written?.explanationEn)
+      assert.equal(editorial.explanationEn, written.explanationEn);
     assert.deepEqual(editorial.solutions, item.authoredSolutions);
     for (const mode of ['run', 'judge']) {
       const submitted = await request(

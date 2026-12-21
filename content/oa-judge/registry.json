@@ -4898,6 +4898,18 @@
       ]
     },
     {
+      "id": "oa-canva-1",
+      "sourceContentHash": "133da60e5431f4668eaebc1c2216d466bc2697236347f1fb205a79957534a42f",
+      "packageChecksum": "93a7c9504a6acc7db8e4caeef3dc35f5974a67d941072fcbbb8d00838c7328c2",
+      "editorial": "## 思路\n\n起点无论在哪里，执行完整串后的终点只由净位移决定。删掉某些命令后仍到达同一终点，当且仅当被删命令的合位移为 `(0,0)`。纵向只有 U/D 能互相抵消，最多删 `min(U,D)` 对；横向只有 L/R 能互相抵消，最多删 `min(L,R)` 对。每对删除两条指令，所以答案为 `2 × (min(U,D)+min(L,R))`。\n\n## 正确性证明\n\n任一合法删除集合的纵向位移为零，故其中 U 与 D 数量相等，最多各取原串较少的一方；横向同理，因此删除数不超过公式。反过来，任选 `min(U,D)` 个 U 和同数 D，再任选 `min(L,R)` 个 L 和同数 R 删除，两个坐标方向的净位移均为零，保留指令后的终点与原串相同，达到该上界。因此公式最优。\n\n## 复杂度\n\n一次计数，时间 O(n)，空间 O(1)。\n\n## 验证\n\n163 组独立 oracle 输入使用枚举所有可删除子序列、检查被删命令净位移是否为零；另穷举长度 1..7 的全部 21,844 个方向串。三个正常退出的错误程序均被公开样例/边界用例拒绝。满长度 200,000 的对向与同向输入纳入正式测试。\n\n## 来源说明\n\n原文明确四个按键 U/D/L/R、目标是删除尽可能多指令同时保持终点不变；固定上游题解给出的配对公式与本文证明一致。原文未给 N 上限，本站明确补充 `1≤N≤200000` 作为判题边界。标准输入输出协议也由本站补充。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    s = raw.strip()\n    up = s.count(\"U\")\n    down = s.count(\"D\")\n    left = s.count(\"L\")\n    right = s.count(\"R\")\n    return str(2 * (min(up, down) + min(left, right)))\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    },
+    {
       "id": "oa-capital-one-14",
       "sourceContentHash": "cde232d40384b50f2ae736ba4ffd40cd892f2386a29e25d3ac8fc7b32ab34586",
       "packageChecksum": "dd4467613ccd8c5f3a7acef449a95bbb5dfe18bd71b5741f5fa73b7f31c73da6",
@@ -6730,6 +6742,18 @@
         {
           "language": "cpp",
           "code": "#include <cstdio>\n#include <string>\n#include <vector>\n#include <unordered_map>\n#include <algorithm>\nusing namespace std;\nint main(){int n;if(scanf(\"%d\",&n)!=1)return 0;static char buf[128];vector<string> w(n);\nunordered_map<string,vector<int>> groups;groups.reserve(2*n+1);\nfor(int i=0;i<n;i++){scanf(\"%127s\",buf);w[i]=buf;string k=w[i];sort(k.begin(),k.end());groups[k].push_back(i);}\nfor(auto &g:groups)sort(g.second.begin(),g.second.end(),[&](int a,int b){return w[a]<w[b];});\nint q;scanf(\"%d\",&q);string out;\nfor(int i=0;i<q;i++){scanf(\"%127s\",buf);string k=buf;sort(k.begin(),k.end());auto it=groups.find(k);\n if(it==groups.end()){out+=\"0\\n\";continue;}\n out+=to_string(it->second.size());for(int j:it->second){out+=' ';out+=w[j];}out+='\\n';}\nfwrite(out.data(),1,out.size(),stdout);}\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-goldman-sachs-13",
+      "sourceContentHash": "eec7c206a19bc10ca7db9e994f20867e471c6ab642608c0c9334718536e21e99",
+      "packageChecksum": "045a0c06d0c516995fde01a0124f3428a30bbc7509ca5ff328b9269fe83a4a63",
+      "editorial": "## 思路\n\n孩子按 1..N 顺时针坐成一圈。第一个玩具给 D 号孩子；之后每件玩具给编号递增的下一位，N 后回到 1。T 件玩具共向前移动 T−1 次，因此答案是 `((D−1)+(T−1)) mod N + 1`。\n\n## 正确性\n\n把孩子编号转换为从 0 开始的环形下标后，初始下标为 D−1。每发出第一件之后的玩具，下标恰增加 1，并在 N 处回绕。T 件结束时下标为 `(D−1+T−1) mod N`；再转回 1-based 编号即为公式。\n\n## 复杂度\n\n时间 O(1)，空间 O(1)。\n\n## 验证\n\n用逐件发放的独立模拟对照 161 组样例/随机输入，并穷举 N=1..15、T=1..60 的所有起点，共 7,200 组差分。三个正常退出的错误解均被正式用例拦截。\n\n## 怎样检查公式\n\n先看样例 `N=5, T=2, D=1`。第一个玩具给 1 号，第二个给 2 号，答案是 2。若把 T 当作移动次数，就会从 1 号走到 3 号。判断这里是否少减了 1，还有个更直接的办法：令 T=1，此时无论有多少孩子，结果都应该恰好等于 D。\n\n再看一个需要绕回的例子。假设有 5 个孩子，从 4 号开始发 8 件玩具。接收顺序为 4、5、1、2、3、4、5、1。前 5 件恰好发完一圈，下一件又从 4 号开始。只看最后 3 件，依然得到 1 号。代入公式也得到 `(3+7) mod 5 + 1 = 1`。\n\n如果刚好发完整圈，最后一件会落在起点的前一位。起点为 1 时，前一位是 N 号。把编号先转成从 0 开始的下标，再在取模后加回 1，可以避免得到不存在的 0 号孩子。T 最大为 10^18，使用固定宽度整数的语言应选择 64 位整数。\n\n独立来源：[FastPrep 同题页面](https://www.fastprep.io/problems/goldman-find-last-kid)。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    values = list(map(int, raw.split()))\n    if not values:\n        return \"\"\n    n, toys, start = values\n    if not (1 <= n <= 100_000 and 1 <= toys <= 10**18 and 1 <= start <= n):\n        raise ValueError(\"input outside the site-defined bounds\")\n    # D identifies the first child (1-based); each subsequent toy goes to\n    # the next child in ascending circular order.\n    return str((start - 1 + toys - 1) % n + 1)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
         }
       ]
     },
@@ -11965,6 +11989,42 @@
       ]
     },
     {
+      "id": "oa-oracle-6",
+      "sourceContentHash": "6c5de4f813329069bb5206f6e4fddd4e873fea2762e40f530aeb0031413fe8f4",
+      "packageChecksum": "49e806f6cdf5bb16862bfb6f64b7f299260522fbdf51e6af86681294257ea9db",
+      "editorial": "## 思路\n\n请求一次 `/api/inventory?barcode=<条码>`：`data` 为空输出 -1；否则取唯一商品的 `price` 与 `discount`，用整数计算 `(price × (100 − discount) + 50) // 100`。\n\n## 正确性证明\n\n折后价为 x = price × (100 − discount) / 100，记 P = price × (100 − discount)（非负整数）。题目要求 .5 向上的四舍五入，即 ⌊x + 1/2⌋ = ⌊(P + 50) / 100⌋，整数整除恰好给出这个值，不经过浮点数，因此不会出现 2.4999… 之类的误差，也不会像 Python 的 round() 那样把 2.5 舍成 2。条码以字符串原样作为查询参数，前导零不会丢失；`data` 为空时按题意输出 -1。\n\n## 复杂度\n\n一次请求，O(1) 时间与空间（不计 JSON 解析）。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "import requests\n\n\ndef discounted_price(barcode):\n    body = requests.get('https://data.cswork.test/api/inventory', params={'barcode': barcode}, timeout=10).json()\n    if not body['data']:\n        return -1\n    item = body['data'][0]\n    # price * (1 - discount / 100), half up, in exact integers: no float, no banker's rounding.\n    return (item['price'] * (100 - item['discount']) + 50) // 100\n\n\nprint(discounted_price(input().strip()))\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-palantir-2",
+      "sourceContentHash": "e1941956a4ba8bdf82d4ea403f58e5338f9e809ea5d14e988909379b73d988dd",
+      "packageChecksum": "62f18f1eb46b052fb2d447077f2d0689cb2b71df6a1c20732a1603c0dea78cbc",
+      "editorial": "## 思路\n\n用国家名做查询参数请求一次接口；`data` 非空且 `callingCodes` 非空时输出 `+` 加最后一个区号、空格、电话号码，否则输出 -1。\n\n## 正确性证明\n\n接口按名称精确匹配，至多返回一条记录，因此一次请求即可确定该国的全部区号。题目规定多个区号时取下标最大者，即数组最后一个元素；没有记录或区号数组为空时都没有可用区号，按规定输出 -1。电话号码原样拼接，不做任何变换。\n\n## 复杂度\n\n一次请求，O(L) 时间与空间，L 为输出长度。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "import json\nimport urllib.parse\nimport urllib.request\n\n\ndef phone_number(country, number):\n    url = 'https://data.cswork.test/api/countries?' + urllib.parse.urlencode({'name': country})\n    with urllib.request.urlopen(url, timeout=10) as response:\n        body = json.load(response)\n    codes = body['data'][0]['callingCodes'] if body['data'] else []\n    return '+' + codes[-1] + ' ' + number if codes else '-1'\n\n\ncountry = input().strip()\nnumber = input().strip()\nprint(phone_number(country, number))\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-rippling-3",
+      "sourceContentHash": "e7b2503d581c0868693d3723f258119e696a84c1351bb334e9a4be3dfb405186",
+      "packageChecksum": "2d834a79537bed77eae278df2c23690e8a457f298c7f97a91ae416f5056bb5ed",
+      "editorial": "## 思路\n\n从第 1 页起依次请求到第 `total_pages` 页。对每部剧用正则取出四位年份：两个年份为已完结（开播、完结），一个年份且含 `-` 为仍在播出，一个年份不含 `-` 为同年开播并完结。按条件筛选后排序输出。\n\n## 正确性证明\n\n接口按页划分全部剧集，第 1 页给出总页数，请求 1..total_pages 恰好覆盖每部剧一次，最后一页不足 10 条也会被读取。三种 runtime 写法互斥：在播剧只有开播年；完结剧的完结年是最后一个年份（单年剧开播年即完结年）。筛选条件与题意逐条对应：开播年 ≤ start_year；end_year = -1 时要求在播，否则要求已完结且完结年 ≤ end_year。Python 的字符串排序按码点比较，与规定的字典序一致。\n\n## 复杂度\n\n请求 ⌈n/10⌉ 次，处理 O(n)，排序 O(k log k)；n 为剧集总数，k 为结果数。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "import re\nimport requests\n\nURL = 'https://data.cswork.test/api/tvseries'\n\n\ndef shows_in_production(start_year, end_year):\n    found, page, pages = [], 1, 1\n    while page <= pages:\n        body = requests.get(URL, params={'page': page}, timeout=10).json()\n        pages = body['total_pages']\n        for show in body['data']:\n            runtime = show['runtime_of_series']\n            years = [int(year) for year in re.findall(r'\\d{4}', runtime)]\n            running = len(years) == 1 and '-' in runtime\n            if years[0] > start_year:\n                continue\n            if end_year == -1 and running or end_year != -1 and not running and years[-1] <= end_year:\n                found.append(show['name'])\n        page += 1\n    return sorted(found)\n\n\nstart_year, end_year = map(int, input().split())\nnames = shows_in_production(start_year, end_year)\nprint(len(names))\nfor name in names:\n    print(name)\n"
+        }
+      ]
+    },
+    {
       "id": "oa-rippling-6",
       "sourceContentHash": "f148de21bfbd492ca9dba31e2f08f2928f7ead694fcb3b67f9981421e8dce147",
       "packageChecksum": "2af6ebe82dfdec40e330c14e790f43670c93107d8b925dd06246d56900ecdc04",
@@ -11997,6 +12057,18 @@
         {
           "language": "cpp",
           "code": "#include <cstdio>\n#include <string>\n#include <unordered_map>\n#include <algorithm>\nusing namespace std;\nint main(){int n;if(scanf(\"%d\",&n)!=1)return 0;unordered_map<string,long long>cnt;cnt.reserve(2*n+1);long long ans=0;\nfor(int i=0;i<n;i++){long long v;scanf(\"%lld\",&v);string s=to_string(v),best=s;for(size_t k=1;k<s.size();k++){string t=s.substr(k)+s.substr(0,k);if(t<best)best=t;}\n ans+=cnt[best]++;}\nprintf(\"%lld\\n\",ans);}\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-roblox-16",
+      "sourceContentHash": "a99ad8fe3f09380dc4857130d38deb0df60d6b18d71ac97fe0e25baefa883e25",
+      "packageChecksum": "ef0fdcc7bf66bf987d41d4eaac6b957f7f34626c1888aaff9a7025aa401554ef",
+      "editorial": "## 把交叉相减变成同一位置相加\n\n对下标 i < j，给等式 a[i] - b[j] = a[j] - b[i] 两边同时加上 b[i] + b[j]，得到 a[i] + b[i] = a[j] + b[j]。这样每个位置只需计算一次和，再将所有和排序。相等的和会形成连续的一段。\n\n例如，第一组输入中，两个数组依次相加得到 3、3、4、4。前两个位置能配对，后两个位置也能配对。不同段之间无法配对。\n\n## 正确性\n\n移项可逆，所以一对下标合法当且仅当对应的和相等。排序只改变这些和的排列顺序，保留了每个和出现的次数。同一段中若有 m 个位置，任选两个不同的位置，都恰有一种方式让较小的下标在前，因此该段贡献 m × (m - 1) / 2 对。每个下标只属于一段，累加各段贡献恰好得到全部合法对数。\n\n## 实现与复杂度\n\n使用 64 位有符号整数计算和及乘积。两个输入均为 2147483647 时，和已超出 32 位有符号整数的范围。先将结果存入宽类型再相加，避免中间步骤溢出。空数组和只有一个元素的数组都返回 0。\n\n排序用时 O(n log n)，扫描用时 O(n)，保存所有和需要 O(n) 空间。\n",
+      "authoredSolutions": [
+        {
+          "language": "cpp",
+          "code": "#include <algorithm>\n#include <cstdio>\n#include <vector>\nint main() {\n    int n;\n    if (std::scanf(\"%d\", &n) != 1) return 1;\n    std::vector<long long> values(n);\n    for (auto &x : values) std::scanf(\"%lld\", &x);\n    for (auto &x : values) {\n        long long b;\n        std::scanf(\"%lld\", &b);\n        x += b;\n    }\n    std::sort(values.begin(), values.end());\n    long long answer = 0;\n    for (int i = 0; i < n;) {\n        int j = i + 1;\n        while (j < n && values[j] == values[i]) ++j;\n        long long count = j - i;\n        answer += count * (count - 1) / 2;\n        i = j;\n    }\n    std::printf(\"%lld\\n\", answer);\n}\n"
         }
       ]
     },
