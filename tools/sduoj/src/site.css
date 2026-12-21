@@ -1,0 +1,273 @@
+body {
+  background: white;
+  color: #343d49;
+  font:
+    14px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft Yahei',
+    sans-serif;
+}
+.layout {
+  padding-top: 74px;
+}
+.container {
+  width: 93%;
+  max-width: 1500px;
+  margin: auto;
+}
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  box-shadow: 0 1px 3px #0002;
+  border-bottom: 1px solid #ddd;
+  z-index: 101;
+}
+.header .ivu-menu-horizontal {
+  height: 50px;
+  line-height: 50px;
+}
+.header .ivu-menu-horizontal:after {
+  display: none;
+}
+.logo,
+.logo:hover {
+  float: left;
+  margin-right: 24px;
+  color: #ad0f16;
+  font:
+    900 26px/50px Impact,
+    'Arial Black',
+    sans-serif;
+  letter-spacing: -0.5px;
+}
+.navbar-user {
+  float: right;
+  height: 50px;
+  display: flex;
+  align-items: center;
+}
+.google {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font:
+    500 14px Arial,
+    sans-serif;
+  padding: 0 12px;
+  height: 38px;
+  background: white;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #27282a;
+}
+.google:hover {
+  background: #f8faff;
+}
+.header .ivu-menu-item {
+  font-size: 14px;
+  padding: 0 20px;
+}
+.header .ivu-menu-item-active {
+  background: #0000000b;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 19fr) minmax(230px, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+.grid .ivu-card {
+  min-width: 0;
+  border-radius: 4px;
+}
+.problem-set-header,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.grid h1,
+.grid h2 {
+  font-weight: 600;
+  color: #22272e;
+  font-size: 17px;
+  line-height: 20px;
+}
+.grid h2 {
+  font-weight: 400;
+  color: #515a6e;
+}
+.grid select {
+  background: white;
+  border: 1px solid #dcdee2;
+  color: #474f5b;
+  border-radius: 4px;
+  height: 32px;
+  padding: 0 7px;
+  cursor: pointer;
+  min-width: 0;
+}
+.grid .ivu-table {
+  font-size: 14px;
+}
+.grid .ivu-table th {
+  height: 43px;
+  color: #515a6e;
+  font-weight: 600;
+}
+.grid .ivu-table td {
+  height: 48px;
+  color: #515a6e;
+}
+.grid .question {
+  color: #17191c;
+}
+.grid .question:hover,
+footer a:hover {
+  color: #9e0a11;
+}
+.grid .empty {
+  color: #a1a7af;
+}
+.Easy {
+  color: #098355;
+}
+.problem-set-content-page {
+  margin: 20px 15px;
+  text-align: right;
+}
+.problem-tags {
+  margin-top: 12px;
+}
+.problem-tags .ivu-card-head {
+  border: 0;
+  padding: 19px 23px 7px;
+}
+.taglist,
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.taglist {
+  padding: 5px 12px 14px;
+}
+.filters {
+  gap: 9px;
+  margin-top: 14px;
+}
+.taglist button,
+.clearTag {
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  color: #515a6e;
+  background: white;
+  border: 0;
+  font: inherit;
+  border-radius: 3px;
+}
+.taglist button:hover,
+.taglist button.chosen,
+.clearTag {
+  color: #9e0a11;
+  background: #f9f1f1;
+}
+.clearTag {
+  padding: 3px 7px;
+  font-size: 13px;
+}
+.mobileTopic {
+  display: none;
+}
+footer {
+  text-align: center;
+  font-size: 13px;
+  color: #697484;
+  padding: 60px 0 22px;
+}
+footer a {
+  color: inherit;
+}
+@media (max-width: 920px) {
+  .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .grid > *,
+  aside {
+    width: 100%;
+  }
+  aside {
+    order: -1;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .taglist,
+  .problem-tags .ivu-card-head {
+    display: none;
+  }
+  .problem-tags.ivu-card {
+    margin: 0;
+    border: none;
+  }
+  .mobileTopic {
+    display: block;
+    width: 100%;
+  }
+  .filters {
+    grid-column: span 2;
+    margin: 0;
+    grid-template-columns: 1fr 1fr auto auto;
+  }
+}
+@media (max-width: 670px) {
+  .layout {
+    padding-top: 65px;
+  }
+  .logo,
+  .logo:hover {
+    font-size: 18px;
+    margin-right: 6px;
+  }
+  .header .ivu-menu-item {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .google {
+    font-size: 0;
+    padding: 0 7px;
+    gap: 0;
+    height: 32px;
+  }
+  .navbar-user {
+    max-width: 16%;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .grid .ivu-table-cell {
+    padding: 0 7px;
+  }
+  .grid .ivu-table {
+    font-size: 13px;
+  }
+  .grid .ivu-card-head {
+    padding: 10px 13px;
+  }
+  .problem-set-content-page {
+    text-align: center;
+    margin: 16px 0;
+  }
+  .filters {
+    gap: 5px;
+  }
+  .filters .ivu-btn {
+    padding: 0 6px;
+  }
+}
