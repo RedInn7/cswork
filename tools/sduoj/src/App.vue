@@ -38,6 +38,7 @@
       <Alert v-if="failed" type="warning"
         >题库或学习进度加载失败。<a @click="refresh">重试</a></Alert
       >
+      <TrackNav v-if="page === 'home'" :counts="{}" />
       <Card v-if="page === 'home'" dis-hover>
         <h2 slot="title">每日一题</h2>
         <a slot="extra" href="#/problem">全部题目</a>
@@ -117,6 +118,7 @@
   </div>
 </template>
 <script>
+import TrackNav from './TrackNav.vue';
 import ProblemListView from './ProblemListView.vue';
 import ProblemDetailView from './ProblemDetailView.vue';
 import { buildCatalog } from './catalog.js';
@@ -127,7 +129,7 @@ import { loadHistory } from './history.js';
 import { createAuthClient } from 'better-auth/client';
 const auth = createAuthClient();
 export default {
-  components: { ProblemListView, ProblemDetailView, Records },
+  components: { TrackNav, ProblemListView, ProblemDetailView, Records },
   data: () => ({
     bank: [],
     showCourses: false,

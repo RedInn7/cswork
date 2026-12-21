@@ -25,6 +25,7 @@ export async function loadHistory() {
     byId.set(item.id, {
       ...item,
       ...original,
+      difficulty: item.difficulty ?? original?.difficulty,
       judgeAvailable: !!original && item.judgeStatus === 'ready',
     });
   }
