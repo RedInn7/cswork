@@ -107,3 +107,14 @@ export function trackRows(bank, group) {
     ];
   });
 }
+
+// 同一题可以属于不同章节。全表只计一次，筛选章节时保留该章的顺序。
+export function uniqueExercises(rows) {
+  const seen = new Set();
+  return rows.filter((row) => {
+    const id = row.ref || row.key;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}

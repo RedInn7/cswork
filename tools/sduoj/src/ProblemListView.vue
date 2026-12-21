@@ -178,7 +178,7 @@
 </template>
 <script>
 import TrackNav from './TrackNav.vue';
-import { trackRows, chapters } from './tracks.js';
+import { trackRows, chapters, uniqueExercises } from './tracks.js';
 import { groupNames } from './catalog.js';
 import { questionLink } from './links.js';
 import { rememberProblemSequence } from '../../../lib/problem-sequence.ts';
@@ -209,7 +209,10 @@ export default {
       for (const p of this.bank)
         for (const key of p.groups) result[key] = (result[key] || 0) + 1;
       for (const [key, entries] of chapters)
-        if (key !== 'line500') result[key] = entries.length;
+        if (key !== 'line500')
+          result[key] = new Set(
+            entries.map((item) => item.ref || item.number),
+          ).size;
       return result;
     },
     advanced() {
@@ -310,7 +313,7 @@ export default {
         .toLowerCase()
         .replace(/^lc[- ]?/, '');
       const exact = this.pool.find((p) => p.key.toLowerCase() === q);
-      return (exact ? [exact] : this.pool).filter(
+      const rows = (exact ? [exact] : this.pool).filter(
         (p) =>
           (!q ||
             (/^\d+$/.test(q)
@@ -328,7 +331,10 @@ export default {
                   .join(' ')
                   .toLowerCase()
                   .includes(q))) &&
-          (!this.tag || p.tags.includes(this.tag)) &&
+          (!this.tag ||
+            (this.isList
+              ? p.chapter === this.tag
+              : p.tags.includes(this.tag))) &&
           (!this.level || this.level === p.difficulty) &&
           (!this.status ||
             (this.status === 'external'
@@ -341,6 +347,7 @@ export default {
                     ? this.done.has(p.key)
                     : p.judgeAvailable !== false && !this.done.has(p.key))),
       );
+      return this.isList ? uniqueExercises(rows) : rows;
     },
     problems() {
       return this.filtered.slice(
