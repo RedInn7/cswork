@@ -80,7 +80,7 @@
                   <button
                     v-if="titles[r.problem_id]"
                     type="button"
-                    @click="$emit('open', Number(r.problem_id.slice(3)))"
+                    @click="$emit('open', r.problem_id)"
                   >
                     {{ titles[r.problem_id] }}
                   </button>
@@ -133,7 +133,10 @@ export default {
   computed: {
     titles() {
       return Object.fromEntries(
-        this.bank.map((p) => ['lc-' + p.id, p.id + '. ' + p.title]),
+        this.bank.map((p) => [
+          p.key || 'lc-' + p.id,
+          (p.key?.toUpperCase() || p.id) + '. ' + p.title,
+        ]),
       );
     },
     statuses() {
