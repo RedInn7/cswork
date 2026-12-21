@@ -6,7 +6,7 @@
         <Menu
           mode="horizontal"
           theme="light"
-          :active-name="page"
+          :active-name="active"
           @on-select="navigate"
         >
           <a class="logo" href="#/home" aria-label="CSWork 首页">CSWORK</a>
@@ -14,8 +14,11 @@
           <MenuItem name="problem">题库</MenuItem>
           <MenuItem name="sql">SQL 专项</MenuItem>
           <MenuItem name="submission">提交记录</MenuItem>
+          <MenuItem name="more">更多</MenuItem>
           <div class="navbar-user">
-            <a v-if="user" href="#/account">{{ user.name || '我的账号' }}</a>
+            <a v-if="user" href="/sduoj/work?view=account">{{
+              user.name || '我的账号'
+            }}</a>
             <button
               v-else
               class="google"
@@ -33,62 +36,58 @@
     </header>
     <main class="container">
       <Alert v-if="failed" type="warning"
-        >暂时无法同步账号和提交记录。<a @click="refresh">重试</a></Alert
+        >题库或学习进度加载失败。<a @click="refresh">重试</a></Alert
       >
       <Card v-if="page === 'home'" dis-hover>
-        <h2 slot="title">今日练习</h2>
+        <h2 slot="title">每日一题</h2>
         <a slot="extra" href="#/problem">全部题目</a>
         <p v-for="p in daily" :key="p.id" class="daily-row">
-          <a :href="'#/problem/' + p.id">{{ p.id }}. {{ p.title }}</a>
-          <span>{{ solved.includes(p.id) ? '已通过' : p.tags[0] }}</span>
+          <a :href="questionLink(p)">{{ p.title }}</a>
+          <span>{{ solved.includes(p.key) ? '已通过' : p.tags[0] }}</span>
         </p>
       </Card>
-      <Card v-if="page === 'account'" dis-hover>
-        <h2 slot="title">{{ user ? user.name : '我的账号' }}</h2>
-        <template v-if="user">
-          <p>算法题已通过 {{ solved.length }} / {{ bank.length }}</p>
-          <p class="daily-row">
-            <a href="#/submission">查看提交记录</a
-            ><Button @click="logout">退出登录</Button>
-          </p>
-        </template>
-        <Button v-else @click="login">使用 Google 登录</Button>
-      </Card>
-      <Alert v-if="page === 'sql' && sqlError" type="warning"
-        >暂时无法加载 SQL 专项。<a @click="fetchSql">重试</a></Alert
+      <Card
+        v-if="page === 'home' || page === 'more'"
+        class="directory"
+        dis-hover
       >
-      <p v-else-if="page === 'sql' && !sqlReady">正在加载 SQL 专项…</p>
-      <keep-alive>
-        <SqlTrack
-          v-if="page === 'sql' && sqlReady && !selected"
-          :problems="sqlProblems"
-          :user="user"
-        />
-      </keep-alive>
-      <keep-alive
-        ><ProblemListView
-          v-if="page === 'problem' && !selected"
-          :bank="bank"
-          :solved="solved"
-          @open="open"
-        />
-      </keep-alive>
+        <h2 slot="title">练习与学习</h2>
+        <nav>
+          <a
+            v-for="link in links"
+            :key="link[0]"
+            :href="'/sduoj/work?view=' + link[0]"
+            >{{ link[1] }}</a
+          ><a href="/almanac">面试黄历</a>
+        </nav>
+      </Card>
+      <p v-if="!ready && !failed">正在加载题库…</p>
+      <ProblemListView
+        v-if="ready && listing && !requestedId"
+        :key="visit"
+        @category="active = $event === 'sql' ? 'sql' : 'problem'"
+        :bank="bank"
+        :solved="solved"
+        :filters="filters"
+        :sql="page === 'sql'"
+      />
+      <Alert v-if="ready && requestedId && !selected" type="warning"
+        >该题暂不可用。<a href="#/problem">返回题库</a></Alert
+      >
       <ProblemDetailView
-        ref="detail"
-        :bank="page === 'sql' ? sqlProblems : bank"
-        :solved="page === 'sql' ? sqlSolved : solved"
-        @open="open"
-        v-if="selected"
-        :key="selected.key || selected.id"
+        v-if="selected && selected.judgeAvailable === false"
+        :key="selected.key"
+        :bank="oa"
+        :solved="solved"
         :problem="selected"
         :user="user"
-        @back="navigate(page)"
         @login="login"
-        @submitted="submitted"
+        @open="open"
+        @back="back"
       />
       <Records
         v-if="page === 'submission'"
-        :bank="bank.concat(sqlProblems)"
+        :bank="bank"
         :user="user"
         :records="records"
         @login="login"
@@ -116,23 +115,25 @@
 <script>
 import ProblemListView from './ProblemListView.vue';
 import ProblemDetailView from './ProblemDetailView.vue';
-import SqlTrack from './SqlTrack.vue';
-import { loadSql } from './sql.js';
+import { buildCatalog } from './catalog.js';
+import { questionLink } from './links.js';
 import Records from './Records.vue';
 import { loadHistory } from './history.js';
-import bank from './bank.json';
+
 import { createAuthClient } from 'better-auth/client';
 const auth = createAuthClient();
 export default {
-  components: { ProblemListView, ProblemDetailView, SqlTrack, Records },
+  components: { ProblemListView, ProblemDetailView, Records },
   data: () => ({
-    bank: Object.freeze(bank),
+    bank: [],
+    showCourses: false,
+    ready: false,
+    filters: '',
+    visit: 0,
+    active: 'problem',
+    dayId: null,
     page: 'problem',
     requestedId: '',
-    sqlReady: false,
-    sqlError: false,
-    sqlProblems: [],
-    sqlSeq: 0,
     user: null,
     records: [],
     solved: [],
@@ -141,22 +142,40 @@ export default {
     signing: false,
   }),
   computed: {
-    selected() {
-      if (this.page === 'sql')
-        return this.sqlProblems.find((p) => p.key === this.requestedId);
-      if (this.page === 'problem')
-        return bank.find((p) => String(p.id) === this.requestedId);
-      return null;
+    listing() {
+      return this.page === 'sql' || this.page === 'problem';
     },
-    sqlSolved() {
-      return this.sqlProblems.filter((p) => p.solved).map((p) => p.key);
+    selected() {
+      return (
+        this.requestedId && this.bank.find((p) => p.key === this.requestedId)
+      );
+    },
+    oa() {
+      return this.bank.filter((p) => p.groups.includes('oa'));
     },
     daily() {
-      const day = Math.floor(Date.now() / 86400000);
-      return ['Easy', 'Medium', 'Hard'].map((level) => {
-        const pool = bank.filter((p) => p.difficulty === level);
-        return pool[day % pool.length];
-      });
+      return this.bank.filter((p) => p.key === this.dayId);
+    },
+    links() {
+      const items = [
+        ['problems', '专题训练'],
+        ['mock', '模拟 OA'],
+        ['status', '评测状态'],
+        ['progress', '我的进度'],
+        ['review-session', '今日复习'],
+        ['questions', '面试题'],
+        ['experiences', '面经'],
+        ['account', '账号设置'],
+      ];
+      if (this.showCourses)
+        items.push(
+          ['courses', '我的课程'],
+          ['reviews', '代码评审'],
+          ['releases', '课程更新'],
+        );
+      if (this.user?.role === 'teacher')
+        items.push(['teacher', '教师工作台'], ['metrics', '运营数据']);
+      return items;
     },
   },
   mounted() {
@@ -170,63 +189,61 @@ export default {
     window.addEventListener('focus', this.refresh);
   },
   methods: {
+    questionLink,
     sync() {
-      const [, route, id] = location.hash.split('/');
-      this.page = ['home', 'account', 'submission', 'sql', 'problem'].includes(
-        route,
-      )
+      const [path, q = ''] = location.hash.split('?');
+      const [, route, id] = path.split('/');
+      if (route === 'account') {
+        location.replace('/sduoj/work?view=account');
+        return;
+      }
+      this.page = ['sql', 'home', 'more', 'submission'].includes(route)
         ? route
         : 'problem';
-      this.requestedId = (this.page === 'sql' ? /^sql-\d+$/ : /^\d+$/).test(id)
-        ? id
-        : '';
-      if (['sql', 'submission'].includes(this.page) && !this.sqlReady)
-        this.fetchSql();
+      this.visit++;
+      this.filters = route === 'sql' ? 'group=sql' : q;
+      this.active =
+        this.page === 'problem' &&
+        new URLSearchParams(this.filters).get('group') === 'sql'
+          ? 'sql'
+          : this.page;
+      this.requestedId =
+        this.listing && /^[a-z0-9_.-]+$/i.test(id || '')
+          ? /^\d+$/.test(id)
+            ? 'lc-' + id
+            : id
+          : '';
+      if (this.ready) this.routeProblem();
       window.scrollTo(0, 0);
     },
-    async fetchSql() {
-      const seq = ++this.sqlSeq;
-      this.sqlError = false;
-      try {
-        const problems = await loadSql();
-        if (seq === this.sqlSeq) {
-          this.sqlProblems = problems;
-          this.sqlReady = true;
-        }
-      } catch {
-        if (seq === this.sqlSeq) this.sqlError = true;
-      }
+    routeProblem() {
+      if (this.selected && this.selected.judgeAvailable !== false)
+        location.replace(questionLink(this.selected, this.returnHash()));
     },
-    submitted() {
-      this.refresh();
-      if (this.page === 'sql') this.fetchSql();
+    returnHash() {
+      return '#/problem' + (this.filters ? '?' + this.filters : '');
     },
-    async logout() {
-      try {
-        const { error } = await auth.signOut();
-        if (error) throw error;
-        location.reload();
-      } catch {
-        this.$Message.error('退出失败，请重试。');
-      }
+    back() {
+      location.hash = this.returnHash();
     },
     navigate(page) {
       location.hash = '/' + page;
     },
-    open(id) {
-      this.navigate(
-        /^sql-\d+$/.test(id)
-          ? 'sql/' + id
-          : 'problem/' + String(id).replace(/^lc-/, ''),
-      );
+    open(key) {
+      const problem = this.bank.find((p) => p.key === key);
+      if (problem)
+        location.assign(
+          questionLink(problem, this.listing ? this.returnHash() : '#/problem'),
+        );
     },
     async login() {
       if (this.signing) return;
-      this.$refs.detail?.persist();
+
       this.signing = true;
       const path = location.pathname;
-      const target =
-        '#/' + this.page + (this.requestedId ? '/' + this.requestedId : '');
+      const target = location.hash.startsWith('#/')
+        ? location.hash
+        : '#/problem';
       try {
         const { error } = await auth.signIn.social({
           provider: 'google',
@@ -242,20 +259,39 @@ export default {
     async refresh() {
       const n = ++this.seq;
       try {
-        const { user, records, solved } = await loadHistory();
+        const { user, records, solved, problems, daily, showCourses } =
+          await loadHistory();
         if (n !== this.seq) return;
-        if (
-          this.user?.id !== user?.id &&
-          (this.sqlReady || this.page === 'sql' || this.page === 'submission')
-        )
-          this.fetchSql();
-        Object.assign(this, { user, records, solved, failed: false });
+        const bank = Object.freeze(
+          buildCatalog(problems).sort((a, b) =>
+            typeof a.id === 'number'
+              ? typeof b.id === 'number'
+                ? a.id - b.id
+                : -1
+              : typeof b.id === 'number'
+                ? 1
+                : 0,
+          ),
+        );
+        Object.assign(this, {
+          user,
+          records,
+          solved,
+          bank,
+          showCourses,
+          dayId: daily,
+          ready: true,
+          failed: false,
+        });
+        this.routeProblem();
       } catch {
         if (n === this.seq)
           Object.assign(this, {
             user: null,
             records: [],
             solved: [],
+            bank: [],
+            ready: false,
             failed: true,
           });
       }

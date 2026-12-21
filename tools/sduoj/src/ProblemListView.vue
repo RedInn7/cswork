@@ -4,7 +4,16 @@
   <div class="grid">
     <Card class="problem-set" :padding="0" dis-hover>
       <div class="problem-set-header" slot="title">
-        <h1>题库</h1>
+        <h1>{{ groupNames[group] || '题库' }}</h1>
+        <small>{{ filtered.length }} 题</small>
+        <a
+          class="advanced"
+          :href="
+            '/sduoj/work?view=problems' +
+            (advanced ? '&library=' + advanced : '')
+          "
+          >专题训练</a
+        >
         <button v-if="tag" class="clearTag" @click="tag = ''">
           {{ tag }} ×
         </button>
@@ -17,15 +26,19 @@
           no-data-text="没有符合条件的题目，请调整筛选条件"
         >
           <template slot="code" slot-scope="{ row }"
-            ><ProblemCode :problemCode="'LC-' + row.id"
-          /></template>
+            ><span class="oj-num" :title="row.key">{{
+              row.key.toUpperCase()
+            }}</span></template
+          >
           <template slot="title" slot-scope="{ row }">
-            <a class="question" :href="'#/problem/' + row.id">{{
+            <a class="question" :href="href(row)" @click="remember(row)">{{
               row.title
             }}</a>
           </template>
           <template slot="state" slot-scope="{ row }"
-            ><span v-if="done.has(row.id)" class="Easy">已通过</span
+            ><span v-if="done.has(row.key)" class="Easy">已通过</span
+            ><span v-else-if="row.judgeAvailable === false" class="reading"
+              >仅阅读</span
             ><span v-else class="empty">—</span></template
           >
         </Table>
@@ -45,6 +58,12 @@
       </div>
     </Card>
     <aside>
+      <select class="bank-source" aria-label="题库分类" v-model="group">
+        <option value="">全部题目（{{ bank.length }}）</option>
+        <option v-for="(label, key) in groupNames" :key="key" :value="key">
+          {{ label }}（{{ counts[key] || 0 }}）
+        </option>
+      </select>
       <Input
         v-model="query"
         clearable
@@ -82,6 +101,8 @@
           <option value="">全部状态</option>
           <option value="solved">已通过</option>
           <option value="todo">未通过</option>
+          <option value="ready">可评测</option>
+          <option value="read">仅阅读</option>
         </select>
         <Button @click="reset">重置</Button
         ><Button icon="ios-shuffle" :disabled="!filtered.length" @click="pick"
@@ -92,21 +113,61 @@
   </div>
 </template>
 <script>
-import ProblemCode from './ProblemCode.vue';
+import { groupNames } from './catalog.js';
+import { questionLink } from './links.js';
+import { rememberProblemSequence } from '../../../lib/problem-sequence.ts';
 export default {
-  components: { ProblemCode },
-  props: ['bank', 'solved'],
-  data: () => ({
-    query: '',
-    level: '',
-    tag: '',
-    status: '',
-    page: 1,
-    size: 15,
-    compact: innerWidth < 820,
-    levels: { Easy: '简单', Medium: '中等', Hard: '困难' },
-  }),
+  props: ['bank', 'solved', 'filters', 'sql'],
+  data() {
+    const params = new URLSearchParams(this.filters);
+    const group = params.get('group');
+    const size = Number(params.get('size'));
+    return {
+      groupNames,
+      group: this.sql ? 'sql' : Object.hasOwn(groupNames, group) ? group : '',
+      query: params.get('q') || '',
+      level: params.get('level') || '',
+      tag: params.get('tag') || '',
+      status: params.get('status') || '',
+      page: Math.max(1, parseInt(params.get('p')) || 1),
+      size: [15, 30, 50].includes(size) ? size : 15,
+      compact: innerWidth < 820,
+      levels: { Easy: '简单', Medium: '中等', Hard: '困难' },
+    };
+  },
   computed: {
+    counts() {
+      const result = {};
+      for (const p of this.bank)
+        for (const key of p.groups) result[key] = (result[key] || 0) + 1;
+      return result;
+    },
+    advanced() {
+      return ['', 'lc', 'line500', 'rest', 'bk'].includes(this.group)
+        ? ''
+        : this.group === 'pd'
+          ? 'sql'
+          : this.group;
+    },
+    pool() {
+      return this.group
+        ? this.bank.filter((p) => p.groups.includes(this.group))
+        : this.bank;
+    },
+    listHash() {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries({
+        group: this.group,
+        q: this.query,
+        level: this.level,
+        status: this.status,
+        tag: this.tag,
+        p: this.page > 1 ? this.page : '',
+        size: this.size === 15 ? '' : this.size,
+      }))
+        if (v) params.set(k, v);
+      return '#/problem' + (params.size ? '?' + params : '');
+    },
     done() {
       return new Set(this.solved);
     },
@@ -151,7 +212,7 @@ export default {
     },
     topics() {
       const map = new Map();
-      this.bank.forEach((p) =>
+      this.pool.forEach((p) =>
         p.tags.forEach((t) => map.set(t, (map.get(t) || 0) + 1)),
       );
       return Array.from(map);
@@ -161,17 +222,32 @@ export default {
         .trim()
         .toLowerCase()
         .replace(/^lc[- ]?/, '');
-      return this.bank.filter(
+      return this.pool.filter(
         (p) =>
           (!q ||
             (/^\d+$/.test(q)
               ? p.id === Number(q)
-              : (p.title + ' ' + p.tags.join(' ') + ' ' + this.short[p.tags[0]])
+              : [
+                  p.title,
+                  p.titleEn,
+                  p.key,
+                  p.companyName,
+                  ...p.tags,
+                  this.short[p.tags[0]],
+                ]
+                  .join(' ')
                   .toLowerCase()
                   .includes(q))) &&
           (!this.tag || p.tags.includes(this.tag)) &&
           (!this.level || this.level === p.difficulty) &&
-          (!this.status || this.done.has(p.id) === (this.status === 'solved')),
+          (!this.status ||
+            (this.status === 'read'
+              ? p.judgeAvailable === false
+              : this.status === 'ready'
+                ? p.judgeAvailable !== false
+                : this.status === 'solved'
+                  ? this.done.has(p.key)
+                  : p.judgeAvailable !== false && !this.done.has(p.key))),
       );
     },
     problems() {
@@ -194,6 +270,14 @@ export default {
     },
   },
   watch: {
+    group() {
+      this.$emit('category', this.group);
+      this.tag = '';
+      this.page = 1;
+    },
+    listHash(hash) {
+      if (!this.$isDestroyed) history.replaceState(history.state, '', hash);
+    },
     query() {
       this.page = 1;
     },
@@ -211,12 +295,25 @@ export default {
     },
   },
   mounted() {
+    if (this.page > Math.ceil(this.filtered.length / this.size)) this.page = 1;
     window.addEventListener('resize', this.resize);
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resize);
   },
   methods: {
+    href(row) {
+      return questionLink(row, this.listHash);
+    },
+    remember(row) {
+      if (row.judgeAvailable !== false)
+        rememberProblemSequence(
+          this.filtered
+            .filter((p) => p.judgeAvailable !== false)
+            .map((p) => p.key),
+          this.advanced || undefined,
+        );
+    },
     resize() {
       this.compact = innerWidth < 820;
     },
@@ -236,10 +333,9 @@ export default {
       this.turn(1);
     },
     pick() {
-      this.$emit(
-        'open',
-        this.filtered[Math.floor(Math.random() * this.filtered.length)].id,
-      );
+      const p = this.filtered[Math.floor(Math.random() * this.filtered.length)];
+      this.remember(p);
+      location.assign(this.href(p));
     },
   },
 };

@@ -29,7 +29,10 @@ export function settingsKey(userId: string) {
   return `cswork:editor:settings:${userId}`;
 }
 
-export function readEditorSettings(userId: string): EditorSettings {
+export function readEditorSettings(
+  userId: string,
+  fallbackLayout: EditorSettings['layout'] = 'horizontal',
+): EditorSettings {
   try {
     const value = JSON.parse(localStorage.getItem(settingsKey(userId)) || '{}');
     return {
@@ -41,12 +44,12 @@ export function readEditorSettings(userId: string): EditorSettings {
       tabSize: value.tabSize === 2 ? 2 : 4,
       wordWrap: value.wordWrap === true,
       minimap: value.minimap === true,
-      layout: value.layout === 'vertical' ? 'vertical' : 'horizontal',
+      layout: value.layout === 'vertical' || value.layout === 'horizontal' ? value.layout : fallbackLayout,
       hideTags: value.hideTags !== false,
       keymap: value.keymap === 'vim' || value.keymap === 'emacs' ? value.keymap : 'default',
     };
   } catch {
-    return defaultEditorSettings;
+    return { ...defaultEditorSettings, layout: fallbackLayout };
   }
 }
 
@@ -119,6 +122,31 @@ export function readEditorDraft(
   return { code: previous ?? template, updatedAt: 0 };
 }
 
+// Called only for ordinary SDUOJ problems after ruling out a cloud draft.
+// The old editor stored text by exact owner, problem, mode and language.
+// Never transfer an anonymous draft into a signed-in account on a shared device.
+export function importSduojDraft(
+  userId: string,
+  problemId: string,
+  language: Language,
+  mode: CodingMode,
+): string | null {
+  const key = draftStorageKey(userId, problemId, language, mode);
+  try {
+    if (localStorage.getItem(key) !== null) return null;
+    if (mode === 'acm' && localStorage.getItem(`sde:${userId}:${problemId}:${language}`) !== null)
+      return null;
+    const code = localStorage.getItem(`cswork:sduoj:${userId}:${problemId}:${mode}:${language}`);
+    if (!code?.trim()) return null;
+    // Keep the original as backup. A migration is not an edit: do not upload it,
+    // and let any real cloud timestamp win on subsequent visits.
+    localStorage.setItem(key, JSON.stringify({ code, updatedAt: 0 }));
+    return code;
+  } catch {
+    return null;
+  }
+}
+
 /** Where a signed-in draft also lives on the server (user_drafts, lib/server/learner-cloud.ts). */
 export type CloudDraftTarget = {
   problemId: string;
@@ -158,6 +186,7 @@ export function flushCloudDrafts() {
 export async function readCloudDraft(
   target: CloudDraftTarget,
   signal?: AbortSignal,
+  onConfirmedEmpty?: () => void,
 ): Promise<EditorDraft | null> {
   const response = await fetch(cloudDraftUrl(target), { signal });
   if (!response.ok) return null;
@@ -165,6 +194,7 @@ export async function readCloudDraft(
     draft?: EditorDraft | null;
     now?: number;
   };
+  if (draft === null && !signal?.aborted) onConfirmedEmpty?.();
   if (!draft || typeof draft.code !== 'string' || !Number.isFinite(draft.updatedAt))
     return null;
   // Server time to this browser's, so it compares with local drafts whatever this clock says.

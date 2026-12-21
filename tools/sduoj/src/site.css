@@ -292,3 +292,53 @@ footer a {
   padding: 14px 0;
   border-bottom: 1px solid #eee;
 }
+.oj-num {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.advanced {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.bank-source {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.taglist {
+  max-height: 52vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.reading {
+  color: #89632c;
+  font-size: 12px;
+}
+.directory {
+  margin: 16px 0;
+}
+.directory nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 18px;
+}
+.problem-set-header {
+  flex-wrap: wrap;
+}
+@media (max-width: 920px) {
+  .bank-source {
+    grid-column: span 2;
+    margin: 0;
+  }
+}
+@media (max-width: 440px) {
+  .header .ivu-menu-horizontal .optional-link {
+    display: none;
+  }
+  .header .ivu-menu-horizontal .ivu-menu-item {
+    padding: 0 4px;
+  }
+  .oj-num {
+    font-size: 11px;
+  }
+}

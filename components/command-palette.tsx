@@ -157,8 +157,9 @@ async function searchSite(query: string, zh: boolean, signal: AbortSignal) {
 
 /** Same-tab navigation: the workspace follows its own URLs without a reload. */
 function go(href: string) {
-  if (location.pathname === '/' && href.startsWith('/?')) {
-    history.pushState(null, '', href);
+  const classic = location.pathname.endsWith('/sduoj/work');
+  if ((classic || location.pathname === '/') && href.startsWith('/?')) {
+    history.pushState(null, '', classic ? location.pathname + href.slice(1) : href);
     window.dispatchEvent(new PopStateEvent('popstate'));
     window.scrollTo({ top: 0 });
   } else location.assign(href);
