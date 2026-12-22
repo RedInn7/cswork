@@ -16,14 +16,45 @@
           <h1>{{ codeOf(problem) }} · {{ problem.title }}</h1>
         </div>
         <Card class="box" title="题目描述" dis-hover>
-          <Tag slot="extra">仅阅读</Tag>
+          <Tag slot="extra">{{ quiz ? '单选自测' : '仅阅读' }}</Tag>
           <p v-if="loading" role="status">题面加载中…</p>
           <div v-else-if="loadError" role="alert">
             {{ loadError }} <Button @click="load">重试</Button>
           </div>
           <template v-else-if="detail">
+            <form
+              v-if="quiz"
+              class="oa-selftest"
+              @submit.prevent="feedback = gradeQuiz(problem.key, choice)"
+            >
+              <strong>{{ quiz.question }}</strong>
+              <pre v-if="quiz.code">{{ quiz.code }}</pre>
+              <label v-for="(option, i) in quiz.options" :key="i">
+                <input
+                  type="radio"
+                  v-model="choice"
+                  :value="i"
+                  name="choice"
+                  @change="feedback = ''"
+                />
+                {{ option }}
+              </label>
+              <button type="submit" :disabled="choice === null">
+                提交答案
+              </button>
+              <button
+                type="button"
+                @click="
+                  choice = null;
+                  feedback = '';
+                "
+              >
+                重做
+              </button>
+              <p role="status">{{ feedback }}</p>
+            </form>
             <div
-              v-if="statement"
+              v-else-if="statement"
               class="problem-markdown"
               v-html="statement"
             ></div>
@@ -31,7 +62,7 @@
             <p class="muted">来源 · OA Master</p>
           </template>
         </Card>
-        <Card v-if="detail" title="题解" dis-hover class="box">
+        <Card v-if="detail && !quiz" title="题解" dis-hover class="box">
           <Button v-if="!user || expired" @click="$emit('login')"
             >登录后查看题解</Button
           >
@@ -107,6 +138,7 @@
   </div>
 </template>
 <script>
+import { oaQuiz, gradeQuiz } from '../../../lib/oa-quiz.ts';
 import MarkdownIt from 'markdown-it';
 import { judgeRequest } from './judge.js';
 
@@ -124,6 +156,8 @@ export default {
     solved: { type: Array, default: () => [] },
   },
   data: () => ({
+    choice: null,
+    feedback: '',
     detail: null,
     loading: false,
     loadError: '',
@@ -143,6 +177,9 @@ export default {
     },
   }),
   computed: {
+    quiz() {
+      return oaQuiz(this.problem.key);
+    },
     owner() {
       return this.user?.id;
     },
@@ -183,6 +220,7 @@ export default {
     this.solutionReader?.abort();
   },
   methods: {
+    gradeQuiz,
     codeOf(p) {
       return p.code || p.key.toUpperCase();
     },
@@ -197,6 +235,8 @@ export default {
       });
     },
     async load() {
+      this.choice = null;
+      this.feedback = '';
       this.reader?.abort();
       this.clearSolution();
       this.reader = new AbortController();

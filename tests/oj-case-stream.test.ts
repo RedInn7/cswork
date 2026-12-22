@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   orderedCaseResults,
+  shareRepeatedRuns,
   caseConcurrency,
   createSlots,
 } from '../lib/server/oj-case-stream';
@@ -172,7 +173,9 @@ test('an aborted wait leaves the queue without taking a slot', async () => {
 });
 
 test('a narrowing limit is honoured as slots free, without reordering', async () => {
-  let width = 4, active = 0, peak = 0;
+  let width = 4,
+    active = 0,
+    peak = 0;
   const seen: number[] = [];
   const peaks: number[] = [];
   for await (const { result } of orderedCaseResults(
@@ -187,7 +190,7 @@ test('a narrowing limit is honoured as slots free, without reordering', async ()
   )) {
     seen.push(result);
     peaks.push(peak);
-    if (result === 1) (width = 2), (peak = 0);
+    if (result === 1) ((width = 2), (peak = 0));
   }
   assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6, 7]);
   assert.equal(peaks[0], 4, 'idle: four in flight');
@@ -217,4 +220,29 @@ test('a full runner narrows a new submission before its first case waits', async
   for (const release of held) release();
   await run;
   assert.equal(started, 6);
+});
+
+void test('重复评测只启动一次，保持各自序号，不跨提交或不同答案复用', async () => {
+  const rows = ['A', 'B', 'A', 'A', 'A'].map((input, i) => ({
+    input,
+    expectedOutput: i === 3 ? 'y' : 'x',
+    ordinal: i,
+  }));
+  let starts = 0;
+  const run = async () => ++starts;
+  const execute = shareRepeatedRuns(rows, run, () => 1024);
+  const seen = [];
+  for await (const { item, result } of orderedCaseResults(rows, execute, 3)) {
+    seen.push([item.ordinal, result]);
+  }
+  assert.deepEqual(seen, [
+    [0, 1],
+    [1, 2],
+    [2, 1],
+    [3, 3],
+    [4, 1],
+  ]);
+  assert.equal(await shareRepeatedRuns(rows, run, () => 1024)(rows[0]), 4);
+  const limited = shareRepeatedRuns(rows, run, () => 8 * 1024 * 1024);
+  assert.notEqual(await limited(rows[0]), await limited(rows[2]));
 });

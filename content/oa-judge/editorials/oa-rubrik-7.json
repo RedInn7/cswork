@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-rubrik-7",
+  "title": "最长稳定分子链",
+  "explanation": "## 题意梳理\n\n给一个小写字母串和 26 个容忍值 `a_j`：字母 j 只能出现在长度不超过 `a_j` 的子串里。求最长的合法子串长度，即子串长度不超过其中**每个**字母的容忍值。有多组数据，每组独立处理。\n\n## 思路\n\n关键观察：**合法子串的任何子串也合法**。子串变短，长度更小，里面的字母只少不多，约束只会更松。这种单调性正好适合滑动窗口：\n\n1. 右端 r 每次右移一格，把字符加入计数 `cnt`。\n2. 只要窗口长度大于“窗口内出现过的字母的最小容忍值”，就把左端 l 右移、相应减计数。\n3. 每个 r 记录一次 `r - l + 1` 的最大值。\n\n求最小容忍值时只需遍历 26 个字母、看 `cnt > 0` 的那些，常数很小。\n\n例：`s = \"aab\"`，`a` 的容忍值 3、`b` 的容忍值 2。窗口扩到 `aab` 时长度 3 > min(3, 2) = 2，左端右移得到 `ab`，答案 2。\n\n## 正确性\n\n对每个右端点 r，循环结束时的 l 是使 `[l, r]` 合法的最小左端：若更小的 l' 合法，由单调性 `[l', r-1]` 等更早的窗口也合法，l 当时就不会越过 l'。因此枚举所有 r 就覆盖了每个右端点上的最长合法子串。代码用 O(m²) 暴力在随机数据上对拍过。\n\n## 复杂度\n\n每个字符进出窗口各一次，每次检查 26 个字母，时间 O(26·m)，空间 O(26)。\n\n## 易错点\n\n- 容忍值 ≥ 1，所以单个字符一定合法，答案至少是 1（串非空时）。\n- 判断要用窗口内**出现过**的字母，不能对 26 个容忍值整体取最小。\n- 多组数据时注意每组重新清空计数。",
+  "solutions": [
+    {
+      "language": "python",
+      "code": "def solve(raw):\n    words = iter(raw.split())\n    answers = []\n    for _ in range(int(next(words))):\n        m = int(next(words))\n        s = next(words)\n        limits = [int(next(words)) for _ in range(26)]\n        counts = [0] * 26\n        left = best = 0\n        for right, ch in enumerate(s):\n            counts[ord(ch)-97] += 1\n            while right-left+1 > min(limits[i] for i in range(26) if counts[i]):\n                counts[ord(s[left])-97] -= 1\n                left += 1\n            best = max(best, right-left+1)\n        answers.append(str(best))\n    return \"\\n\".join(answers)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+    }
+  ],
+  "sourceUrl": "https://oamaster.com/docs/companies/rubrik#7-anti-aging-serum",
+  "sourceContentHash": "eee704a064e11cfaca357d90cd2c630722ca021757358ec50b3de64f1c942bc5",
+  "author": "CSWork"
+}

@@ -13,8 +13,11 @@
             {{ externalCount }}</small
           >
           <small v-if="group === 'oa'"
-            >可评测 {{ filtered.filter((p) => p.judgeAvailable).length }} ·
-            仅阅读 {{ filtered.filter((p) => !p.judgeAvailable).length }}</small
+            >代码评测 {{ filtered.filter((p) => p.judgeAvailable).length }} ·
+            单选自测 {{ filtered.filter((p) => isQuiz(p)).length }} · 仅阅读
+            {{
+              filtered.filter((p) => !p.judgeAvailable && !isQuiz(p)).length
+            }}</small
           >
           <select
             v-if="isList"
@@ -86,6 +89,7 @@
             <template slot="state" slot-scope="{ row }"
               ><span v-if="row.external" class="reading">站外</span
               ><span v-else-if="done.has(row.key)" class="Easy">已通过</span
+              ><span v-else-if="isQuiz(row)" class="Easy">自测</span
               ><span v-else-if="row.judgeAvailable === false" class="reading"
                 >仅阅读</span
               ><span v-else class="empty">—</span></template
@@ -161,7 +165,10 @@
             <option value="">全部状态</option>
             <option value="solved">已通过</option>
             <option value="todo">未通过</option>
-            <option value="ready">可评测</option>
+            <option value="ready">代码评测</option>
+            <option v-if="!group || group === 'oa'" value="quiz">
+              单选自测
+            </option>
             <option v-if="isList && group !== 'line500'" value="external">
               站外练习
             </option>
@@ -177,6 +184,7 @@
   </div>
 </template>
 <script>
+import { oaQuiz } from '../../../lib/oa-quiz.ts';
 import TrackNav from './TrackNav.vue';
 import { trackRows, chapters, uniqueExercises } from './tracks.js';
 import { groupNames } from './catalog.js';
@@ -339,13 +347,15 @@ export default {
           (!this.status ||
             (this.status === 'external'
               ? !!p.external
-              : this.status === 'read'
-                ? !p.external && p.judgeAvailable === false
-                : this.status === 'ready'
-                  ? p.judgeAvailable !== false
-                  : this.status === 'solved'
-                    ? this.done.has(p.key)
-                    : p.judgeAvailable !== false && !this.done.has(p.key))),
+              : this.status === 'quiz'
+                ? this.isQuiz(p)
+                : this.status === 'read'
+                  ? !p.external && !this.isQuiz(p) && p.judgeAvailable === false
+                  : this.status === 'ready'
+                    ? p.judgeAvailable !== false
+                    : this.status === 'solved'
+                      ? this.done.has(p.key)
+                      : p.judgeAvailable !== false && !this.done.has(p.key))),
       );
       return this.isList ? uniqueExercises(rows) : rows;
     },
@@ -406,6 +416,9 @@ export default {
     window.removeEventListener('resize', this.resize);
   },
   methods: {
+    isQuiz(p) {
+      return p.judgeAvailable === false && !!oaQuiz(p.key);
+    },
     mobileCode(key) {
       const oa = /^oa-(.+)-(\d+)$/.exec(key);
       return oa ? oa[1].toUpperCase() + ' · ' + oa[2] : key.toUpperCase();

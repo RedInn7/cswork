@@ -6,5 +6,9 @@
   {
     "name": "仅修改首个字符",
     "code": "def solve(raw):\n s=raw.strip(); return ('z'+s[1:]) if s[0]=='a' else chr(ord(s[0])-1)+s[1:]\nif __name__ == '__main__':\n import sys\n print(solve(sys.stdin.read()))\n"
+  },
+  {
+    "name": "全为 a 时误以为允许不操作",
+    "code": "def solve(raw):\n s=raw.strip(); out=list(s); i=0\n while i<len(s) and s[i]=='a': i+=1\n if i==len(s): return s\n else:\n  while i<len(s) and s[i]!='a': out[i]=chr(ord(s[i])-1); i+=1\n return ''.join(out)\nif __name__ == '__main__':\n import sys\n print(solve(sys.stdin.read()))\n"
   }
 ]

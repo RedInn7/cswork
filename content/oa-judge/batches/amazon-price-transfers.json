@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "oa-amazon-73",
+      "sourceContentHash": "eedfe6f638aed1846d6247d994890e911eca42d6130f5db0f4cd6d67a4bf1966",
+      "packageChecksum": "40db332890cb3801da5b683c8513b8e8f0ac54b962233003f309d43877154cf9",
+      "editorial": "## 从总和推导目标区间\n\n每次调整的增量和减量相同，因此总价不变。价格是整数，如果最终的最小值为 L，所有价格都必须落在 [L,L+d-1] 内。这个区间必然包含总价除以商品个数得到的平均值。枚举所有包含平均值的整数区间，就不会漏掉可行终点。如果 d 等于一而总价不能整除商品个数，所有价格无法相等，直接输出负一。其余情况都可以把价格分配到平均值的下取整和上取整两种值，且保持总和不变。\n\n## 估计还要调整几次\n\n固定一个目标区间。对每个低于下界的价格，计算它与下界之间的差，将差除以单次上限并向上取整，得到至少要接收几次。所有这类次数相加，是因为每一步只能提高一个价格。对高于上界的价格同理计算至少需要的付出次数。一次操作同时包含接收和付出，所以两者取较大值。再对所有区间取最小值，就得到不会高估的下界。\n\n这个下界有时不够紧。例如两个商品各缺六元，三个商品各多四元。即使单次上限很大，三次转账也要求每个付出者只转一次，接收者拿到的金额只能是四的倍数，无法恰好收到六元。把其中一笔四元拆成两笔各两元，另外两笔各四元分别转给两方，四步即可完成。\n\n## 正确性证明\n\n将排序后的数组作为状态，因为任意两个下标都可选择，交换商品编号不影响最优步数。先用平均值的上下取整给每个商品指定一个目标，从有余量的商品每次转一元给有缺口的商品，缺口总额就是可行上界。从下界开始逐次增加搜索预算，每一步枚举所有不同下标和允许金额，不限制中间价格的正负。若下界超出剩余步数就停止搜索。对同一状态，已经用更大预算搜索过就不必重复。若搜索途中重新遇到祖先状态，删去中间的环不会影响可达性。第一次可行的步数就是最优解。\n\n## 复杂度\n\n设实际扩展状态次数为 V，不同状态数为 M，最大搜索深度为 H。每次扩展有至多 n(n−1)k 个分支，排序及检查下界各需 O(n log n) 与 O(nd) 时间。总时间为 O(V n² k (n log n + nd))，空间为 O((M+H)n)。搜索在最坏情况下呈指数增长。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    n,k,d,*a = map(int,raw.split())\n    start=tuple(sorted(a))\n    total=sum(a)\n    q,r=divmod(total,n)\n    if d==1 and r:\n        return -1\n    if start[-1]-start[0]<d:\n        return 0\n    # Any valid interval contains the mean.\n    windows=[(lo,lo+d-1) for lo in range(q+(r>0)-d+1,q+1)]\n    def lower(state):\n        best=10**6\n        for lo,hi in windows:\n            incoming=outgoing=0\n            for value in state:\n                if value<lo:\n                    incoming+=(lo-value+k-1)//k\n                if value>hi:\n                    outgoing+=(value-hi+k-1)//k\n            best=min(best,max(incoming,outgoing))\n        return best\n    # Transfer to the floor/ceiling split; every unit costs at most one step.\n    upper=sum(max(0,q+(i>=n-r)-x) for i,x in enumerate(start))\n    def search(state,left):\n        if state[-1]-state[0]<d:\n            return True\n        if left<=seen.get(state,-1) or lower(state)>left:\n            return False\n        seen[state]=left\n        for i in range(n):\n            for j in range(n-1,-1,-1):\n                if i==j:\n                    continue\n                for t in range(1,k+1):\n                    b=list(state)\n                    b[i]+=t\n                    b[j]-=t\n                    if search(tuple(sorted(b)),left-1):\n                        return True\n        return False\n    seen={}\n    for steps in range(lower(start),upper):\n        if search(start,steps):\n            return steps\n    return upper\n\nif __name__=='__main__':\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-amazon-289",
+      "sourceContentHash": "017f143862d4c2dd3ed4bb2845c7247ef73aaa2eb7c30fb55caeee67bac6116b",
+      "packageChecksum": "1ac0680f91a9cb644fce497623ad9f604a53381cdd1372a2e7ef3f405bfee08a",
+      "editorial": "## 从总和推导目标区间\n\n每次调整的增量和减量相同，因此总价不变。价格是整数，如果最终的最小值为 L，所有价格都必须落在 [L,L+d-1] 内。这个区间必然包含总价除以商品个数得到的平均值。枚举所有包含平均值的整数区间，就不会漏掉可行终点。如果 d 等于一而总价不能整除商品个数，所有价格无法相等，直接输出负一。其余情况都可以把价格分配到平均值的下取整和上取整两种值，且保持总和不变。\n\n## 估计还要调整几次\n\n固定一个目标区间。对每个低于下界的价格，计算它与下界之间的差，将差除以单次上限并向上取整，得到至少要接收几次。所有这类次数相加，是因为每一步只能提高一个价格。对高于上界的价格同理计算至少需要的付出次数。一次操作同时包含接收和付出，所以两者取较大值。再对所有区间取最小值，就得到不会高估的下界。\n\n这个下界有时不够紧。例如两个商品各缺六元，三个商品各多四元。即使单次上限很大，三次转账也要求每个付出者只转一次，接收者拿到的金额只能是四的倍数，无法恰好收到六元。把其中一笔四元拆成两笔各两元，另外两笔各四元分别转给两方，四步即可完成。\n\n## 正确性证明\n\n将排序后的数组作为状态，因为任意两个下标都可选择，交换商品编号不影响最优步数。先用平均值的上下取整给每个商品指定一个目标，从有余量的商品每次转一元给有缺口的商品，缺口总额就是可行上界。从下界开始逐次增加搜索预算，每一步枚举所有不同下标和允许金额，不限制中间价格的正负。若下界超出剩余步数就停止搜索。对同一状态，已经用更大预算搜索过就不必重复。若搜索途中重新遇到祖先状态，删去中间的环不会影响可达性。第一次可行的步数就是最优解。\n\n## 复杂度\n\n设实际扩展状态次数为 V，不同状态数为 M，最大搜索深度为 H。每次扩展有至多 n(n−1)k 个分支，排序及检查下界各需 O(n log n) 与 O(nd) 时间。总时间为 O(V n² k (n log n + nd))，空间为 O((M+H)n)。搜索在最坏情况下呈指数增长。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    n,k,d,*a = map(int,raw.split())\n    start=tuple(sorted(a))\n    total=sum(a)\n    q,r=divmod(total,n)\n    if d==1 and r:\n        return -1\n    if start[-1]-start[0]<d:\n        return 0\n    # Any valid interval contains the mean.\n    windows=[(lo,lo+d-1) for lo in range(q+(r>0)-d+1,q+1)]\n    def lower(state):\n        best=10**6\n        for lo,hi in windows:\n            incoming=outgoing=0\n            for value in state:\n                if value<lo:\n                    incoming+=(lo-value+k-1)//k\n                if value>hi:\n                    outgoing+=(value-hi+k-1)//k\n            best=min(best,max(incoming,outgoing))\n        return best\n    # Transfer to the floor/ceiling split; every unit costs at most one step.\n    upper=sum(max(0,q+(i>=n-r)-x) for i,x in enumerate(start))\n    def search(state,left):\n        if state[-1]-state[0]<d:\n            return True\n        if left<=seen.get(state,-1) or lower(state)>left:\n            return False\n        seen[state]=left\n        for i in range(n):\n            for j in range(n-1,-1,-1):\n                if i==j:\n                    continue\n                for t in range(1,k+1):\n                    b=list(state)\n                    b[i]+=t\n                    b[j]-=t\n                    if search(tuple(sorted(b)),left-1):\n                        return True\n        return False\n    seen={}\n    for steps in range(lower(start),upper):\n        if search(start,steps):\n            return steps\n    return upper\n\nif __name__=='__main__':\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    }
+  ]
+}

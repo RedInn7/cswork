@@ -1,5 +1,6 @@
 import {
   orderedCaseResults,
+  shareRepeatedRuns,
   caseConcurrency,
   createSlots,
 } from './oj-case-stream';
@@ -383,7 +384,7 @@ async function judgeSubmission(
       controller.signal,
       caseController.signal,
     ]);
-    const runCase = async (c: (typeof cases)[number]) => {
+    const launchCase = async (c: (typeof cases)[number]) => {
       const release = await caseSlots.acquire(caseSignal);
       try {
         current(id, attempt, controller.signal);
@@ -396,6 +397,18 @@ async function judgeSubmission(
         release();
       }
     };
+    const runCase =
+      formal && snapshot.spec.id.startsWith('oa-')
+        ? shareRepeatedRuns(cases, launchCase, (value) =>
+            value.fileIds || value.fileError || value.error
+              ? Infinity
+              : 2 *
+                Object.values(value.files ?? {}).reduce(
+                  (sum, text) => sum + text.length,
+                  0,
+                ),
+          )
+        : launchCase;
     // ponytail: a complexity probe runs its cases one at a time, smallest first, and stops at its
     // first failure or past PROBE_CPU_MS; not exclusive, so other submissions' cases and
     // precompiles still run beside it and nudge its CPU times a little. One probe in flight

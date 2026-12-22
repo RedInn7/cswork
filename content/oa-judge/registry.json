@@ -818,6 +818,30 @@
       ]
     },
     {
+      "id": "oa-amazon-73",
+      "sourceContentHash": "eedfe6f638aed1846d6247d994890e911eca42d6130f5db0f4cd6d67a4bf1966",
+      "packageChecksum": "40db332890cb3801da5b683c8513b8e8f0ac54b962233003f309d43877154cf9",
+      "editorial": "## 从总和推导目标区间\n\n每次调整的增量和减量相同，因此总价不变。价格是整数，如果最终的最小值为 L，所有价格都必须落在 [L,L+d-1] 内。这个区间必然包含总价除以商品个数得到的平均值。枚举所有包含平均值的整数区间，就不会漏掉可行终点。如果 d 等于一而总价不能整除商品个数，所有价格无法相等，直接输出负一。其余情况都可以把价格分配到平均值的下取整和上取整两种值，且保持总和不变。\n\n## 估计还要调整几次\n\n固定一个目标区间。对每个低于下界的价格，计算它与下界之间的差，将差除以单次上限并向上取整，得到至少要接收几次。所有这类次数相加，是因为每一步只能提高一个价格。对高于上界的价格同理计算至少需要的付出次数。一次操作同时包含接收和付出，所以两者取较大值。再对所有区间取最小值，就得到不会高估的下界。\n\n这个下界有时不够紧。例如两个商品各缺六元，三个商品各多四元。即使单次上限很大，三次转账也要求每个付出者只转一次，接收者拿到的金额只能是四的倍数，无法恰好收到六元。把其中一笔四元拆成两笔各两元，另外两笔各四元分别转给两方，四步即可完成。\n\n## 正确性证明\n\n将排序后的数组作为状态，因为任意两个下标都可选择，交换商品编号不影响最优步数。先用平均值的上下取整给每个商品指定一个目标，从有余量的商品每次转一元给有缺口的商品，缺口总额就是可行上界。从下界开始逐次增加搜索预算，每一步枚举所有不同下标和允许金额，不限制中间价格的正负。若下界超出剩余步数就停止搜索。对同一状态，已经用更大预算搜索过就不必重复。若搜索途中重新遇到祖先状态，删去中间的环不会影响可达性。第一次可行的步数就是最优解。\n\n## 复杂度\n\n设实际扩展状态次数为 V，不同状态数为 M，最大搜索深度为 H。每次扩展有至多 n(n−1)k 个分支，排序及检查下界各需 O(n log n) 与 O(nd) 时间。总时间为 O(V n² k (n log n + nd))，空间为 O((M+H)n)。搜索在最坏情况下呈指数增长。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    n,k,d,*a = map(int,raw.split())\n    start=tuple(sorted(a))\n    total=sum(a)\n    q,r=divmod(total,n)\n    if d==1 and r:\n        return -1\n    if start[-1]-start[0]<d:\n        return 0\n    # Any valid interval contains the mean.\n    windows=[(lo,lo+d-1) for lo in range(q+(r>0)-d+1,q+1)]\n    def lower(state):\n        best=10**6\n        for lo,hi in windows:\n            incoming=outgoing=0\n            for value in state:\n                if value<lo:\n                    incoming+=(lo-value+k-1)//k\n                if value>hi:\n                    outgoing+=(value-hi+k-1)//k\n            best=min(best,max(incoming,outgoing))\n        return best\n    # Transfer to the floor/ceiling split; every unit costs at most one step.\n    upper=sum(max(0,q+(i>=n-r)-x) for i,x in enumerate(start))\n    def search(state,left):\n        if state[-1]-state[0]<d:\n            return True\n        if left<=seen.get(state,-1) or lower(state)>left:\n            return False\n        seen[state]=left\n        for i in range(n):\n            for j in range(n-1,-1,-1):\n                if i==j:\n                    continue\n                for t in range(1,k+1):\n                    b=list(state)\n                    b[i]+=t\n                    b[j]-=t\n                    if search(tuple(sorted(b)),left-1):\n                        return True\n        return False\n    seen={}\n    for steps in range(lower(start),upper):\n        if search(start,steps):\n            return steps\n    return upper\n\nif __name__=='__main__':\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-amazon-289",
+      "sourceContentHash": "017f143862d4c2dd3ed4bb2845c7247ef73aaa2eb7c30fb55caeee67bac6116b",
+      "packageChecksum": "1ac0680f91a9cb644fce497623ad9f604a53381cdd1372a2e7ef3f405bfee08a",
+      "editorial": "## 从总和推导目标区间\n\n每次调整的增量和减量相同，因此总价不变。价格是整数，如果最终的最小值为 L，所有价格都必须落在 [L,L+d-1] 内。这个区间必然包含总价除以商品个数得到的平均值。枚举所有包含平均值的整数区间，就不会漏掉可行终点。如果 d 等于一而总价不能整除商品个数，所有价格无法相等，直接输出负一。其余情况都可以把价格分配到平均值的下取整和上取整两种值，且保持总和不变。\n\n## 估计还要调整几次\n\n固定一个目标区间。对每个低于下界的价格，计算它与下界之间的差，将差除以单次上限并向上取整，得到至少要接收几次。所有这类次数相加，是因为每一步只能提高一个价格。对高于上界的价格同理计算至少需要的付出次数。一次操作同时包含接收和付出，所以两者取较大值。再对所有区间取最小值，就得到不会高估的下界。\n\n这个下界有时不够紧。例如两个商品各缺六元，三个商品各多四元。即使单次上限很大，三次转账也要求每个付出者只转一次，接收者拿到的金额只能是四的倍数，无法恰好收到六元。把其中一笔四元拆成两笔各两元，另外两笔各四元分别转给两方，四步即可完成。\n\n## 正确性证明\n\n将排序后的数组作为状态，因为任意两个下标都可选择，交换商品编号不影响最优步数。先用平均值的上下取整给每个商品指定一个目标，从有余量的商品每次转一元给有缺口的商品，缺口总额就是可行上界。从下界开始逐次增加搜索预算，每一步枚举所有不同下标和允许金额，不限制中间价格的正负。若下界超出剩余步数就停止搜索。对同一状态，已经用更大预算搜索过就不必重复。若搜索途中重新遇到祖先状态，删去中间的环不会影响可达性。第一次可行的步数就是最优解。\n\n## 复杂度\n\n设实际扩展状态次数为 V，不同状态数为 M，最大搜索深度为 H。每次扩展有至多 n(n−1)k 个分支，排序及检查下界各需 O(n log n) 与 O(nd) 时间。总时间为 O(V n² k (n log n + nd))，空间为 O((M+H)n)。搜索在最坏情况下呈指数增长。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    n,k,d,*a = map(int,raw.split())\n    start=tuple(sorted(a))\n    total=sum(a)\n    q,r=divmod(total,n)\n    if d==1 and r:\n        return -1\n    if start[-1]-start[0]<d:\n        return 0\n    # Any valid interval contains the mean.\n    windows=[(lo,lo+d-1) for lo in range(q+(r>0)-d+1,q+1)]\n    def lower(state):\n        best=10**6\n        for lo,hi in windows:\n            incoming=outgoing=0\n            for value in state:\n                if value<lo:\n                    incoming+=(lo-value+k-1)//k\n                if value>hi:\n                    outgoing+=(value-hi+k-1)//k\n            best=min(best,max(incoming,outgoing))\n        return best\n    # Transfer to the floor/ceiling split; every unit costs at most one step.\n    upper=sum(max(0,q+(i>=n-r)-x) for i,x in enumerate(start))\n    def search(state,left):\n        if state[-1]-state[0]<d:\n            return True\n        if left<=seen.get(state,-1) or lower(state)>left:\n            return False\n        seen[state]=left\n        for i in range(n):\n            for j in range(n-1,-1,-1):\n                if i==j:\n                    continue\n                for t in range(1,k+1):\n                    b=list(state)\n                    b[i]+=t\n                    b[j]-=t\n                    if search(tuple(sorted(b)),left-1):\n                        return True\n        return False\n    seen={}\n    for steps in range(lower(start),upper):\n        if search(start,steps):\n            return steps\n    return upper\n\nif __name__=='__main__':\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    },
+    {
       "id": "oa-amazon-1",
       "sourceContentHash": "87acd25991ba82c223f4c830cae6e4a5d0dc48da6c578e51188712c78606d83d",
       "packageChecksum": "2a1e3b2ef13e31502508992a4fc5922263c382b917bc042f9547f1da6577ea90",
@@ -11775,6 +11799,42 @@
         {
           "language": "cpp",
           "code": "#include <cstdio>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstatic char buf[1<<16];static size_t len=0,pos=0;\nstatic int gc(){if(pos==len){len=fread(buf,1,sizeof buf,stdin);pos=0;if(!len)return -1;}return buf[pos++];}\nstatic long long rd(){int c=gc();while(c<'0'||c>'9')c=gc();long long x=0;while(c>='0'&&c<='9'){x=x*10+(c-'0');c=gc();}return x;}\nint main(){int n=(int)rd();vector<long long> h(n);for(auto &x:h)x=rd();\nvector<int> left(n),st;st.reserve(n);\nfor(int i=0;i<n;i++){while(!st.empty()&&h[st.back()]>=h[i])st.pop_back();left[i]=st.empty()?-1:st.back();st.push_back(i);}\nst.clear();long long best=0;\nfor(int i=n-1;i>=0;i--){while(!st.empty()&&h[st.back()]>=h[i])st.pop_back();int right=st.empty()?n:st.back();st.push_back(i);\nlong long side=min<long long>(h[i],right-left[i]-1);best=max(best,side);}\nprintf(\"%lld\\n\",best*best);}\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-plaid-2",
+      "sourceContentHash": "2605ab48c3d8bf96a977b4773693bb1b97ead9b4da18a2cb36edbadc4f769e0b",
+      "packageChecksum": "907bf6a2a0b1ec80226c67c9e70a31ce6a45213f769518be3539ad4b0ba877d4",
+      "editorial": "## 思路\n\n一次操作把顶部 `k` 张牌整体移到底部，相当于把数组循环左移 `k` 位。所以只有当牌组是 `1..n` 的某个循环移位时才可能排好序，并且需要移走的正是排在 `1` 前面的那些牌。\n\n1. 找到 `1` 的下标 `pos`。\n2. 检查从 `pos` 开始循环读 `n` 张牌是否依次为 `1, 2, …, n`。\n3. 是则返回 `pos`，否则返回 `-1`。\n\n## 正确性\n\n循环左移 `k` 位后，原下标 `k` 的牌到了顶部。要排好序，顶部必须是 `1`，所以 `k` 只能等于 `1` 的下标，不存在其他选择；剩下只需验证移位后整体有序。`k ∈ [0, n-1]` 覆盖了所有不同的移位，答案唯一，也就是最小值。\n\n## 复杂度\n\n时间 `O(n)`，空间 `O(1)`。\n\n## 易错点\n\n- 已经有序时 `pos = 0`，返回 `0` 而不是 `-1`。\n- 必须循环检查整圈，不能只看 `pos` 之后的部分，例如 `[3, 4, 5, 1, 2]` 中 `1,2` 后面还要接回 `3,4,5`。\n- 样例 `[1,4,2,3] → -1`、`[3,4,5,1,2] → 3` 已跑通。\n\n\n## 手算示例\n\n第二组中，牌堆从上到下为 3、4、5、1、2。牌 1 之前有三张牌，所以唯一要试的是移动三张。把 3、4、5 整段放到 1、2 后面，得到 1、2、3、4、5。如果错误地把前三张逆序放到底部，末尾将是 5、4、3，这与整段搬移的规则不符。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    n, *cards = map(int, raw.split())\n    k = cards.index(1)\n    for i in range(n):\n        if cards[(i + k) % n] != i + 1:\n            return \"-1\"\n    return str(k)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-rubrik-7",
+      "sourceContentHash": "eee704a064e11cfaca357d90cd2c630722ca021757358ec50b3de64f1c942bc5",
+      "packageChecksum": "07e818b6305c8771a24408494c8f2cd341fbbd38a4c20cd1940c34c25e5267bb",
+      "editorial": "## 题意梳理\n\n给一个小写字母串和 26 个容忍值 `a_j`：字母 j 只能出现在长度不超过 `a_j` 的子串里。求最长的合法子串长度，即子串长度不超过其中**每个**字母的容忍值。有多组数据，每组独立处理。\n\n## 思路\n\n关键观察：**合法子串的任何子串也合法**。子串变短，长度更小，里面的字母只少不多，约束只会更松。这种单调性正好适合滑动窗口：\n\n1. 右端 r 每次右移一格，把字符加入计数 `cnt`。\n2. 只要窗口长度大于“窗口内出现过的字母的最小容忍值”，就把左端 l 右移、相应减计数。\n3. 每个 r 记录一次 `r - l + 1` 的最大值。\n\n求最小容忍值时只需遍历 26 个字母、看 `cnt > 0` 的那些，常数很小。\n\n例：`s = \"aab\"`，`a` 的容忍值 3、`b` 的容忍值 2。窗口扩到 `aab` 时长度 3 > min(3, 2) = 2，左端右移得到 `ab`，答案 2。\n\n## 正确性\n\n对每个右端点 r，循环结束时的 l 是使 `[l, r]` 合法的最小左端：若更小的 l' 合法，由单调性 `[l', r-1]` 等更早的窗口也合法，l 当时就不会越过 l'。因此枚举所有 r 就覆盖了每个右端点上的最长合法子串。代码用 O(m²) 暴力在随机数据上对拍过。\n\n## 复杂度\n\n每个字符进出窗口各一次，每次检查 26 个字母，时间 O(26·m)，空间 O(26)。\n\n## 易错点\n\n- 容忍值 ≥ 1，所以单个字符一定合法，答案至少是 1（串非空时）。\n- 判断要用窗口内**出现过**的字母，不能对 26 个容忍值整体取最小。\n- 多组数据时注意每组重新清空计数。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n    words = iter(raw.split())\n    answers = []\n    for _ in range(int(next(words))):\n        m = int(next(words))\n        s = next(words)\n        limits = [int(next(words)) for _ in range(26)]\n        counts = [0] * 26\n        left = best = 0\n        for right, ch in enumerate(s):\n            counts[ord(ch)-97] += 1\n            while right-left+1 > min(limits[i] for i in range(26) if counts[i]):\n                counts[ord(s[left])-97] -= 1\n                left += 1\n            best = max(best, right-left+1)\n        answers.append(str(best))\n    return \"\\n\".join(answers)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+        }
+      ]
+    },
+    {
+      "id": "oa-point72-3",
+      "sourceContentHash": "16526a6d14700d2e480ed72d599f9459f2793a9236b7393b779f64bc50102803",
+      "packageChecksum": "8a597a3894885c8a15dd9a29430e546338bfea7641d143ab81e05e972fed0735",
+      "editorial": "## 思路\n\n跳过前导 a，随后把遇到的连续非 a 字符都减一；若全串都是 a，只把最后一个 a 变成 z。\n\n## 正确性证明\n\n字典序首先由最早变化位置决定。把前导 a 改成 z 只会变大，因此最优操作从第一个非 a 开始；连续减小字符均严格改善结果，遇到 a 后继续操作会把该位置变成 z 而变差。若不存在非 a，任意操作都会产生 z，放在最右端可使前缀尽可能小。\n\n## 复杂度\n\n时间 O(n)，空间 O(n)。\n\n## 来源说明\n\n题面与约束完整；标准输入输出协议由本站补充。\n\n本站另行整理了标准输入输出协议；不声称原站提供该协议。",
+      "authoredSolutions": [
+        {
+          "language": "python",
+          "code": "def solve(raw):\n s=raw.strip(); out=list(s); i=0\n while i<len(s) and s[i]=='a': i+=1\n if i==len(s): out[-1]='z'\n else:\n  while i<len(s) and s[i]!='a': out[i]=chr(ord(s[i])-1); i+=1\n return ''.join(out)\nif __name__ == '__main__':\n import sys\n print(solve(sys.stdin.read()))\n"
         }
       ]
     },

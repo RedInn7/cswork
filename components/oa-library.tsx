@@ -1,5 +1,6 @@
 'use client';
 
+import { oaQuiz, gradeQuiz } from '@/lib/oa-quiz';
 import { useEffect, useRef, useState } from 'react';
 import { HighlightedCode } from './highlighted-code';
 import ReactMarkdown from 'react-markdown';
@@ -137,7 +138,10 @@ const languageNames: Record<string, string> = {
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T> {
   // X-Language: a ja/ko/vi reader gets the editorial in their language where translated.
-  const response = await fetch('/api/oj/oa-library' + path, { signal, headers: { 'X-Language': readLanguage() } });
+  const response = await fetch('/api/oj/oa-library' + path, {
+    signal,
+    headers: { 'X-Language': readLanguage() },
+  });
   if (!response.ok) {
     if (response.status === 401)
       window.dispatchEvent(new Event('cswork:auth-required'));
@@ -176,7 +180,8 @@ function safeLink(value: string | undefined) {
 
 /** A plain left click stays in the app; modified clicks keep the browser's link behaviour. */
 function plainClick(e: React.MouseEvent<HTMLAnchorElement>) {
-  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+    return false;
   e.preventDefault();
   return true;
 }
@@ -192,7 +197,13 @@ function openInApp(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
 type MathPlugins = typeof import('./markdown-math');
 
 /** `math`: the source wrote TeX (`$x$`, `$$…$$`); rendered once KaTeX has loaded. */
-export function OaMarkdown({ body, math = false }: { body: string; math?: boolean }) {
+export function OaMarkdown({
+  body,
+  math = false,
+}: {
+  body: string;
+  math?: boolean;
+}) {
   const t = useT();
   const [mathPlugins, setMathPlugins] = useState<MathPlugins | null>(null);
   useEffect(() => {
@@ -205,8 +216,14 @@ export function OaMarkdown({ body, math = false }: { body: string; math?: boolea
       {/* No skipHtml: statements use angle brackets as text (`<timestamp>`, `List<String>`), and
           react-markdown shows raw HTML as escaped text rather than dropping it. */}
       <ReactMarkdown
-        remarkPlugins={withMath ? [remarkGfm, withMath.remarkMath] : [remarkGfm]}
-        rehypePlugins={withMath ? [[withMath.rehypeKatex, { maxSize: 10, maxExpand: 200 }]] : []}
+        remarkPlugins={
+          withMath ? [remarkGfm, withMath.remarkMath] : [remarkGfm]
+        }
+        rehypePlugins={
+          withMath
+            ? [[withMath.rehypeKatex, { maxSize: 10, maxExpand: 200 }]]
+            : []
+        }
         components={{
           a: ({ node, href, children }) =>
             href?.startsWith('/?view=') ? (
@@ -222,24 +239,30 @@ export function OaMarkdown({ body, math = false }: { body: string; math?: boolea
               >
                 {children}
               </a>
-            ) : !href || href.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(href) ? (
+            ) : !href ||
+              href.startsWith('#') ||
+              /^[a-z][a-z0-9+.-]*:/i.test(href) ? (
               <span>{children}</span>
             ) : (
               // Not a link at all, e.g. `[q1,q2](A1,A2)->R` in a statement: show it as written.
               <span>
-                {body.slice(node?.position?.start.offset ?? 0, node?.position?.end.offset ?? 0) || children}
+                {body.slice(
+                  node?.position?.start.offset ?? 0,
+                  node?.position?.end.offset ?? 0,
+                ) || children}
               </span>
             ),
           img: ({ src, alt }) =>
-            typeof src === 'string' && /^\/content-assets\/[\w.-]+$/.test(src) ? (
+            typeof src === 'string' &&
+            /^\/content-assets\/[\w.-]+$/.test(src) ? (
               // oxlint-disable-next-line nextjs/no-img-element -- Images copied to this server, sized by the article.
               <img src={src} alt={alt || ''} loading="lazy" decoding="async" />
             ) : (
-            <span>
-              {alt
-                ? t(`[图片：${alt}]`, `[Image: ${alt}]`)
-                : t('[图片]', '[Image]')}
-            </span>
+              <span>
+                {alt
+                  ? t(`[图片：${alt}]`, `[Image: ${alt}]`)
+                  : t('[图片]', '[Image]')}
+              </span>
             ),
         }}
       >
@@ -249,6 +272,51 @@ export function OaMarkdown({ body, math = false }: { body: string; math?: boolea
   );
 }
 
+function KnowledgeCheck({ id }: { id: string }) {
+  const q = oaQuiz(id);
+  const [choice, pick] = useState(-1);
+  const [feedback, show] = useState('');
+  if (!q) return null;
+  return (
+    <form
+      className="oa-selftest"
+      onSubmit={(e) => {
+        e.preventDefault();
+        show(gradeQuiz(id, choice) || '');
+      }}
+    >
+      <strong>{q.question}</strong>
+      {q.code && <pre>{q.code}</pre>}
+      {q.options.map((opt, i) => (
+        <label key={opt}>
+          <input
+            name="choice"
+            type="radio"
+            checked={choice === i}
+            onChange={() => {
+              pick(i);
+              show('');
+            }}
+          />{' '}
+          {opt}
+        </label>
+      ))}
+      <button type="submit" disabled={choice < 0}>
+        提交答案
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          pick(-1);
+          show('');
+        }}
+      >
+        重做
+      </button>
+      <output>{feedback}</output>
+    </form>
+  );
+}
 export function OaLibrary({ navigate }: { navigate?: Navigate }) {
   const t = useT();
   const locale = useLocale();
@@ -288,8 +356,8 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
   const [signedIn, setSignedIn] = useState(false);
   const [picking, setPicking] = useState(false);
   const [pickMessage, setPickMessage] = useState('');
-  const [page, setPage] = useState(
-    () => Math.max(1, Number.parseInt(initial.get('page') || '', 10) || 1),
+  const [page, setPage] = useState(() =>
+    Math.max(1, Number.parseInt(initial.get('page') || '', 10) || 1),
   );
   const [data, setData] = useState<Page | null>(null);
   const [companies, setCompanies] = useState<Page['companies']>([]);
@@ -324,7 +392,10 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
     try {
       const params = listParams();
       params.set('random', '1');
-      const { random } = await read<Page>('?' + params, new AbortController().signal);
+      const { random } = await read<Page>(
+        '?' + params,
+        new AbortController().signal,
+      );
       if (!random)
         setPickMessage(
           t(
@@ -336,7 +407,10 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
         // Drop the sequence and library left by whichever list was opened before.
         rememberProblemSequence([random]);
         navigate('problem', { problem: random });
-      } else location.assign('/?' + new URLSearchParams({ view: 'problem', problem: random }));
+      } else
+        location.assign(
+          '/?' + new URLSearchParams({ view: 'problem', problem: random }),
+        );
     } catch (e) {
       const message = e instanceof Error ? e.message : '加载失败，请重试';
       setPickMessage(t(message, readErrorEn(message)));
@@ -368,7 +442,8 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
     for (const [key, value] of Object.entries(filters))
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
-    if (url.href !== location.href) history.replaceState(history.state, '', url);
+    if (url.href !== location.href)
+      history.replaceState(history.state, '', url);
   }, [company, topic, search, page, readyOnly, status, sort, level]);
   useEffect(() => {
     const controller = new AbortController();
@@ -470,8 +545,11 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
               <div>
                 <span className="study-kicker">
                   {t('OA 题目', 'OA problem')} ·{' '}
-                  {companyName(currentDetail.companySlug, currentDetail.companyName)} ·
-                  OA MASTER
+                  {companyName(
+                    currentDetail.companySlug,
+                    currentDetail.companyName,
+                  )}{' '}
+                  · OA MASTER
                 </span>
                 <h2 ref={heading} tabIndex={-1}>
                   {currentDetail.title}
@@ -482,17 +560,19 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                         '运行样例、提交代码，查看评测结果。',
                         'Run the examples, submit your code, and see the results.',
                       )
-                    : currentDetail.relatedPractice
-                      ? t(
-                          currentDetail.relatedPractice.description,
-                          englishMessage(
+                    : oaQuiz(currentDetail.id)
+                      ? '单选自测，提交后查看解析'
+                      : currentDetail.relatedPractice
+                        ? t(
                             currentDetail.relatedPractice.description,
-                          ),
-                        )
-                      : t(
-                          '评测准备中，可以先读原题和题解。',
-                          "Judging isn't ready yet. You can read the problem and its solution for now.",
-                        )}
+                            englishMessage(
+                              currentDetail.relatedPractice.description,
+                            ),
+                          )
+                        : t(
+                            '评测准备中，可以先读原题和题解。',
+                            "Judging isn't ready yet. You can read the problem and its solution for now.",
+                          )}
                 </p>
                 {currentDetail.judgeStatus === 'ready' &&
                   currentDetail.judgeProblemId &&
@@ -536,7 +616,10 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                 </a>
               )}
             </div>
-            {currentDetail.statement.trim() ? (
+            {currentDetail.judgeStatus === 'reading_only' &&
+            oaQuiz(currentDetail.id) ? (
+              <KnowledgeCheck id={currentDetail.id} key={currentDetail.id} />
+            ) : currentDetail.statement.trim() ? (
               <OaMarkdown body={currentDetail.statement} />
             ) : (
               <p className="oa-source">
@@ -546,136 +629,139 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                 )}
               </p>
             )}
-            <section
-              className="oa-solution"
-              aria-label={t('题解', 'Solution')}
-            >
-              <button
-                type="button"
-                aria-expanded={solutionOpen}
-                aria-controls="oa-solution-body"
-                onClick={() => setSolutionOpen((value) => !value)}
+            {(!oaQuiz(currentDetail.id) ||
+              currentDetail.judgeStatus === 'ready') && (
+              <section
+                className="oa-solution"
+                aria-label={t('题解', 'Solution')}
               >
-                {solutionOpen
-                  ? t('收起题解', 'Hide solution')
-                  : t('查看题解', 'View solution')}
-              </button>
-              {solutionOpen && (
-                <div id="oa-solution-body">
-                  {solutionError ? (
-                    <div role="alert">
-                      {t(solutionError, readErrorEn(solutionError))}{' '}
-                      {retryButton}
-                    </div>
-                  ) : !solution ? (
-                    <p role="status">
-                      {t('正在加载题解…', 'Loading solution…')}
-                    </p>
-                  ) : (
-                    <>
-                      {solution.explanation.trim() ? (
-                        <OaMarkdown
-                          body={
-                            (locale === 'en' && solution.explanationEn) ||
-                            solution.explanation
-                          }
-                        />
-                      ) : (
-                        <p className="oa-source">
-                          {t(
-                            '题解正在准备中。',
-                            'The solution is being prepared.',
-                          )}
-                        </p>
-                      )}
-                      {solution.solutions.length === 0 && (
-                        <p className="oa-source">
-                          {t(
-                            '本题未提供参考代码。',
-                            'No reference code for this problem.',
-                          )}
-                        </p>
-                      )}
-                      {solution.solutions.length > 0 && (
-                        <>
-                          <div className="oa-code-toolbar">
-                            <label>
-                              {t('代码语言', 'Language')}{' '}
-                              <select
-                                value={language}
-                                onChange={(event) => {
-                                  setLanguage(event.target.value);
-                                  setCopyMessage('');
-                                  copyGeneration.current++;
-                                }}
-                              >
-                                {[
-                                  ...new Set(
-                                    solution.solutions.map(
-                                      (item) => item.language,
+                <button
+                  type="button"
+                  aria-expanded={solutionOpen}
+                  aria-controls="oa-solution-body"
+                  onClick={() => setSolutionOpen((value) => !value)}
+                >
+                  {solutionOpen
+                    ? t('收起题解', 'Hide solution')
+                    : t('查看题解', 'View solution')}
+                </button>
+                {solutionOpen && (
+                  <div id="oa-solution-body">
+                    {solutionError ? (
+                      <div role="alert">
+                        {t(solutionError, readErrorEn(solutionError))}{' '}
+                        {retryButton}
+                      </div>
+                    ) : !solution ? (
+                      <p role="status">
+                        {t('正在加载题解…', 'Loading solution…')}
+                      </p>
+                    ) : (
+                      <>
+                        {solution.explanation.trim() ? (
+                          <OaMarkdown
+                            body={
+                              (locale === 'en' && solution.explanationEn) ||
+                              solution.explanation
+                            }
+                          />
+                        ) : (
+                          <p className="oa-source">
+                            {t(
+                              '题解正在准备中。',
+                              'The solution is being prepared.',
+                            )}
+                          </p>
+                        )}
+                        {solution.solutions.length === 0 && (
+                          <p className="oa-source">
+                            {t(
+                              '本题未提供参考代码。',
+                              'No reference code for this problem.',
+                            )}
+                          </p>
+                        )}
+                        {solution.solutions.length > 0 && (
+                          <>
+                            <div className="oa-code-toolbar">
+                              <label>
+                                {t('代码语言', 'Language')}{' '}
+                                <select
+                                  value={language}
+                                  onChange={(event) => {
+                                    setLanguage(event.target.value);
+                                    setCopyMessage('');
+                                    copyGeneration.current++;
+                                  }}
+                                >
+                                  {[
+                                    ...new Set(
+                                      solution.solutions.map(
+                                        (item) => item.language,
+                                      ),
                                     ),
-                                  ),
-                                ].map((value) => (
-                                  <option value={value} key={value}>
-                                    {languageNames[value] || value}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <span role="status">{copyMessage}</span>
-                          </div>
-                          {codeBlocks.map((block, index) => (
-                            <div key={`${language}-${index}`}>
-                              {codeBlocks.length > 1 && (
-                                <h4>
-                                  {t(
-                                    `代码 ${index + 1}`,
-                                    `Code ${index + 1}`,
-                                  )}
-                                </h4>
-                              )}
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  const generation = ++copyGeneration.current;
-                                  try {
-                                    await navigator.clipboard.writeText(
-                                      block.code,
-                                    );
-                                    if (generation === copyGeneration.current)
-                                      setCopyMessage(t('已复制', 'Copied'));
-                                  } catch {
-                                    if (generation === copyGeneration.current)
-                                      setCopyMessage(
-                                        t(
-                                          '复制失败，请手动选择代码复制',
-                                          'Copy failed. Select the code and copy it manually.',
-                                        ),
-                                      );
-                                  }
-                                }}
-                              >
-                                {codeBlocks.length > 1
-                                  ? t(
-                                      `复制代码 ${index + 1}`,
-                                      `Copy code ${index + 1}`,
-                                    )
-                                  : t('复制代码', 'Copy code')}
-                              </button>
-                              <HighlightedCode
-                                className="oa-code"
-                                code={block.code}
-                                language={block.language}
-                              />
+                                  ].map((value) => (
+                                    <option value={value} key={value}>
+                                      {languageNames[value] || value}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <span role="status">{copyMessage}</span>
                             </div>
-                          ))}
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </section>
+                            {codeBlocks.map((block, index) => (
+                              <div key={`${language}-${index}`}>
+                                {codeBlocks.length > 1 && (
+                                  <h4>
+                                    {t(
+                                      `代码 ${index + 1}`,
+                                      `Code ${index + 1}`,
+                                    )}
+                                  </h4>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const generation = ++copyGeneration.current;
+                                    try {
+                                      await navigator.clipboard.writeText(
+                                        block.code,
+                                      );
+                                      if (generation === copyGeneration.current)
+                                        setCopyMessage(t('已复制', 'Copied'));
+                                    } catch {
+                                      if (generation === copyGeneration.current)
+                                        setCopyMessage(
+                                          t(
+                                            '复制失败，请手动选择代码复制',
+                                            'Copy failed. Select the code and copy it manually.',
+                                          ),
+                                        );
+                                    }
+                                  }}
+                                >
+                                  {codeBlocks.length > 1
+                                    ? t(
+                                        `复制代码 ${index + 1}`,
+                                        `Copy code ${index + 1}`,
+                                      )
+                                    : t('复制代码', 'Copy code')}
+                                </button>
+                                <HighlightedCode
+                                  className="oa-code"
+                                  code={block.code}
+                                  language={block.language}
+                                />
+                              </div>
+                            ))}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
           </>
         )}
       </section>
@@ -697,7 +783,10 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
   // Sidebar counts follow the practice-ready toggle, so "All companies" matches the result count.
   const shownCount = (item: Page['companies'][number]) =>
     readyOnly ? (item.ready ?? item.count) : item.count;
-  const companyTotal = companies.reduce((total, item) => total + shownCount(item), 0);
+  const companyTotal = companies.reduce(
+    (total, item) => total + shownCount(item),
+    0,
+  );
   const visibleCompanies = companies.filter((item) =>
     companyName(item.slug, item.name)
       .toLocaleLowerCase()
@@ -737,9 +826,13 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
           }}
         >
           <span className="oa-new-dot" aria-hidden="true" />
-          {t(`本周新增 ${newThisWeek} 道可练习 OA 题`, `${newThisWeek} practice-ready OA ${newThisWeek === 1 ? 'problem' : 'problems'} added this week`)}
+          {t(
+            `本周新增 ${newThisWeek} 道可练习 OA 题`,
+            `${newThisWeek} practice-ready OA ${newThisWeek === 1 ? 'problem' : 'problems'} added this week`,
+          )}
           <span className="oa-new-cta">
-            {t('按上线时间查看', 'See newest first')} <span aria-hidden="true">→</span>
+            {t('按上线时间查看', 'See newest first')}{' '}
+            <span aria-hidden="true">→</span>
           </span>
         </button>
       )}
@@ -819,6 +912,7 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
               />
               {t('只看可练习', 'Practice-ready only')}
             </label>
+            <button type="button" onClick={() => window.location.assign('/sduoj#/problem?group=oa&status=quiz')}>单选自测</button>
             <label className="oa-search">
               {t('搜索题目', 'Search problems')}
               <input
@@ -872,7 +966,9 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                 >
                   <option value="">{t('全部进度', 'Any progress')}</option>
                   <option value="todo">{t('尚未通过', 'Not solved')}</option>
-                  <option value="attempted">{t('尝试过 · 未通过', 'Attempted · Not solved')}</option>
+                  <option value="attempted">
+                    {t('尝试过 · 未通过', 'Attempted · Not solved')}
+                  </option>
                   <option value="solved">{t('已通过', 'Solved')}</option>
                 </select>
               </label>
@@ -912,7 +1008,8 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
               disabled={picking}
               onClick={pickOne}
             >
-              <Shuffle size={14} aria-hidden="true" /> {t('随机一题', 'Pick one')}
+              <Shuffle size={14} aria-hidden="true" />{' '}
+              {t('随机一题', 'Pick one')}
             </button>
           </div>
           <p className="oa-pick-message" role="status">
@@ -934,8 +1031,7 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                     `共 ${data.total} 道${readyOnly ? '可练习的' : ''} OA 题目 · 来源 OA Master`,
                     `${data.total}${readyOnly ? ' practice-ready' : ''} OA ${data.total === 1 ? 'problem' : 'problems'} · Source: OA Master`,
                   )}
-                  {sort === 'new' &&
-                    t(' · 按上线时间倒序', ' · newest first')}
+                  {sort === 'new' && t(' · 按上线时间倒序', ' · newest first')}
                   {anyEstimated &&
                     t(
                       ' · 难度带 ≈ 的是 AI 估计，专题同为 AI 标注',
@@ -999,7 +1095,10 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                         <span className="oa-company">
                           <CompanyIdentity
                             slug={item.companySlug}
-                            name={companyName(item.companySlug, item.companyName)}
+                            name={companyName(
+                              item.companySlug,
+                              item.companyName,
+                            )}
                           />
                         </span>
                         <span className="oa-number">#{item.number}</span>
@@ -1008,14 +1107,22 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                             {item.title}
                             {item.starred && (
                               <>
-                                <Star className="study-star" size={14} aria-hidden="true" />
-                                <span className="sr-only">{t('（已收藏）', ' (starred)')}</span>
+                                <Star
+                                  className="study-star"
+                                  size={14}
+                                  aria-hidden="true"
+                                />
+                                <span className="sr-only">
+                                  {t('（已收藏）', ' (starred)')}
+                                </span>
                               </>
                             )}
                           </strong>
                           {sort === 'new' && item.addedAt && (
                             <small className="oa-added">
-                              <time dateTime={new Date(item.addedAt).toISOString()}>
+                              <time
+                                dateTime={new Date(item.addedAt).toISOString()}
+                              >
                                 {t(
                                   `${new Date(item.addedAt).toISOString().slice(5, 10)} 上线`,
                                   `Added ${new Date(item.addedAt).toISOString().slice(0, 10)}`,
@@ -1023,9 +1130,12 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                               </time>
                             </small>
                           )}
-                          {item.kind && Object.hasOwn(OA_KIND_NAMES, item.kind) && (
-                            <small data-kind={item.kind}>{t(...OA_KIND_NAMES[item.kind])}</small>
-                          )}
+                          {item.kind &&
+                            Object.hasOwn(OA_KIND_NAMES, item.kind) && (
+                              <small data-kind={item.kind}>
+                                {t(...OA_KIND_NAMES[item.kind])}
+                              </small>
+                            )}
                           {[
                             ...new Set([
                               // Only unusual languages (SQL, Bash…) tell the reader something.
@@ -1054,7 +1164,10 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                               <span
                                 title={
                                   item.difficultyEstimated
-                                    ? t('AI 估计的难度', 'AI-estimated difficulty')
+                                    ? t(
+                                        'AI 估计的难度',
+                                        'AI-estimated difficulty',
+                                      )
                                     : undefined
                                 }
                               >
@@ -1075,6 +1188,8 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
                             ) : (
                               '—'
                             )
+                          ) : oaQuiz(item.id) ? (
+                            '单选自测'
                           ) : (
                             t('仅题面', 'Statement only')
                           )}
@@ -1225,7 +1340,10 @@ export function OaEditorial({
   if (error === '请登录后查看 OA 题目')
     return (
       <p className="oa-editorial-signin">
-        {t('登录后即可查看完整题解和参考代码。', 'Sign in to read the full editorial and reference code.')}{' '}
+        {t(
+          '登录后即可查看完整题解和参考代码。',
+          'Sign in to read the full editorial and reference code.',
+        )}{' '}
         <a href="/?view=account">{t('登录 / 注册', 'Sign in / sign up')} →</a>
       </p>
     );
@@ -1240,16 +1358,21 @@ export function OaEditorial({
     );
   if (!data)
     return <p role="status">{t('正在加载题解…', 'Loading solution…')}</p>;
-  const languages = [...new Set(data.solutions.map((item) => item.language))].sort(
-    (a, b) => editorialRank(a) - editorialRank(b),
-  );
+  const languages = [
+    ...new Set(data.solutions.map((item) => item.language)),
+  ].sort((a, b) => editorialRank(a) - editorialRank(b));
   const shown = languages.includes(picked) ? picked : languages[0];
   const local = contentLanguage && data.explanationLocal?.[contentLanguage];
   return (
     // Line 500's editorial layout and code block: themed by the workspace (app/ling-editorial.css).
-    <section aria-label={t('题解', 'Solution')} className="oa-solution cs-ling-editorial">
+    <section
+      aria-label={t('题解', 'Solution')}
+      className="oa-solution cs-ling-editorial"
+    >
       <div lang={local ? contentLanguage! : undefined}>
-        <OaMarkdown body={local || (en && data.explanationEn) || data.explanation} />
+        <OaMarkdown
+          body={local || (en && data.explanationEn) || data.explanation}
+        />
       </div>
       {languages.length > 0 && (
         <fieldset className="cs-ling-langs">

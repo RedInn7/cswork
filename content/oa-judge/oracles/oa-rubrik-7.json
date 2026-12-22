@@ -1,0 +1,642 @@
+[
+  {
+    "input": "1\n3\nwzm\n4 1 3 4 3 1 5 2 5 5 2 4 1 2 3 5 5 3 1 3 3 1 1 2 4 3\n",
+    "expectedOutput": "1\n"
+  },
+  {
+    "input": "2\n3\nlln\n2 2 4 5 2 3 1 3 4 1 5 5 1 3 1 3 4 3 4 3 5 2 2 2 1 3\n34\nipvloylpkiuodkhojxwhhvjsypxvwobcdr\n29 33 32 7 2 18 7 36 6 34 24 5 35 29 36 9 12 30 34 2 25 5 28 23 30 22\n",
+    "expectedOutput": "3\n8\n"
+  },
+  {
+    "input": "3\n11\nqntrtrtbxqn\n7 8 4 4 4 5 2 8 5 7 13 1 11 1 9 8 2 9 10 13 11 4 6 4 13 6\n22\nciujbfzlvlgrsxhyfsojky\n5 13 15 6 11 7 7 12 7 17 23 19 2 21 23 22 10 11 10 20 18 7 20 17 9 24\n5\nsdxcb\n6 1 7 2 2 6 1 3 5 6 7 2 1 3 5 5 6 2 6 3 1 6 1 5 3 3\n",
+    "expectedOutput": "6\n7\n2\n"
+  },
+  {
+    "input": "4\n22\nilrzpboccvsajcstzkdswp\n24 22 9 5 8 23 3 4 16 20 12 18 23 17 21 7 14 9 9 18 6 17 11 3 18 17\n3\nbej\n4 3 5 3 4 5 4 5 5 3 3 3 4 5 5 5 4 1 1 4 5 2 3 4 3 5\n9\nogavvfyhf\n2 7 10 7 8 2 6 3 9 11 4 5 10 7 6 8 1 5 6 11 9 10 4 10 9 8\n28\ndgaeekrpwyxgvvbrpjrkyyajfnju\n7 6 7 21 20 21 2 25 21 25 19 6 21 20 5 6 29 2 2 6 25 19 6 29 26 24\n",
+    "expectedOutput": "9\n3\n2\n7\n"
+  },
+  {
+    "input": "1\n13\nlfpnkbcsdvmaz\n5 1 10 9 8 2 14 6 3 5 8 7 11 10 6 14 7 3 15 4 14 15 2 10 9 8\n",
+    "expectedOutput": "5\n"
+  },
+  {
+    "input": "2\n21\nxzfkjloatktkxkfcembqq\n12 10 21 14 2 4 6 19 4 12 5 21 17 15 12 13 11 12 4 10 16 4 13 6 22 13\n38\nylqwjwsrstzvnhgimbzsfidixbizztapgjypfo\n20 22 5 33 9 30 35 5 36 10 34 23 21 35 39 32 30 15 5 12 21 40 14 19 32 22\n",
+    "expectedOutput": "5\n12\n"
+  },
+  {
+    "input": "3\n27\nomtoviahyojjisnrlducewffilo\n20 8 2 24 12 4 19 17 21 26 19 3 9 19 3 1 8 21 16 5 6 29 1 7 4 13\n38\nlhcmcpsikxhfmvoqtlwbdbdnyhsrjyisfosznu\n37 1 16 9 38 36 40 30 17 5 16 3 24 31 7 26 15 30 7 39 3 19 4 33 30 34\n40\nuvnyvstellefilntmlsdwqtsscczuescjhkzbdhj\n19 34 38 13 1 23 30 10 40 27 16 14 8 7 18 37 15 25 19 11 26 37 18 19 29 25\n",
+    "expectedOutput": "6\n7\n11\n"
+  },
+  {
+    "input": "4\n32\nzwrvuihbfgmccepnkmfnqrvywxhiesnj\n3 8 30 8 9 9 26 24 12 11 16 28 33 3 13 4 15 8 6 14 7 19 2 34 11 33\n27\nzcioqnfrrwmqelhtpwtgyetiild\n11 4 26 14 13 20 27 13 24 23 10 10 22 12 14 23 20 9 28 13 28 10 21 8 2 13\n29\niyvfiupdfeuloolvxuomlibseplpf\n26 14 16 23 21 15 26 10 8 31 10 25 21 27 24 10 6 3 13 28 2 23 29 31 27 1\n36\ndrsdtylgnvbywcpobtevswtuaqtbgsbobilq\n28 32 22 8 38 5 17 15 29 17 34 26 5 15 29 6 33 2 21 1 30 13 29 9 32 6\n",
+    "expectedOutput": "8\n10\n8\n9\n"
+  },
+  {
+    "input": "1\n38\ncjorwkgnvwixhudbeghhmfazebraqhnemyfjtv\n16 32 18 39 7 13 30 4 24 10 6 7 10 7 40 16 19 16 12 8 7 8 28 40 2 26\n",
+    "expectedOutput": "7\n"
+  },
+  {
+    "input": "2\n3\ndjj\n4 1 4 2 2 2 3 4 2 3 5 1 3 1 3 5 3 4 3 5 1 1 5 4 2 1\n38\nvwzbftxcyqswkkauluwhdbymqvbnrtvmdhwquc\n15 21 15 26 8 15 8 13 9 4 20 24 25 40 3 35 24 21 30 39 36 2 6 35 14 2\n",
+    "expectedOutput": "2\n8\n"
+  },
+  {
+    "input": "3\n33\nzoxfnokkxvrefdogqmfhzdnqabubkggak\n15 11 16 35 32 29 6 2 4 20 12 25 34 20 1 25 12 7 25 28 18 28 29 28 35 3\n6\norcxod\n7 2 5 1 1 8 4 2 3 4 8 7 6 5 7 2 4 5 4 5 8 2 2 2 7 7\n15\nzqsnfqithdwrzdz\n10 6 9 11 3 5 11 14 8 6 15 1 9 11 13 6 5 15 14 16 11 13 7 2 12 14\n",
+    "expectedOutput": "8\n3\n7\n"
+  },
+  {
+    "input": "4\n37\nlrfxscqxndnmkyhjpebfibwpxpjuvqdgbjflb\n34 3 12 39 8 4 13 22 1 27 16 38 9 1 12 31 8 5 16 11 20 10 5 10 27 9\n37\nfwlrvdisdheiuqflyoalubygpwebahjnaxxzg\n28 9 23 27 39 30 8 32 38 35 12 3 14 19 29 9 20 2 19 15 22 15 11 35 16 23\n10\nlzrbatgyjf\n7 2 9 9 10 2 9 2 9 1 10 11 6 12 3 5 4 4 8 11 9 12 3 7 6 12\n37\nvqzgerukwiasavsptytgywimduaemblkldwrq\n21 16 5 29 13 12 27 32 3 26 39 39 20 32 27 12 14 23 16 26 29 6 36 18 3 32\n",
+    "expectedOutput": "8\n11\n4\n13\n"
+  },
+  {
+    "input": "1\n13\nlrzjtkuecnnkl\n4 13 7 11 2 11 3 12 15 15 13 8 9 4 9 9 7 5 8 4 3 10 10 7 14 14\n",
+    "expectedOutput": "4\n"
+  },
+  {
+    "input": "2\n5\nocako\n4 7 6 7 5 4 4 1 4 4 2 3 7 6 3 4 4 1 5 6 2 6 6 3 6 4\n22\nhnbnhjcajjapykzxfntvzj\n19 5 10 15 10 23 20 5 3 24 5 3 5 2 9 4 2 24 8 11 23 24 24 9 20 13\n",
+    "expectedOutput": "3\n6\n"
+  },
+  {
+    "input": "3\n11\nvtdzczzfwyb\n8 11 13 8 10 4 8 10 4 3 10 5 6 12 8 13 13 1 11 11 12 11 6 4 7 4\n19\nweeivnhqkxngluczmfo\n14 5 5 20 4 8 18 2 19 5 15 15 3 20 21 11 5 6 20 13 9 10 15 4 16 19\n12\nmxkyzofvoyle\n13 2 10 2 11 11 6 8 2 12 8 4 9 6 10 8 1 13 12 13 2 14 9 3 5 10\n",
+    "expectedOutput": "4\n5\n5\n"
+  },
+  {
+    "input": "4\n5\ngvrey\n5 5 1 7 3 4 4 1 6 1 6 1 2 1 6 5 5 4 7 2 4 2 4 5 4 2\n13\ntynjewqtpenos\n4 7 2 2 1 6 3 2 11 14 14 11 4 7 6 3 10 5 15 1 11 4 5 12 15 1\n3\nrdj\n1 5 5 2 4 3 3 4 1 1 1 5 5 3 3 1 2 3 1 4 1 4 4 1 1 3\n30\ntfwoouousznbkxqjkneqlbcbrmkunb\n19 32 16 28 29 8 32 1 25 27 22 19 28 17 6 28 29 28 25 29 19 30 21 14 19 4\n",
+    "expectedOutput": "3\n3\n2\n16\n"
+  },
+  {
+    "input": "1\n29\nlmmgnryrtiwmqjluufvmmbkjhiwll\n3 17 29 15 15 23 3 6 1 13 21 29 27 18 2 13 14 26 30 30 18 4 3 1 23 17\n",
+    "expectedOutput": "7\n"
+  },
+  {
+    "input": "2\n22\njsfptxdtxjrrwzecnsaues\n22 14 8 16 18 22 7 16 5 19 17 15 6 3 9 6 3 19 20 7 24 6 2 8 23 10\n28\nxqcajiphpgebogxuqxgnyjkfoeox\n1 12 18 11 17 6 4 20 20 11 24 4 6 24 1 17 24 16 2 14 16 13 4 26 27 4\n",
+    "expectedOutput": "7\n5\n"
+  },
+  {
+    "input": "3\n4\neppc\n3 2 1 3 4 1 6 6 4 3 5 1 5 2 1 6 3 1 1 3 1 5 4 3 4 2\n40\neduzhqmrmqrvahmiadmqhzvqdncsydfjbpvevvgb\n17 6 34 15 40 28 9 29 29 36 39 26 30 17 29 36 18 27 30 32 24 34 13 1 14 18\n33\ndlpztucebxxonwghzmackpjobqxylcrtg\n27 35 20 35 3 18 30 19 4 20 11 28 5 32 22 1 24 12 7 4 33 23 26 14 10 32\n",
+    "expectedOutput": "3\n15\n9\n"
+  },
+  {
+    "input": "4\n8\najqyktgx\n9 9 9 6 10 9 9 8 9 4 10 10 6 7 5 7 8 6 6 5 2 6 9 8 5 2\n18\ntehdtnbkyhckfecfsn\n16 15 15 10 1 5 7 7 9 7 3 5 8 4 5 7 15 8 1 9 7 9 4 13 19 13\n41\nekswltxrugzsovuevjryobasqpqcfvdrltkdwitlb\n41 25 42 5 43 42 11 36 18 39 15 2 24 37 38 5 18 12 7 33 31 21 32 42 19 41\n13\nrurghdsmlaczu\n9 2 14 13 12 15 14 4 1 12 7 7 13 8 9 10 11 11 2 1 3 7 10 2 10 15\n",
+    "expectedOutput": "5\n4\n11\n5\n"
+  },
+  {
+    "input": "1\n13\nzpubqxbecudgb\n15 2 9 11 1 10 6 10 6 4 3 4 15 1 13 12 9 15 12 15 4 2 3 10 2 14\n",
+    "expectedOutput": "4\n"
+  },
+  {
+    "input": "2\n8\nkvtezuus\n9 3 8 9 1 7 9 8 3 3 7 10 3 9 4 8 8 6 6 3 4 3 3 10 7 5\n38\nxjwfzmcsinturtfxbmfbyhtgkxkqaotuwznpgw\n3 34 35 16 32 22 33 2 20 25 11 4 28 32 5 26 15 21 8 2 3 12 36 17 17 29\n",
+    "expectedOutput": "4\n8\n"
+  },
+  {
+    "input": "3\n13\nnbeeymwciftjq\n7 6 9 11 5 5 14 12 11 6 4 1 15 7 8 14 13 13 6 2 5 15 3 6 3 11\n22\ngerntbztzljpvoinjvsvzo\n10 19 23 12 22 24 6 4 7 14 16 20 19 17 18 9 23 5 17 3 5 13 18 1 22 15\n5\nyvams\n6 3 7 1 7 2 4 6 2 6 3 1 6 7 1 3 2 4 6 1 5 5 5 4 4 6\n",
+    "expectedOutput": "4\n7\n4\n"
+  },
+  {
+    "input": "4\n31\nrnufgnimmvpdtkzsqzlkvikfxgktggp\n7 6 31 14 16 30 23 13 16 24 32 26 11 33 22 31 29 23 9 8 6 24 8 25 30 29\n28\nwgalhjolguefnpmobjwgqwsuzvhj\n27 12 13 22 1 26 6 9 24 2 4 30 8 28 18 5 12 18 26 10 11 1 3 20 3 8\n3\nfjh\n2 1 2 1 4 2 3 1 4 5 3 4 5 1 2 3 3 4 1 5 4 4 4 2 3 5\n21\nmvbfesllheglovutwltzk\n14 11 12 3 8 19 5 9 16 19 16 12 7 23 7 14 16 6 23 16 1 11 14 11 20 5\n",
+    "expectedOutput": "11\n5\n2\n8\n"
+  },
+  {
+    "input": "1\n36\nhaswuozmqzguxfrouwpiuujuxhtqmhotjkzr\n2 4 35 24 31 22 24 12 37 32 23 8 13 13 6 29 37 24 19 8 38 3 21 19 3 14\n",
+    "expectedOutput": "10\n"
+  },
+  {
+    "input": "2\n6\nbhdewe\n5 4 2 7 4 2 2 5 1 1 7 6 1 5 8 3 3 7 5 4 3 3 8 8 1 4\n15\nahmwmzixhetqygr\n7 5 17 16 10 17 8 13 4 2 6 3 7 5 5 9 3 13 4 9 9 1 11 6 4 10\n",
+    "expectedOutput": "4\n6\n"
+  },
+  {
+    "input": "3\n15\ngzafzzvtdjakege\n9 5 4 11 17 1 7 4 5 1 7 3 10 10 5 11 7 9 2 13 7 9 1 4 9 1\n7\nkrrtrdc\n5 7 7 9 9 9 4 8 5 5 8 6 9 7 4 7 3 6 8 2 1 4 2 4 9 2\n41\nnsxxxubwhzmchysgcclnzuvqpcguasmipcmonjzmh\n2 2 13 17 24 31 11 16 20 5 29 36 28 33 29 5 11 28 20 11 42 25 8 42 13 14\n",
+    "expectedOutput": "5\n3\n11\n"
+  },
+  {
+    "input": "4\n5\nvejvx\n5 6 5 3 5 1 6 6 3 2 5 5 4 3 3 2 5 7 7 4 1 4 5 3 1 6\n25\nrygmighpyjtuvuokjhocmakyq\n6 19 15 3 17 14 7 1 12 17 15 15 14 15 5 13 21 6 11 20 26 26 26 15 26 19\n15\nrskugpirwvcdjws\n11 4 8 11 7 2 15 17 1 3 1 12 8 13 1 9 6 2 17 15 13 10 16 13 10 9\n30\nwkntpuvfcqkgpuyjshgeinkcgxsrck\n17 24 11 23 30 2 23 10 20 2 31 15 31 2 29 13 13 18 23 24 3 25 11 16 25 20\n",
+    "expectedOutput": "2\n7\n4\n8\n"
+  },
+  {
+    "input": "1\n40\nxmvqmexdmsezbkoasolejcjbqzqvjycnuoxtuzes\n1 42 42 3 6 13 33 18 8 37 26 11 32 36 11 12 3 29 29 3 6 13 4 7 41 31\n",
+    "expectedOutput": "6\n"
+  },
+  {
+    "input": "2\n37\npnbezefarekersbzccmagssrdnqhqzxxngupt\n21 32 6 4 37 13 36 6 25 19 35 27 9 18 1 27 14 18 22 16 27 20 20 26 39 29\n27\nptzhqltamwvnbsjocaiojyhasou\n5 20 13 23 18 21 23 10 5 4 17 6 24 25 4 13 9 26 25 25 5 29 9 12 19 15\n",
+    "expectedOutput": "13\n6\n"
+  },
+  {
+    "input": "3\n23\nhdjagkvnjwjsmmqlsuciqnx\n14 20 3 18 7 24 14 15 16 5 4 10 16 25 12 23 23 10 10 21 24 22 18 19 9 18\n5\nheiya\n2 2 5 5 2 7 3 4 4 1 3 5 2 5 7 5 5 5 6 4 3 6 2 1 4 3\n38\nerpaculmxonrauwafhqbyxtdlsicybbpmjijvh\n3 15 1 21 18 8 30 39 11 12 11 15 26 12 25 19 6 1 31 8 9 30 22 33 20 31\n",
+    "expectedOutput": "7\n2\n10\n"
+  },
+  {
+    "input": "4\n40\nyzyfrhgucyujpakcqdpghmipxplxppybxewmhjkq\n14 5 30 22 13 12 26 6 22 4 1 24 13 1 13 15 6 7 5 24 12 32 15 41 24 13\n20\nuxgyifnitjgbcdacygpl\n11 20 22 18 7 8 15 15 6 19 16 5 11 22 7 17 16 18 16 19 8 8 11 20 7 8\n20\nsawihfotgzjkiqhsdfcc\n8 6 22 5 1 10 12 20 19 21 18 17 11 12 17 2 15 13 7 12 19 8 1 5 11 15\n14\nejbeumbvzthjen\n12 16 1 5 4 10 12 15 8 13 15 3 12 3 16 10 6 10 7 12 16 14 13 14 1 14\n",
+    "expectedOutput": "10\n8\n10\n8\n"
+  },
+  {
+    "input": "1\n31\ndiymdeupztlmutsyweozbdupmxnbjre\n18 13 24 9 17 1 1 15 14 17 30 25 18 4 4 19 28 4 2 10 20 17 4 29 7 7\n",
+    "expectedOutput": "7\n"
+  },
+  {
+    "input": "2\n15\nglemhhyczgfpsdn\n6 17 1 10 12 6 7 9 12 7 15 9 9 4 14 4 5 1 17 17 6 3 8 12 12 14\n26\nbklazyicnsxnmpkawhsuphuywd\n2 28 22 28 13 1 25 10 10 23 21 1 4 18 1 13 8 9 24 25 3 27 10 3 13 1\n",
+    "expectedOutput": "7\n5\n"
+  },
+  {
+    "input": "3\n14\nawmhkyhoujrkyt\n1 12 3 9 2 14 11 9 16 8 1 1 6 15 1 6 11 1 5 6 9 1 3 7 11 6\n4\npxiv\n3 5 1 4 4 4 5 4 4 5 2 3 3 5 5 2 2 2 2 5 3 4 6 2 6 3\n37\nbzwqcgukrtfcynbvhgtgtmjmwrhbzuqmapumd\n37 4 7 16 37 28 3 20 23 38 21 33 8 28 30 13 2 29 20 34 20 23 8 10 32 34\n",
+    "expectedOutput": "3\n2\n7\n"
+  },
+  {
+    "input": "4\n36\nfdygvbbvesvaekhbiqqvilnfgtcpdkatrwwf\n38 23 25 29 31 36 35 30 30 7 17 16 22 24 5 37 34 29 25 9 17 16 30 20 3 22\n22\nvqdeqiogkhlgaoatofsjfm\n9 9 8 13 14 15 5 8 4 11 5 18 19 5 16 1 3 20 3 5 5 20 10 18 10 9\n40\nagxxiukaaauxukjsizyqeblwsltcjwnjggyaqjvj\n23 2 38 26 10 9 20 26 36 11 40 39 29 2 11 7 11 33 19 31 30 29 29 1 36 4\n39\ndahpirkifmdiiztovbgvuanjouvnynttzcputjm\n20 27 3 12 6 40 28 3 5 6 6 4 37 9 2 26 12 28 18 6 28 1 19 22 37 37\n",
+    "expectedOutput": "16\n5\n9\n6\n"
+  },
+  {
+    "input": "1\n18\nefyamyhvluusfwnnzt\n9 14 9 2 16 1 6 13 1 6 17 5 20 13 11 18 7 16 15 17 17 6 20 15 18 4\n",
+    "expectedOutput": "6\n"
+  },
+  {
+    "input": "2\n33\nanssvelklqkbpeqlgeqcybvytjmaixzjg\n15 13 3 1 22 13 2 10 35 22 5 16 6 3 2 21 32 20 28 17 31 14 6 28 10 3\n1\nn\n1 1 2 2 1 1 1 2 1 1 1 3 3 1 3 2 1 3 1 2 3 2 1 2 2 2\n",
+    "expectedOutput": "6\n1\n"
+  },
+  {
+    "input": "3\n24\nbfrxflewleqoeykcogxjrxpg\n6 14 9 24 10 18 10 26 7 4 2 25 11 2 18 24 5 8 7 21 22 1 13 23 18 4\n24\neyhfaxmwkxxostftoxbsskdg\n14 14 19 3 13 26 18 5 12 24 7 1 20 23 19 25 9 17 12 6 3 13 12 16 3 17\n12\nnvrroftawext\n3 13 8 2 13 6 2 12 14 6 1 6 8 11 6 13 1 9 10 9 10 12 13 9 4 2\n",
+    "expectedOutput": "8\n7\n6\n"
+  },
+  {
+    "input": "4\n20\njacgvnioaezegblssadx\n7 5 19 5 2 17 19 16 2 20 22 12 7 5 6 2 15 20 10 10 22 20 15 7 10 15\n40\ngjjhbfvvepmarddhuhwwrqcyqchcdkysipliwkeq\n12 40 35 17 32 20 29 23 7 13 3 3 27 19 28 31 38 8 31 24 28 37 23 30 38 40\n2\nqo\n3 2 1 4 4 2 2 1 2 1 2 4 3 4 2 2 1 4 1 3 2 4 4 3 2 4\n8\nzmphoubg\n4 4 2 10 2 2 3 9 9 5 1 9 3 3 8 2 2 6 2 6 1 3 4 6 8 3\n",
+    "expectedOutput": "5\n12\n1\n2\n"
+  },
+  {
+    "input": "1\n11\nohdlmufwhlg\n12 3 9 8 10 13 5 12 7 12 8 7 7 13 9 6 4 7 6 7 11 10 7 2 1 4\n",
+    "expectedOutput": "7\n"
+  },
+  {
+    "input": "2\n30\nyhzzvorkcofjthghndxozetnmasieh\n5 4 4 12 8 26 17 15 8 26 2 27 11 9 14 17 19 27 24 14 12 29 25 12 19 29\n4\nkxhh\n2 4 1 4 5 2 1 4 6 4 4 5 4 3 1 6 3 1 6 5 6 2 2 2 2 1\n",
+    "expectedOutput": "9\n2\n"
+  },
+  {
+    "input": "3\n40\nafmcrwccikrxxuplyvvgjbenbcggilrcwxsjryoi\n32 42 23 30 14 10 3 22 20 37 41 22 15 22 10 34 29 39 13 41 26 6 19 9 21 36\n21\nqbtduvhcmklvgupocgvhl\n13 5 10 18 9 15 5 11 6 5 15 6 6 10 4 23 4 11 15 11 13 10 13 3 17 18\n32\ncymhzwcnsrkkzwnzydwltwdwxtpaqnby\n12 16 25 33 20 13 4 22 14 6 10 28 17 3 25 34 30 5 18 4 2 29 21 29 32 10\n",
+    "expectedOutput": "10\n6\n7\n"
+  },
+  {
+    "input": "4\n36\nntwkescajaptagiphkrlyepgpagzbcdkoldu\n34 32 30 6 30 11 20 9 34 29 27 1 34 6 27 34 3 1 2 14 27 34 21 1 8 21\n18\nzwolughtvrzgxyvdxb\n17 5 18 9 14 16 18 14 13 18 12 20 5 1 3 15 14 16 17 17 5 8 6 18 4 18\n28\njbvbshshdhrvraokxonktiehuzrh\n24 23 14 23 9 26 2 26 16 7 15 16 17 1 22 18 5 24 1 3 23 6 20 25 1 9\n18\ngsvpzaulkqkwonxuhw\n4 1 10 3 15 8 4 12 12 7 8 13 17 1 20 8 2 20 10 14 9 12 2 19 17 19\n",
+    "expectedOutput": "10\n8\n7\n4\n"
+  },
+  {
+    "input": "1\n12\nidlnlmpxlmwb\n6 1 1 2 12 4 7 14 1 12 1 12 4 1 7 2 3 12 10 13 2 14 14 10 12 5\n",
+    "expectedOutput": "4\n"
+  },
+  {
+    "input": "2\n12\nilfawcncscod\n2 3 14 5 14 7 8 7 6 11 14 14 13 14 10 3 10 10 13 9 8 5 10 6 5 5\n36\nvpbzqpumhuwhcnyabhbhjwxuxuyglgqprnnf\n9 5 14 2 4 23 32 22 10 38 22 4 21 24 35 8 8 32 26 33 25 32 20 2 7 38\n",
+    "expectedOutput": "7\n8\n"
+  },
+  {
+    "input": "3\n30\ngrrbqzrrfdbmvtxaanjvcezcfumvar\n17 23 15 17 29 22 2 20 23 32 31 19 25 32 25 16 32 5 6 25 23 3 9 17 17 15\n35\ntfnwlnochfdhcaqoluvusyiorosubpainpu\n5 29 26 15 36 19 36 10 29 35 13 5 8 34 19 18 19 16 27 20 1 21 11 32 12 31\n14\nldplrqcgqnoyim\n10 2 8 11 4 9 13 15 6 14 9 8 1 8 2 14 8 2 11 3 2 13 13 5 1 3\n",
+    "expectedOutput": "7\n8\n5\n"
+  },
+  {
+    "input": "4\n21\nomfevdmdjdzjonwrxsbbz\n19 9 3 20 5 10 1 19 1 18 12 12 7 16 17 4 1 1 14 12 8 18 4 21 1 16\n35\npergwygmkpsavjqxqzmjghzutkygtdotnth\n27 24 14 17 27 23 27 2 19 10 5 19 31 9 37 27 16 14 29 15 15 15 5 37 21 25\n37\nukbissokeehqfftoymgnrvaooapsuxemzkash\n25 23 30 26 17 15 34 25 37 36 35 31 19 16 29 38 5 19 16 32 37 32 37 27 10 17\n37\nnsoynkvvyxosmmydayogrrixbugjodfhscald\n5 24 37 27 28 35 26 6 38 22 17 38 21 5 4 15 36 13 6 10 4 18 27 22 9 5\n",
+    "expectedOutput": "7\n10\n16\n6\n"
+  },
+  {
+    "input": "1\n37\nkgtktyergeyoiwfqpyvbuotanebqlkuckgztg\n24 16 22 11 12 22 35 20 26 18 14 9 15 13 37 9 9 37 17 36 15 32 6 1 12 14\n",
+    "expectedOutput": "12\n"
+  },
+  {
+    "input": "2\n3\npyk\n5 3 4 5 3 3 4 1 1 3 3 5 2 5 3 2 5 1 4 5 5 2 1 4 3 1\n34\npmccmnbnyqyvhruxltxpowiwmekwstsvvi\n6 29 21 12 11 25 9 15 20 6 11 19 4 15 22 36 26 22 12 24 4 6 26 6 23 20\n",
+    "expectedOutput": "2\n6\n"
+  },
+  {
+    "input": "3\n25\nrqijwkwhubfbpdnjzhngtwtfk\n17 23 20 18 2 14 22 18 19 27 2 6 7 1 7 20 25 26 21 26 21 7 18 3 1 20\n13\ncloundydaammp\n4 15 1 4 12 8 15 6 14 8 12 13 9 9 12 1 3 15 9 11 5 9 5 8 15 11\n28\namfvicvesraawilfkbpreirdblxg\n29 10 25 2 29 1 12 3 30 5 8 27 17 10 30 10 30 6 7 26 25 21 8 7 30 13\n",
+    "expectedOutput": "8\n4\n6\n"
+  },
+  {
+    "input": "4\n37\nghfdrgonxmofaetwmymgvlcqhvycjbkeanvms\n34 38 27 21 3 3 9 31 39 7 33 16 17 14 33 12 6 11 4 12 37 23 12 33 22 19\n39\nsfqsbfmuiicrscjddzswddhyilkygqyrthgmuxu\n18 18 15 27 7 31 20 27 40 32 34 30 20 31 19 1 18 39 33 20 25 2 41 4 38 6\n34\nldqfrhcjzvtxadhvvhicytknvkynnatfmu\n14 27 2 15 31 5 16 13 33 14 36 28 15 34 21 30 31 21 1 25 24 4 1 34 21 12\n31\nuvmzrzwfqchjievjtdykepcftcguqsz\n9 33 13 5 15 32 26 23 22 11 5 13 13 27 9 16 2 6 2 10 32 14 25 26 30 26\n",
+    "expectedOutput": "9\n18\n6\n8\n"
+  },
+  {
+    "input": "1\n36\ncecsdhrujqnzmmqjrexqbvdwwrtyvjfvzoog\n8 23 9 3 19 36 35 13 38 32 7 38 31 6 21 34 5 38 10 26 18 16 18 28 32 16\n",
+    "expectedOutput": "13\n"
+  },
+  {
+    "input": "2\n39\nokyykyjoglfmwjrvqonjyxpycupbolcilqownwq\n12 21 40 4 41 24 17 10 20 33 7 22 32 8 12 11 8 41 21 24 24 20 15 16 25 4\n12\nibaprhnbpvhi\n13 10 6 7 14 7 12 9 9 8 14 9 4 13 12 6 5 14 3 13 2 1 9 6 8 5\n",
+    "expectedOutput": "11\n6\n"
+  },
+  {
+    "input": "3\n9\nernaqbygw\n5 1 11 4 8 2 4 2 8 4 8 6 3 4 3 5 6 11 6 6 9 3 5 3 1 3\n34\nbtefcpqjepkrdrosojtohvdmxrffjewbpp\n32 11 31 2 34 19 30 4 23 35 17 11 1 33 31 35 4 33 28 24 23 3 23 4 31 3\n22\nncthixwcaybmnllytepufa\n9 8 19 13 18 22 16 22 13 20 20 6 16 2 19 18 21 20 14 16 23 11 24 24 8 24\n",
+    "expectedOutput": "4\n9\n8\n"
+  },
+  {
+    "input": "4\n16\npcglxfeszrufoohg\n6 18 7 1 12 9 13 4 12 15 9 5 11 18 7 13 11 11 11 13 6 1 8 11 8 14\n5\ngtlfm\n1 5 1 4 3 2 2 1 7 5 2 7 7 1 5 1 6 1 3 5 3 7 6 7 2 6\n41\nafmnuchccbigivoucvdpdaelzckkhsvtisrcpxfmt\n11 40 27 16 28 26 7 13 39 17 23 11 16 2 35 25 7 21 18 32 3 17 37 41 6 27\n25\nxnihghfkeqxvxxwwtvzpibzor\n17 5 1 9 4 4 5 23 21 17 3 21 27 17 17 20 15 12 13 19 19 17 19 2 7 26\n",
+    "expectedOutput": "6\n2\n13\n7\n"
+  },
+  {
+    "input": "1\n23\nphkxyohzfmcaznwnvrlukqa\n13 19 15 13 3 13 19 1 7 17 21 12 25 8 19 24 14 12 25 11 10 24 19 10 13 4\n",
+    "expectedOutput": "8\n"
+  },
+  {
+    "input": "2\n25\nzaqzmzzngkuacpfcjuwjpgnuf\n19 22 9 27 21 4 7 23 15 21 11 7 26 7 2 9 13 26 18 5 20 3 3 12 6 5\n40\nybtveyrehpzsjjzsrzsrzqjptbkzaxosetymkscz\n32 12 18 14 15 37 42 18 6 20 4 1 1 8 18 41 39 29 36 25 37 8 7 14 15 2\n",
+    "expectedOutput": "7\n8\n"
+  },
+  {
+    "input": "3\n11\nnlqpexflrbt\n12 4 5 12 8 9 2 9 4 3 5 4 3 11 9 11 6 4 1 13 6 1 9 11 2 2\n18\nukbsinpfhhbfikuzrg\n1 20 18 7 12 10 9 4 18 20 8 17 12 8 5 5 6 2 12 20 2 1 19 5 7 6\n41\noeuojdhgmrghqemmudqnbjoqwwuvzvwiirxzpyygd\n19 17 27 14 39 41 27 2 8 31 36 3 30 8 18 42 31 11 34 42 42 22 35 14 24 25\n",
+    "expectedOutput": "5\n5\n11\n"
+  },
+  {
+    "input": "4\n34\njurxpdlcukdojrtrzjnexmdjxqtoulswlr\n5 23 24 13 23 22 33 30 29 8 8 35 23 26 12 29 35 14 30 20 5 36 18 33 23 30\n1\ne\n1 1 3 1 1 1 3 1 1 2 2 3 3 3 2 3 2 2 3 1 1 3 1 3 3 1\n26\nwvjntzurchhwaevpixdvvwhpdg\n14 13 16 10 3 6 12 24 6 23 3 7 22 21 3 1 26 18 12 22 19 14 4 11 15 3\n36\nuqratfzlarpdqepjayypnljxxcjfbrctuekh\n22 24 15 33 3 31 18 16 12 3 13 38 35 8 31 17 38 31 18 35 3 38 28 38 38 1\n",
+    "expectedOutput": "8\n1\n5\n6\n"
+  },
+  {
+    "input": "1\n8\ngtfrdtbt\n4 2 2 6 1 8 5 10 10 6 8 5 4 6 8 6 9 2 1 4 4 8 4 3 2 8\n",
+    "expectedOutput": "3\n"
+  },
+  {
+    "input": "2\n38\nobpfujyxygsphoxqcmqlohdpvevdshmgjphtvy\n30 20 21 30 8 1 37 19 20 37 13 4 39 24 33 36 9 14 26 12 9 12 26 13 14 34\n41\nhjirwxqugezmzfvflrokzrsihsafcahhppudamjnc\n13 17 20 4 39 19 14 20 27 29 11 28 37 11 24 39 7 23 7 41 17 37 27 13 15 39\n",
+    "expectedOutput": "12\n12\n"
+  },
+  {
+    "input": "3\n32\nlwdojsjqqdkprqokpkjamwxovwvkkuec\n9 34 3 13 27 13 30 17 11 16 13 3 28 20 23 7 17 14 28 33 13 28 17 12 29 25\n23\nftzetvcinvznvwjxefpafrb\n6 18 14 10 3 1 25 13 23 13 22 19 14 24 19 19 22 20 16 8 3 3 19 4 7 3\n41\nryjefnbuufsnvmrutvfqiqvvauhxhpsessurbbrud\n42 9 2 18 32 24 5 16 16 21 16 40 34 43 25 26 31 34 12 5 7 12 30 33 24 39\n",
+    "expectedOutput": "11\n3\n8\n"
+  },
+  {
+    "input": "4\n39\nvxijyklgklorcdubwfdsxsnsctgdjftvfytqzgj\n16 22 31 34 30 23 27 22 5 2 35 11 23 35 24 30 7 2 30 39 26 2 3 6 32 31\n39\nudofetccsjnzprnrqrarkcoutmnfugxmxfyasuv\n31 25 9 40 19 16 21 25 20 39 27 15 5 5 32 6 10 29 9 28 35 24 15 8 19 41\n11\nrqxfmdqqdsb\n13 13 6 10 10 7 13 7 13 3 10 9 8 1 10 7 2 2 2 13 1 4 3 13 7 12\n38\nifduppaqskxfcilflmquqitxcpqdwcapzjxvkc\n37 17 13 27 14 15 4 7 10 11 4 38 18 23 21 23 15 6 30 33 13 38 18 21 32 28\n",
+    "expectedOutput": "7\n9\n4\n11\n"
+  },
+  {
+    "input": "1\n24\nmswhygauyvehomkkboufqmeh\n10 19 22 18 21 14 25 23 10 21 15 2 26 16 12 3 23 21 24 6 6 6 2 8 6 20\n",
+    "expectedOutput": "8\n"
+  },
+  {
+    "input": "2\n20\nttaekkijtykmjujadijl\n20 9 22 2 9 14 21 13 12 2 16 22 17 4 1 15 9 12 1 21 10 4 9 16 10 19\n14\nufmcqjerrpeout\n3 5 3 2 16 5 6 15 3 16 11 9 14 8 3 8 14 13 12 14 5 1 8 1 12 16\n",
+    "expectedOutput": "7\n7\n"
+  },
+  {
+    "input": "3\n38\nbntiohbyikridszhisabzexwglegsvihvtbulq\n19 10 31 19 6 6 19 16 18 35 8 7 39 40 22 14 22 15 1 20 32 1 29 32 39 38\n41\nfwppmnasebycywxpclwtcnymallxiqhkykzitayro\n19 1 9 31 7 35 12 42 22 17 35 14 37 10 7 15 4 8 12 8 31 36 30 2 34 38\n21\nxccolrjlwsybhitphbrcp\n23 9 5 15 5 6 13 20 23 9 19 10 11 21 5 10 14 3 11 15 19 4 19 13 3 17\n",
+    "expectedOutput": "9\n8\n7\n"
+  },
+  {
+    "input": "4\n14\nmbjpgpdxuheuoi\n10 14 9 4 15 16 4 10 7 15 6 11 14 8 3 12 9 8 1 12 14 2 14 8 12 12\n29\niiyzuqledpkarztlytjbesyenpsao\n16 2 18 21 15 23 11 4 22 1 15 27 25 17 4 11 23 4 3 4 13 15 28 12 23 11\n39\nzquwqlyxivlpnzbpwlqhiecpznogggturrmoava\n16 5 1 2 30 12 33 14 20 32 18 27 7 1 1 34 18 23 25 18 14 26 26 20 41 27\n37\nmbiojvwclflmjqqmudxtuhhgvcalszbbxtrlk\n13 38 6 26 8 27 34 6 21 9 6 17 16 28 7 18 32 14 7 34 17 16 23 29 39 18\n",
+    "expectedOutput": "5\n11\n12\n9\n"
+  },
+  {
+    "input": "1\n32\nhmrteleilcqxqlxresmdccnihugwqumc\n14 28 13 12 6 15 31 20 19 26 23 25 27 20 21 7 17 32 33 25 31 2 14 14 7 29\n",
+    "expectedOutput": "12\n"
+  },
+  {
+    "input": "2\n31\nmucchfggdwieguirruragdynnzzugbb\n8 31 28 11 25 20 27 33 33 27 2 29 29 31 21 8 31 9 6 7 31 17 3 1 21 3\n17\nwlwwmoyxqmqsmqcaz\n9 18 18 4 13 6 16 11 11 12 10 11 9 9 12 4 19 14 8 6 2 12 14 3 19 4\n",
+    "expectedOutput": "9\n8\n"
+  },
+  {
+    "input": "3\n38\ntmmjwodabjhniihmgibprgtpuujyqkvnlafwjw\n11 14 25 8 16 22 40 27 21 21 31 32 39 19 24 19 31 18 29 29 38 5 19 22 21 23\n11\njiwbiumjblx\n4 3 10 3 7 7 12 1 9 5 1 5 4 11 1 12 8 6 1 3 8 6 12 3 9 7\n15\nczwjfepbjncqfgc\n9 11 8 10 17 7 1 8 1 10 10 1 5 9 4 11 14 5 8 15 1 3 12 8 9 13\n",
+    "expectedOutput": "14\n4\n7\n"
+  },
+  {
+    "input": "4\n39\nvwrcuopqyndxsrmsxlciyasjnqcygsspxylbpas\n15 4 37 28 5 10 22 37 16 2 33 2 13 5 34 23 38 40 20 9 7 27 7 38 33 4\n22\npirmfwfjadsmbdezvyzgyf\n14 11 21 9 22 11 9 10 15 1 19 14 24 21 13 18 19 18 18 23 14 21 23 12 4 5\n9\nxoccqejgl\n8 11 8 8 5 9 4 9 3 7 9 4 1 10 11 5 4 4 5 7 9 8 10 8 1 3\n30\npcwbgrliiopmxhahjhiwwyouuvxcpy\n19 11 29 9 10 20 15 31 27 24 29 30 19 15 16 18 28 15 9 14 15 21 13 25 30 15\n",
+    "expectedOutput": "9\n7\n4\n15\n"
+  },
+  {
+    "input": "1\n15\nvquhiqerpalzbha\n6 1 2 12 6 7 8 9 13 2 15 1 5 3 5 6 6 11 12 6 11 17 11 4 3 2\n",
+    "expectedOutput": "6\n"
+  },
+  {
+    "input": "2\n30\naotlgtistvyboyitulyzjnpyhhfwai\n4 14 29 7 5 12 16 11 3 18 8 23 10 3 25 17 26 23 25 12 13 22 7 8 3 29\n29\nfnqlgbqyhfwpbwgcbyriwmyzxgxji\n28 22 3 25 21 21 3 13 19 15 26 18 21 9 21 28 13 7 10 12 26 20 28 15 30 7\n",
+    "expectedOutput": "5\n9\n"
+  },
+  {
+    "input": "3\n38\ncxxtpyliezmdmiicnoriwxpjqkzkkcbfvecgvn\n2 2 14 25 25 31 13 38 25 29 19 4 40 4 4 5 30 34 35 6 24 6 18 5 22 28\n33\nkvxojvbhvrxcbptdxvvbcirkwdkvsquyq\n9 14 16 26 29 31 10 10 10 1 30 16 20 22 15 8 23 7 8 31 32 22 29 25 11 6\n12\nfxfyroddrtfv\n5 2 5 11 12 8 4 3 10 12 9 10 9 2 3 1 6 9 9 7 2 10 7 3 12 12\n",
+    "expectedOutput": "9\n8\n6\n"
+  },
+  {
+    "input": "4\n19\ngcgzggrgjiigjiqamui\n21 9 16 1 12 21 2 5 16 9 1 6 17 14 13 4 21 1 9 8 20 5 4 10 12 8\n14\nioybghzdejtdfb\n16 8 9 12 8 6 1 1 12 10 14 14 8 1 15 9 5 7 3 3 16 8 3 2 12 3\n40\nvipbfnhsnpcqnvopjvfcxznpvgvgzcyfxngciisi\n15 16 34 38 12 4 1 39 2 13 31 13 9 10 31 5 37 38 26 4 35 28 26 4 34 34\n36\nwrddbvzzuxovjzjqnkuyoyhlpjwvjuxwgjjb\n28 31 21 22 27 6 14 16 23 8 23 26 12 29 25 19 16 22 9 16 11 2 27 8 19 11\n",
+    "expectedOutput": "7\n4\n5\n10\n"
+  },
+  {
+    "input": "1\n9\nowiqvevsa\n11 5 8 8 2 3 6 4 2 5 3 6 5 11 8 10 1 11 6 10 3 2 1 1 6 9\n",
+    "expectedOutput": "2\n"
+  },
+  {
+    "input": "2\n7\nkbyuyzl\n8 1 1 5 4 1 3 2 4 8 5 2 7 5 9 4 2 4 9 4 8 9 5 3 9 5\n41\nnipkdxkpnakxwriqqwsfradivrhuhwummqtgzemzp\n21 39 31 37 31 36 25 29 15 30 35 36 39 42 22 34 11 15 41 16 30 16 9 7 36 29\n",
+    "expectedOutput": "4\n11\n"
+  },
+  {
+    "input": "3\n20\nllfeoxiqfiemqfglsqnp\n11 6 22 11 7 20 1 20 14 16 1 17 15 8 7 4 17 4 7 16 3 11 4 21 11 20\n27\nvfgjgwyansdlbpqyootkhodoibx\n26 28 24 25 2 19 2 27 9 26 16 11 10 20 27 17 20 3 27 4 11 10 13 7 16 5\n28\nybmjxvutsqnocoaowsezzjhfsojd\n10 18 4 28 2 3 22 2 6 11 23 16 16 16 10 22 13 30 9 11 4 5 28 20 21 5\n",
+    "expectedOutput": "7\n11\n5\n"
+  },
+  {
+    "input": "4\n33\nbpscyomxpjjqkqvrsoxzqcswqiudeajkf\n32 15 35 22 12 26 9 6 15 1 28 6 2 7 35 20 3 17 28 30 18 21 24 14 9 4\n22\naoaxwzmcjpslznldazjatq\n23 16 22 19 13 19 17 13 11 12 13 23 19 22 16 8 5 10 17 21 7 14 23 23 7 5\n29\nmrtsizyolyullalfzmxkscxcabgbr\n6 31 31 28 15 8 6 11 11 9 14 12 29 14 7 26 11 31 27 11 27 15 25 5 9 2\n31\njeioecqwkucjqtyliirgmtlgbbcncao\n26 8 25 8 28 28 21 18 19 29 22 17 29 16 9 27 6 11 11 26 14 32 25 21 3 33\n",
+    "expectedOutput": "6\n6\n7\n9\n"
+  },
+  {
+    "input": "1\n37\njjctlrxkeajrolvxonisjkhjenhxhudpdltrk\n35 28 37 19 22 37 28 4 1 26 17 23 22 29 8 23 24 6 16 37 17 39 12 25 23 5\n",
+    "expectedOutput": "6\n"
+  },
+  {
+    "input": "2\n21\njlyfgovjgowyvvnyrgmpu\n14 5 1 17 23 8 2 4 3 13 9 7 7 6 19 4 16 15 6 13 22 20 20 14 18 17\n8\ntitmbvjs\n3 7 7 7 10 4 1 1 9 4 2 2 8 3 8 4 1 8 3 1 4 2 4 3 8 4\n",
+    "expectedOutput": "6\n2\n"
+  },
+  {
+    "input": "3\n22\nwqromnxontgpahsqqfzmqd\n1 6 10 11 2 19 1 19 6 11 10 4 18 24 17 21 6 16 1 10 8 23 18 23 3 15\n38\nsqfcjrwewqjhomrnvugtrlxsjihrivnhutqsjv\n11 13 18 32 22 37 12 16 3 36 29 27 5 13 3 17 7 3 6 19 1 34 35 37 37 16\n5\nwwdmc\n1 2 6 7 4 7 6 2 4 5 5 2 2 2 3 6 2 4 4 3 6 6 2 4 2 4\n",
+    "expectedOutput": "8\n6\n2\n"
+  },
+  {
+    "input": "4\n40\nhkdooypkiepgbuaqcolasyqpsltgtocmnasrzyhz\n16 40 21 35 34 26 13 38 35 32 1 39 14 7 25 28 6 1 42 15 36 27 13 4 37 25\n39\ngswliuezjehfbcmopyeswcqnbkdqlbboirvrmkq\n22 10 34 33 30 10 24 37 1 19 28 31 23 32 40 15 41 1 18 2 32 8 24 24 2 29\n16\nfbfutjaxsldkbgnq\n14 10 17 6 8 18 6 16 4 9 6 15 11 10 12 8 8 13 2 15 12 4 11 2 10 9\n11\nqvfldcqjrfd\n5 9 6 7 13 9 8 5 12 9 5 13 9 7 1 4 12 1 7 8 11 6 3 9 13 10\n",
+    "expectedOutput": "9\n10\n7\n6\n"
+  },
+  {
+    "input": "1\n25\nrirsogxjxsjhgainlqhdvfubx\n16 21 19 17 9 9 16 19 22 19 19 20 22 19 11 24 10 5 8 9 5 11 1 9 14 13\n",
+    "expectedOutput": "10\n"
+  },
+  {
+    "input": "2\n31\ngunpvfjsqqjnmclztxvrfxxyjoxchnh\n14 7 1 9 18 13 20 14 11 18 5 27 29 9 16 11 25 31 13 23 2 11 29 28 4 22\n8\ngcipqtif\n3 6 1 1 10 8 10 2 10 10 8 5 3 5 4 4 10 6 10 4 5 8 9 2 2 2\n",
+    "expectedOutput": "9\n4\n"
+  },
+  {
+    "input": "3\n12\nbculittsbegb\n6 10 8 1 14 2 1 1 10 9 5 11 13 8 8 13 1 11 8 5 4 11 3 4 4 6\n38\nutlrzprrihfcdrhvioihmwztglzgvjtecquogl\n35 3 5 27 8 25 36 23 14 35 20 19 31 20 35 8 7 13 26 36 27 40 36 34 36 37\n17\nojlafwxdfkcfidtfy\n16 8 2 19 8 1 11 5 12 2 19 2 3 16 12 11 10 6 18 13 2 17 3 8 7 3\n",
+    "expectedOutput": "5\n14\n3\n"
+  },
+  {
+    "input": "4\n33\nkeactawtfhdipistavoykrvglpditknxw\n18 33 18 33 18 35 12 11 12 35 29 25 1 15 10 3 6 31 15 22 26 6 19 4 34 19\n22\nbzimyijivnbtxmifwvsqbn\n14 3 4 5 11 12 7 23 13 6 9 7 24 15 8 18 14 18 3 2 3 9 1 1 8 17\n23\nbecsalyibyquhbcjfvsggjn\n4 12 8 20 25 9 11 19 15 16 3 6 4 15 2 12 4 16 2 9 25 5 8 24 15 19\n32\nhabylnchyevanyockwufjbhegrrdejng\n1 24 1 29 28 33 32 25 27 2 27 23 32 10 13 26 10 11 24 26 19 23 7 27 19 27\n",
+    "expectedOutput": "11\n6\n6\n8\n"
+  },
+  {
+    "input": "1\n29\nlefllztklbkbujrxggoykhcxrveyw\n19 24 12 12 1 8 27 17 14 19 2 20 20 24 26 2 29 7 12 28 11 19 5 3 30 20\n",
+    "expectedOutput": "5\n"
+  },
+  {
+    "input": "2\n35\niblumktqzywtusuekvanyvoyywlaoflmdsv\n23 25 31 17 22 13 26 5 28 13 29 36 11 35 11 15 18 31 25 24 22 12 21 5 5 2\n33\naqjnvjjtxcvuwbdxqkzpvpyypojkkrfoc\n32 11 29 30 14 34 9 32 35 19 12 33 15 17 34 25 12 5 25 25 28 34 3 28 4 13\n",
+    "expectedOutput": "10\n12\n"
+  },
+  {
+    "input": "3\n39\nzfunbbiaqvjylmnuzrnawzxedyfkvchbmxedpeo\n39 22 38 11 17 10 23 14 27 20 32 6 4 21 22 13 39 38 19 9 23 37 37 15 31 40\n29\ncnuolpuaulwennzvviowzhtksqcpq\n28 11 27 4 2 9 5 11 2 3 17 6 9 27 15 30 15 20 19 26 31 17 12 31 6 30\n19\nnispaftqstkfhxfviqx\n10 2 4 21 18 5 13 14 11 16 13 1 16 9 16 18 13 1 17 3 17 8 16 6 9 14\n",
+    "expectedOutput": "11\n11\n5\n"
+  },
+  {
+    "input": "4\n16\nmbnhtchsuirjohwo\n14 9 10 8 10 6 6 6 6 1 2 11 17 6 15 16 14 2 8 12 11 17 7 11 12 15\n20\nimnkofdkxnphtnygxtec\n22 21 21 10 14 14 19 19 1 16 20 9 3 17 9 2 17 12 15 14 8 16 20 1 9 3\n40\nmrxikiusexjfruvgpbmmftybquxfykwrxmmcdsyl\n35 19 28 13 42 40 18 19 26 28 29 11 6 2 29 1 20 23 17 42 4 40 18 10 20 1\n7\nwoisszq\n2 9 7 7 7 4 2 1 4 4 7 2 6 1 7 8 4 2 3 5 3 7 2 8 4 5\n",
+    "expectedOutput": "6\n6\n7\n3\n"
+  },
+  {
+    "input": "1\n12\nxwklyfhymhul\n9 4 5 10 11 5 8 3 12 10 1 13 10 11 14 3 10 13 6 12 4 1 7 11 11 3\n",
+    "expectedOutput": "3\n"
+  },
+  {
+    "input": "2\n24\naklxolusenivelzvxnkrgcvj\n17 11 19 14 6 7 3 6 2 26 21 11 23 19 3 9 24 5 12 3 4 18 13 23 21 16\n3\ngog\n5 2 5 4 3 1 1 5 3 1 5 5 2 2 4 3 4 4 4 5 1 4 5 2 1 2\n",
+    "expectedOutput": "6\n1\n"
+  },
+  {
+    "input": "3\n27\nabedchfikbqtabfmfmexdsvmtnf\n15 7 13 19 3 7 29 18 3 28 10 23 14 20 5 20 19 29 5 15 14 6 11 2 14 10\n41\nbsekixisqwqgtcgrfurthalvmvzilpulifydthvof\n24 40 11 29 10 22 3 12 21 31 11 8 9 23 21 31 40 34 20 17 25 2 36 12 3 15\n14\nysnfgkxbnltxwe\n4 3 16 14 5 12 9 8 16 9 13 1 5 2 13 2 4 2 16 13 5 2 14 11 4 7\n",
+    "expectedOutput": "7\n10\n4\n"
+  },
+  {
+    "input": "4\n28\nimzpyzggfxubrytcaoderswvnadu\n3 28 19 20 14 1 28 26 27 11 20 29 20 6 6 26 15 11 23 9 4 30 12 21 8 22\n9\nwrargsita\n7 8 9 2 8 3 9 10 10 5 10 11 9 10 6 3 2 2 9 11 7 11 1 1 11 8\n16\ndpbcmqjybahafduy\n13 10 6 14 14 14 1 8 4 4 9 12 3 11 15 6 14 3 6 13 14 11 3 18 13 3\n24\nwgshhbntueyfspmidtleozse\n7 19 14 1 22 15 10 25 19 15 7 1 4 16 12 12 12 14 9 3 2 2 5 3 4 5\n",
+    "expectedOutput": "8\n5\n8\n6\n"
+  },
+  {
+    "input": "1\n8\nszqtjatq\n5 3 1 9 7 7 2 4 5 3 1 6 6 1 7 10 5 6 2 9 6 9 5 6 3 4\n",
+    "expectedOutput": "3\n"
+  },
+  {
+    "input": "2\n24\ntaqfjlpbyzqftpwwrohteurw\n21 10 25 11 13 23 14 2 20 23 24 1 7 24 11 26 23 26 6 4 23 5 22 15 13 10\n30\nbcgjagmkpgpvuorzlwmyxximmtvmbo\n7 25 28 6 3 11 16 27 25 32 22 18 21 25 10 4 19 17 5 19 11 11 1 25 9 27\n",
+    "expectedOutput": "6\n10\n"
+  },
+  {
+    "input": "3\n16\nxrgpglwzncpyhhiq\n4 2 11 17 7 13 17 13 4 9 11 7 3 16 2 15 4 11 2 6 5 10 9 9 6 7\n30\nmiqczngtgqtulgcxplvvmdhesoptje\n5 4 26 28 7 25 19 25 11 4 18 2 6 28 22 25 4 23 14 16 22 27 9 7 12 20\n20\nshrvagakuigwiedxdhfn\n5 1 9 1 3 9 5 16 17 18 11 4 15 18 20 16 17 19 2 20 20 21 13 15 4 9\n",
+    "expectedOutput": "7\n7\n5\n"
+  },
+  {
+    "input": "4\n29\ntsloahgotqxjtylkrhvrborugltia\n18 14 23 4 16 26 13 8 2 24 7 3 23 19 22 11 20 30 10 10 9 16 27 13 4 3\n5\neknoh\n3 2 6 2 2 6 3 1 5 2 3 2 1 4 5 7 6 4 2 3 7 1 5 5 3 5\n24\nskljtkukajyxyxebfbpkfyvy\n19 20 3 13 9 17 21 1 2 12 23 18 26 2 25 8 19 13 10 15 1 5 18 17 20 19\n38\nstwgwswmjouoiukcbycburnsnklhucxzyfyybi\n25 8 23 7 5 37 24 8 7 17 6 26 15 26 7 11 24 10 11 1 6 15 5 36 24 7\n",
+    "expectedOutput": "8\n3\n9\n7\n"
+  },
+  {
+    "input": "1\n24\neclcutmyneclkajeygddhjsv\n15 11 13 4 8 4 14 12 16 12 13 5 21 20 23 6 21 13 24 16 20 20 13 1 13 24\n",
+    "expectedOutput": "8\n"
+  },
+  {
+    "input": "2\n10\nufrjppdqdf\n5 3 7 2 10 7 8 3 7 8 11 4 3 11 6 6 11 11 1 5 10 10 2 2 11 7\n28\nvrsdiwovaksebxyivpheinbgoyls\n26 7 1 4 2 9 14 1 23 17 11 30 28 15 17 29 11 13 28 17 14 24 6 28 25 10\n",
+    "expectedOutput": "6\n7\n"
+  },
+  {
+    "input": "3\n10\nslwoxfalxd\n7 4 5 11 6 12 9 11 4 8 5 2 4 9 4 1 6 10 10 11 8 12 4 12 4 9\n31\nxpsufqfnfyhaqdodyzfmjbamshrzlxf\n13 5 29 14 10 2 22 25 15 12 19 14 12 6 22 17 15 4 15 6 18 2 1 21 30 6\n26\noqztwxbzpvtpdspftasrmnxqbm\n18 22 15 3 15 16 12 4 11 27 14 10 14 27 3 22 21 9 9 14 23 9 1 25 22 23\n",
+    "expectedOutput": "4\n8\n9\n"
+  },
+  {
+    "input": "4\n20\nattsqesgrwdwwlnxmpgr\n13 9 18 14 14 5 11 17 14 21 17 17 12 20 22 10 7 7 3 1 8 11 18 4 8 4\n40\nrwhrxamrqnbpxkqicrpeskfqfafpihrgpsdosphc\n3 13 22 31 25 23 35 23 35 14 3 7 25 31 11 21 10 21 8 1 13 37 42 19 6 24\n13\nsadbjxpbjuosk\n7 9 9 3 2 1 10 8 7 5 13 9 1 12 5 2 14 10 15 3 15 10 2 9 6 9\n4\nfmot\n3 1 4 5 4 2 6 5 2 3 5 3 6 6 2 3 4 1 2 4 2 5 1 4 1 5\n",
+    "expectedOutput": "7\n8\n5\n2\n"
+  },
+  {
+    "input": "1\n26\nvdajclrbnqaynlchzcuodiwegd\n25 27 20 14 16 19 12 6 4 22 27 18 25 16 12 19 1 23 15 2 16 25 10 6 19 14\n",
+    "expectedOutput": "9\n"
+  },
+  {
+    "input": "2\n39\nrkdwiaboklllmduzqdiryzglefclwwjaijesamj\n23 20 1 4 13 38 24 29 23 5 1 19 38 40 36 20 13 21 17 17 3 20 25 3 28 18\n32\nyugpaxwmrlglqjcoibfkieksljlnylrd\n4 15 12 4 26 6 5 5 18 28 9 29 12 7 15 14 23 9 20 34 13 23 22 11 4 10\n",
+    "expectedOutput": "8\n8\n"
+  },
+  {
+    "input": "3\n30\nllsbixqbichnqauvdddldqixdrfkje\n26 29 5 32 19 6 19 2 5 17 9 3 16 30 29 10 25 29 8 3 24 14 9 25 1 14\n6\ntjmhax\n7 2 3 5 7 5 2 2 8 5 8 2 4 5 8 4 8 2 5 4 3 3 4 7 6 7\n34\ncihztastabycxpcvkmedchogyrzohwyefn\n21 18 3 2 36 25 21 7 28 23 2 29 15 11 7 5 21 11 11 35 26 30 10 15 10 28\n",
+    "expectedOutput": "8\n3\n8\n"
+  },
+  {
+    "input": "4\n27\njyaizytxwtvmzeeeexrsdbsbzfa\n2 20 25 25 27 26 4 2 6 18 19 2 22 18 17 29 15 17 14 2 18 11 21 1 29 5\n27\ntmnpkaurbxbffsxvkwixuaszxtv\n24 25 19 3 10 25 5 14 3 17 6 20 24 8 1 15 6 12 24 25 26 28 10 9 28 22\n22\nuotujhlnzsujkrmizmdafl\n19 22 8 17 8 14 15 5 17 12 4 17 9 18 9 17 2 17 15 12 7 3 22 19 10 6\n2\nek\n2 4 4 2 1 2 4 4 4 2 4 1 1 3 3 3 2 4 1 1 1 3 3 3 2 4\n",
+    "expectedOutput": "6\n9\n6\n1\n"
+  },
+  {
+    "input": "1\n34\nmmfoxvkpuixbtwxziomdwhuvlpxdtwoaog\n28 35 14 31 21 21 29 35 6 1 1 23 22 8 13 26 22 29 33 14 29 17 36 21 15 24\n",
+    "expectedOutput": "13\n"
+  },
+  {
+    "input": "2\n19\nhxzcozzihkvbaptgrse\n17 8 14 14 16 21 9 6 5 16 10 13 2 3 14 12 19 5 18 1 10 18 18 8 12 11\n6\nrdwwtb\n7 8 5 5 7 3 4 5 1 7 6 1 6 2 6 7 2 2 3 5 4 2 7 2 7 5\n",
+    "expectedOutput": "6\n5\n"
+  },
+  {
+    "input": "3\n21\nttlipjefqjkfjpqrvjfac\n22 23 11 20 10 22 17 5 8 18 9 10 5 22 15 9 11 7 14 2 1 20 15 10 21 11\n10\ncauienytxj\n6 2 4 7 1 1 6 6 7 2 4 12 7 6 4 11 4 5 8 2 8 8 12 12 6 1\n2\nal\n3 2 1 3 4 1 1 1 2 3 4 4 1 2 3 1 2 2 4 3 3 2 4 1 4 1\n",
+    "expectedOutput": "9\n4\n2\n"
+  },
+  {
+    "input": "4\n37\naenfuqooutwwdoufrwmojisfxyjxheddpnaky\n19 36 16 5 37 3 20 21 30 20 9 8 4 30 8 15 11 13 7 1 7 25 11 14 19 8\n35\nnmlyqsjblbyjkrkksvmqnmuvstyfjaaxhzd\n4 6 27 13 20 13 9 30 26 27 9 31 36 24 35 34 29 34 22 30 28 29 12 14 8 29\n14\nwkkcimtefqqwsu\n9 7 8 8 2 1 10 5 13 14 13 13 6 4 13 13 2 3 15 11 16 3 3 12 1 3\n22\nxxoybhhdxrithpeilyqthr\n22 22 21 9 11 18 10 4 4 9 8 7 14 24 10 5 1 3 9 14 13 17 3 11 22 1\n",
+    "expectedOutput": "6\n10\n6\n5\n"
+  },
+  {
+    "input": "1\n11\nbaqqjkobkun\n2 4 4 3 12 7 7 1 1 13 10 9 9 12 6 11 2 6 5 2 6 9 6 6 6 13\n",
+    "expectedOutput": "4\n"
+  },
+  {
+    "input": "2\n32\ndxheuajtxvewqnsraofejbkdzoyemplf\n20 29 10 18 11 31 20 32 29 9 28 28 10 4 29 14 20 32 8 7 29 25 15 18 15 10\n38\nhqqvpigppnlowncqkiergwlmyuxtpwufcngamy\n20 22 1 1 34 25 7 19 20 29 7 35 30 25 35 29 33 22 38 15 10 20 35 14 21 36\n",
+    "expectedOutput": "10\n10\n"
+  },
+  {
+    "input": "3\n15\nczbgmxjsqtvnnka\n2 13 13 15 11 3 11 10 9 15 14 7 12 15 6 3 5 9 5 4 2 11 7 9 3 17\n10\njxnhfqomxc\n8 2 11 3 1 11 11 1 11 6 4 1 11 7 11 10 8 6 6 8 1 1 11 8 9 6\n32\nlizfuvzhtvddjbjyqsvykbhgcptsizqt\n16 19 8 27 23 30 4 6 10 22 11 27 18 8 4 15 9 4 27 25 2 18 24 13 24 17\n",
+    "expectedOutput": "7\n6\n9\n"
+  },
+  {
+    "input": "4\n20\nwptdosbgdwydsgetqdnz\n9 3 3 6 4 19 1 15 6 10 2 16 6 7 8 18 3 9 1 17 10 20 14 21 2 20\n15\nmlhlxcqswlqsgic\n10 8 5 14 9 9 17 6 14 8 17 12 15 2 9 9 6 5 6 9 13 9 8 7 4 8\n21\ndertjlbbosspzyqxyacfd\n14 5 8 15 11 1 12 11 13 7 14 11 4 5 13 21 8 5 9 23 8 4 1 13 8 1\n37\nkfpljbqdatpfyfhugabkzxngdfgwlgrfqctal\n8 8 11 35 22 35 5 38 38 2 17 27 39 14 18 20 4 33 5 19 23 35 3 22 29 6\n",
+    "expectedOutput": "5\n6\n6\n8\n"
+  },
+  {
+    "input": "1\n25\nyfrtgonevfhwnaplrfjezopqa\n5 27 6 20 3 25 20 21 16 20 15 3 10 18 17 22 15 15 18 14 24 9 4 12 6 8\n",
+    "expectedOutput": "6\n"
+  },
+  {
+    "input": "2\n18\nwdfdcphkvedphpcidy\n10 12 4 15 17 8 1 13 5 4 20 2 9 17 11 17 10 7 19 15 18 19 5 16 16 10\n27\nmazvpxpjlsqcomgattpdvpyaxeh\n3 11 2 24 27 12 24 26 14 20 27 5 1 16 6 8 24 14 21 1 25 2 16 1 27 9\n",
+    "expectedOutput": "9\n5\n"
+  },
+  {
+    "input": "3\n8\nsfdyhezq\n9 9 5 3 10 8 8 5 6 6 8 10 6 6 8 5 9 3 1 5 9 10 9 9 8 10\n8\nkutxmvej\n4 7 5 4 4 2 3 4 2 1 9 9 2 6 7 2 7 9 5 1 7 3 2 1 3 2\n18\ngycskrphejjtnjdzei\n8 18 18 9 18 18 17 10 1 7 8 9 15 12 7 19 18 7 7 10 2 18 20 5 12 12\n",
+    "expectedOutput": "5\n2\n7\n"
+  },
+  {
+    "input": "4\n28\nmkjeemvhmxdqclifmsszskdhaxpn\n20 4 10 17 21 12 18 3 2 27 14 2 11 26 19 5 3 14 22 2 17 12 21 25 22 6\n16\nzyodgnhrupngmeda\n4 13 2 14 1 9 15 15 12 14 13 7 12 18 6 13 3 10 8 13 18 4 5 2 12 5\n28\nzbxcxausagrjpfeuhobhchwppupy\n14 28 8 26 18 9 17 22 16 17 7 6 24 20 22 28 24 19 8 3 1 11 23 21 23 15\n28\njxbpxclffkwxczihxuxxnwpflsey\n24 30 11 28 27 4 12 20 27 22 22 7 16 16 27 4 21 1 3 17 30 15 10 8 2 22\n",
+    "expectedOutput": "7\n10\n8\n8\n"
+  },
+  {
+    "input": "1\n13\nfoxqxgxqsnrww\n12 6 13 14 14 13 6 11 3 9 6 8 1 14 7 3 3 13 15 13 8 5 2 11 7 3\n",
+    "expectedOutput": "3\n"
+  },
+  {
+    "input": "2\n27\newhveqypyhskmuznuscewaoyucc\n6 5 1 1 9 7 20 27 29 5 27 4 10 16 7 29 28 9 24 26 20 16 8 8 24 26\n14\nercjihwdqbuhnf\n2 8 2 5 7 4 16 10 1 7 16 8 16 9 5 11 16 11 13 10 3 4 4 7 12 1\n",
+    "expectedOutput": "10\n4\n"
+  },
+  {
+    "input": "3\n13\nbmrzlklyifped\n1 6 15 12 10 7 15 7 15 4 12 14 6 8 14 5 5 11 3 11 12 5 2 7 4 6\n8\nyjrdmfnf\n4 2 1 7 3 9 2 3 9 6 8 10 3 1 6 2 3 3 6 4 3 7 7 10 7 2\n33\nyqrnabekhzdibudessatanpmixeiutsai\n15 27 10 31 16 25 3 35 6 2 11 12 23 35 31 9 1 35 28 27 9 21 32 35 32 26\n",
+    "expectedOutput": "6\n3\n9\n"
+  },
+  {
+    "input": "4\n6\ninxwdf\n2 6 7 4 2 6 7 4 5 8 7 7 3 8 1 1 4 1 7 8 2 2 4 3 6 1\n34\nmhbbxgdqdpddopazqyrxekkqppwzenxvbz\n31 10 33 19 24 32 1 23 4 30 21 21 10 8 30 15 25 9 22 2 10 25 36 29 23 1\n35\nhjbezacftkxhxiwiehpdxqbstsrsueviqeq\n35 33 15 36 31 32 15 31 37 18 25 27 22 3 29 23 4 33 6 33 33 1 3 20 15 29\n37\nszawqmlcujeubxpxjhguyxiittbqorfmnteqk\n3 33 14 20 2 1 10 29 17 9 6 28 1 13 4 11 30 11 27 13 39 28 34 13 8 36\n",
+    "expectedOutput": "3\n9\n14\n9\n"
+  },
+  {
+    "input": "1\n13\ntfcftlprliwnf\n15 11 8 13 7 12 8 4 12 5 1 1 12 13 15 1 15 14 1 3 5 13 15 6 10 1\n",
+    "expectedOutput": "4\n"
+  },
+  {
+    "input": "2\n33\nzwwltfxjpgwizsmyvtguhlirklenrtcpo\n18 6 4 35 34 25 27 1 34 32 12 33 25 22 31 13 20 5 5 21 18 15 9 28 9 28\n5\notxid\n2 4 1 6 1 4 3 4 7 3 7 5 6 7 7 3 4 1 3 3 1 2 4 2 1 3\n",
+    "expectedOutput": "9\n2\n"
+  },
+  {
+    "input": "3\n32\nprhxghhqmlkadktvzgcwwrckcskjujwu\n24 34 1 33 18 16 8 6 30 9 26 4 8 14 20 18 17 32 18 2 24 24 20 33 27 28\n41\nueiupobtchveebbkpjkprztfynnzepulvathbgjsl\n41 10 21 8 11 33 31 23 24 3 31 14 33 33 35 42 7 34 6 12 24 42 5 22 13 38\n41\nwrxexxhwhcsdernyrfhnkmjpguouttmaivukngoqv\n31 22 30 42 28 32 42 38 5 9 23 21 9 4 11 15 12 2 26 9 3 34 36 39 33 16\n",
+    "expectedOutput": "7\n11\n11\n"
+  },
+  {
+    "input": "4\n8\nxdgmvgkv\n6 10 1 1 8 3 7 8 7 8 1 6 3 2 9 10 1 1 8 6 6 10 8 9 5 3\n31\nbgazdrpdavkjlzmbabtwyaaoblhytfm\n9 24 13 26 10 28 19 31 20 9 9 15 14 5 21 2 20 13 20 30 18 12 2 24 32 20\n16\nnksmocexpgewtxkk\n8 5 1 4 9 4 4 15 1 2 5 9 3 3 13 4 1 5 13 8 3 17 15 11 8 16\n39\nxehharxtkgizzhjkfmvpkduktnpbsivrssmudvp\n21 41 30 17 2 19 41 5 23 39 15 40 31 12 12 32 30 12 13 21 36 5 33 15 16 29\n",
+    "expectedOutput": "3\n9\n5\n11\n"
+  },
+  {
+    "input": "1\n38\nkstornsakchvmokbinjoykfmyirpclprngcoew\n14 16 20 9 32 31 2 37 39 34 20 1 12 14 6 36 2 21 30 35 3 31 34 33 30 1\n",
+    "expectedOutput": "9\n"
+  },
+  {
+    "input": "2\n21\nfktkljeefobnjoehnzput\n10 7 5 20 20 16 12 15 18 18 19 13 11 23 11 22 6 23 18 14 21 11 17 14 2 10\n13\njkhjygjouqcjm\n5 3 15 6 1 8 3 14 8 7 8 7 8 13 3 1 9 11 1 8 1 10 2 13 13 6\n",
+    "expectedOutput": "10\n5\n"
+  },
+  {
+    "input": "3\n28\nhdqbisibtovafopqwlxxwrrvkhqw\n30 23 20 28 23 6 22 28 21 7 2 30 28 27 25 25 5 17 14 27 11 24 1 18 11 19\n30\nndttrajspyvcrwuiuofluhblhysazj\n20 27 31 32 23 32 10 13 23 17 18 4 15 21 32 4 12 21 4 28 1 14 2 16 14 7\n12\ntndljhnathva\n5 1 2 4 5 10 7 3 2 7 3 4 1 4 7 8 13 2 11 7 12 1 14 4 14 6\n",
+    "expectedOutput": "9\n7\n4\n"
+  },
+  {
+    "input": "4\n11\nnqhmaeqebqg\n11 11 5 5 3 3 10 7 5 2 4 1 3 7 5 11 3 4 2 13 8 6 11 12 1 9\n28\njttdrtbonmeumykwrywvivsibhxv\n19 17 2 29 13 4 23 26 11 18 10 6 28 12 19 14 4 8 26 8 15 25 27 3 5 6\n20\niamwyukgtahkuujlighm\n7 2 15 8 7 22 19 20 8 12 11 4 12 11 22 9 4 10 5 3 12 18 9 16 3 18\n37\nakdyzscbaaiifbkgwbpptdfdorlvgnzshglwz\n36 9 21 1 6 28 29 24 9 19 30 24 6 36 33 4 3 14 36 29 14 37 39 33 39 18\n",
+    "expectedOutput": "3\n8\n6\n13\n"
+  },
+  {
+    "input": "1\n3\njlt\n3 5 2 5 5 4 4 1 1 5 1 3 4 3 5 4 2 5 5 1 1 4 2 5 1 3\n",
+    "expectedOutput": "2\n"
+  },
+  {
+    "input": "2\n41\njysqafptrdhmeqjaxsuvhhhppxdxbtgexplpvnauq\n43 11 36 25 35 5 33 25 41 23 17 4 31 37 6 3 7 35 7 33 36 15 37 15 40 39\n36\nfrwilunvqpayarczeeocqceiwhlozijwhoew\n4 29 13 26 7 25 25 4 14 19 35 38 16 30 38 20 25 15 16 3 10 22 8 28 1 1\n",
+    "expectedOutput": "8\n8\n"
+  },
+  {
+    "input": "3\n36\nwhnqxkzdbhpjutyzwjhitrnmmmgyzgohhluv\n14 9 14 18 4 7 7 3 21 12 13 3 10 29 36 35 7 37 37 16 14 12 1 18 29 17\n26\nglxqyzrktmpeuibvpqcqtojzab\n6 19 20 27 1 22 11 23 12 1 9 9 1 24 26 4 15 25 7 11 3 6 11 10 23 25\n22\nffqdbnhkpzxrzrvzvlxfqc\n6 24 3 4 23 18 20 24 1 9 15 14 8 8 17 15 17 21 24 19 22 20 18 19 21 2\n",
+    "expectedOutput": "7\n9\n5\n"
+  },
+  {
+    "input": "4\n13\npoanaimhhynlx\n6 5 14 3 3 14 8 13 12 15 2 9 2 9 4 10 11 2 1 13 2 7 4 12 7 6\n28\nloaykokdvxmyzzhzibjkrekysjxx\n6 26 3 10 19 7 18 26 16 21 14 4 4 6 4 23 10 23 29 14 19 24 23 30 22 21\n34\nvuusfiwojbyftqucgellcwevprpwawztwo\n24 5 18 14 26 11 22 22 35 1 36 24 22 30 2 10 20 35 29 33 19 24 36 9 13 26\n16\nrprqsqmzrzgtgdnp\n2 9 18 9 13 10 1 9 1 3 17 9 14 18 2 15 1 1 7 5 10 13 3 6 4 5\n",
+    "expectedOutput": "6\n14\n12\n3\n"
+  },
+  {
+    "input": "1\n34\nzxpgmqlthutibpyiuabgfspoftwaxdumyb\n25 11 8 6 16 17 10 7 27 8 32 6 10 18 24 31 18 16 9 21 12 3 27 33 15 21\n",
+    "expectedOutput": "10\n"
+  },
+  {
+    "input": "2\n17\nvbjedliozetvlnrti\n12 1 12 19 6 10 5 10 10 5 6 14 7 9 5 9 7 3 16 7 18 3 15 18 13 8\n23\nqwhltqqciilpxnvpqxzflod\n21 2 10 18 6 21 1 23 17 5 17 23 1 17 23 23 14 18 10 22 7 7 5 10 8 6\n",
+    "expectedOutput": "5\n10\n"
+  },
+  {
+    "input": "3\n13\ndheqglwlpttry\n12 11 1 10 7 10 1 13 11 12 10 7 10 9 15 6 7 1 12 6 6 3 15 5 11 2\n24\ngkxfcrbmbpofxajcyzhrhbfo\n9 22 6 25 13 15 5 11 8 18 16 19 6 11 8 10 6 4 19 13 20 15 25 23 14 4\n16\nyghtznsduoedmrlt\n14 13 12 9 6 12 2 15 16 5 14 14 9 4 13 7 2 10 1 5 5 10 4 15 18 12\n",
+    "expectedOutput": "6\n7\n6\n"
+  },
+  {
+    "input": "4\n35\nhjweotcslkyfvafktbhaklfbhwmwhehmsqp\n11 28 11 36 11 18 17 25 2 20 18 26 16 11 5 13 9 12 35 7 3 19 7 17 17 5\n39\nyetvwrkgcmjssmsnkszvdrxdiwvspbhxtxhwbtt\n6 4 28 29 31 19 40 23 23 1 16 32 1 16 15 37 19 10 7 27 14 6 20 11 36 15\n7\ntmkgnbe\n6 9 3 3 8 1 3 4 5 9 1 3 4 5 6 5 7 8 5 4 3 2 7 2 3 6\n13\nyeqbzzqbtcpzt\n1 8 1 10 5 15 12 11 15 1 14 13 10 8 7 12 10 2 3 5 4 3 7 9 15 12\n",
+    "expectedOutput": "10\n6\n3\n6\n"
+  },
+  {
+    "input": "1\n32\nfqhvminnztworwfvqrtvyshdimaztnym\n1 25 33 9 28 23 22 20 18 7 32 30 24 31 15 19 22 7 10 22 7 4 25 22 1 19\n",
+    "expectedOutput": "8\n"
+  },
+  {
+    "input": "2\n17\nfldjcumcnnmjrfmav\n4 8 7 9 12 2 3 19 17 10 2 19 10 9 9 2 16 12 16 9 16 17 2 9 13 4\n34\nzsrixvmaokyjkaslfvrruredfhabnphtau\n16 7 36 10 6 32 17 31 10 16 2 34 28 2 24 33 3 28 10 15 15 18 15 29 2 24\n",
+    "expectedOutput": "7\n9\n"
+  },
+  {
+    "input": "3\n35\nyzngfbgufuqjtgigslfutmravlvigqgbgpt\n30 14 3 31 28 10 27 8 1 17 37 9 27 35 5 26 8 28 26 17 19 26 25 33 33 20\n16\nnqcjrlzovybsbrcr\n8 17 16 9 8 15 12 1 3 2 13 2 15 4 14 13 18 15 11 17 5 5 4 9 8 16\n10\nmekexlfuhc\n8 6 12 9 2 2 4 2 11 6 5 4 8 4 6 9 8 5 9 12 8 9 7 7 7 6\n",
+    "expectedOutput": "10\n7\n2\n"
+  },
+  {
+    "input": "4\n36\nktitpmrndemvpbdjislgqwtcxdkdfhoteqqr\n6 11 35 19 34 13 38 19 38 37 4 7 17 15 27 37 6 31 15 33 15 29 5 5 8 19\n35\niejacgpwbrdjxgwjabfoxplefodypclzsty\n6 29 29 18 9 15 9 24 21 31 14 15 21 31 31 19 34 30 8 36 34 36 22 33 14 22\n25\notjbjhffxaqtueyswkugtjqnv\n10 27 6 15 24 13 16 22 12 2 26 20 21 19 5 27 25 5 18 1 10 6 10 24 26 25\n23\nxpvwocwfjlssmsubddcbygm\n17 18 24 2 2 18 4 18 11 16 9 14 4 14 5 22 23 23 13 9 8 3 11 25 7 3\n",
+    "expectedOutput": "12\n9\n8\n7\n"
+  },
+  {
+    "input": "1\n39\nzhkqpwzvzvubhwoaeyymacdcydbdylexibkbnij\n7 40 34 30 4 9 3 14 11 38 40 2 11 31 2 39 18 9 36 6 34 41 9 16 15 10\n",
+    "expectedOutput": "9\n"
+  },
+  {
+    "input": "2\n14\nezfctishvhtqpb\n8 10 2 5 13 1 12 4 2 8 9 12 12 6 1 14 15 6 4 5 15 4 13 16 15 14\n7\napjvojz\n3 9 4 4 4 9 5 2 1 5 1 2 6 4 3 7 8 7 9 2 6 4 5 9 5 7\n",
+    "expectedOutput": "4\n3\n"
+  },
+  {
+    "input": "3\n21\nsxrffpewtbyatehaaarlz\n14 15 21 3 4 22 22 3 21 2 8 13 3 17 19 19 18 15 20 1 10 13 11 11 17 19\n1\nc\n1 3 3 3 3 1 1 1 3 1 2 2 3 3 3 2 2 3 2 1 2 1 2 1 1 1\n40\nqltpgzxdnqaruejtwrsykkwatldnieuqifnurxwm\n41 16 16 8 31 13 7 29 27 6 6 36 16 5 13 39 30 26 21 20 5 1 15 36 33 13\n",
+    "expectedOutput": "6\n1\n7\n"
+  },
+  {
+    "input": "4\n5\njtase\n5 3 3 2 1 3 1 6 2 3 1 6 7 7 7 2 2 1 7 7 5 5 6 4 4 7\n39\nflrpxgosryrgayfqfnsjnoheswskgfnspvoyxov\n13 13 28 7 33 17 20 28 33 13 5 38 33 22 9 4 38 8 30 22 9 31 10 26 25 19\n27\nrizgmcnjjpncotjholhkfhsefes\n11 21 25 16 10 16 26 6 18 5 21 6 20 7 7 26 1 4 17 22 29 18 4 16 26 10\n4\nsqtx\n2 1 6 3 3 1 6 1 4 1 6 4 1 6 3 5 5 6 5 2 2 5 5 4 5 3\n",
+    "expectedOutput": "3\n10\n6\n2\n"
+  },
+  {
+    "input": "1\n25\netsrmysiypetfonxkvgqxgugw\n6 3 5 22 7 2 8 12 15 17 6 18 24 9 6 25 4 16 9 13 26 3 8 21 21 2\n",
+    "expectedOutput": "9\n"
+  },
+  {
+    "input": "2\n13\nbocxnnieyycoh\n3 7 11 10 6 5 8 11 6 14 8 15 9 5 3 13 15 9 14 11 13 15 13 12 11 13\n28\nctdwtrekpjcljydsuakziqyufebc\n11 12 26 1 15 19 5 9 24 25 23 20 4 2 11 21 15 16 26 9 30 15 18 28 28 28\n",
+    "expectedOutput": "5\n11\n"
+  },
+  {
+    "input": "3\n23\nevyweofxcvbmafbvudcqbbm\n7 5 6 17 19 11 10 7 11 17 11 25 1 16 23 7 6 6 13 13 25 20 8 10 8 25\n38\nvvvwmzrpdjroxdmkjrutmseabncpjgwrxwmdyp\n10 37 9 27 30 36 4 30 40 18 26 14 22 21 13 35 8 16 19 29 33 8 21 15 8 23\n37\ntttydlgwufirmiizuojbrhwypyafgbsnexzfy\n15 10 30 24 2 14 7 7 19 29 15 1 22 34 31 27 13 11 20 31 3 23 12 22 38 34\n",
+    "expectedOutput": "8\n13\n7\n"
+  },
+  {
+    "input": "4\n27\nvhgczwjwsgmswebhcniuanmjwwa\n28 20 2 20 23 6 9 5 14 13 25 5 22 14 20 15 19 15 5 20 7 20 2 18 24 23\n37\niczelgocpmkauogjajreympldpgupunqubpus\n18 4 11 23 38 8 33 11 22 2 12 32 14 7 7 28 2 13 6 34 31 29 34 34 4 4\n25\njbcmqrprghriumdntpppgqrbt\n23 2 20 18 15 16 8 20 24 1 6 6 5 16 12 8 4 20 14 23 22 26 3 6 17 27\n10\ncyjxmvtxbl\n11 10 7 3 11 12 1 9 5 7 12 1 3 4 10 8 11 8 4 8 9 8 8 6 4 6\n",
+    "expectedOutput": "7\n9\n8\n4\n"
+  },
+  {
+    "input": "1\n8\nltmrjvdu\n9 2 3 2 1 6 5 9 3 4 5 10 6 7 10 8 8 10 1 3 1 1 2 4 2 7\n",
+    "expectedOutput": "3\n"
+  },
+  {
+    "input": "2\n5\nhsizr\n4 5 6 6 5 2 5 7 1 5 7 6 2 5 4 7 5 7 4 7 4 5 6 4 7 4\n37\nnvjsgzzehfvyqyqziztnjjgycmrtoytnjvtgb\n10 5 26 25 30 4 34 12 24 12 15 7 9 37 17 36 25 19 3 1 29 36 16 12 24 7\n",
+    "expectedOutput": "2\n8\n"
+  },
+  {
+    "input": "3\n41\ndjqjjozrpxpqpqrjfabydqttaockuqfewulamoduu\n43 25 3 32 15 4 19 19 26 21 8 25 17 40 42 40 28 12 40 16 43 29 37 23 41 35\n6\noxcdlo\n4 5 7 1 5 1 2 4 2 4 1 3 6 1 4 1 6 8 6 5 8 1 1 4 2 4\n29\nrmqjlezuevkntdgewkpxgbmfheric\n11 21 20 18 13 26 7 13 5 5 13 29 3 18 27 25 1 28 22 23 24 6 24 11 20 5\n",
+    "expectedOutput": "12\n3\n7\n"
+  },
+  {
+    "input": "4\n2\nku\n3 1 4 4 4 2 2 1 1 3 3 2 2 2 3 1 1 4 2 3 4 1 1 4 4 1\n1\ns\n3 2 2 1 2 2 2 3 1 3 2 2 2 3 2 2 1 1 1 2 1 3 2 2 2 2\n14\nnvenphblxuqjeg\n13 13 3 2 13 8 9 2 6 2 6 4 14 12 8 15 11 4 15 4 2 8 7 11 8 6\n22\njuwgqrrcwmfxvfufuemxdr\n4 9 23 10 13 7 2 22 21 16 15 9 6 20 15 13 14 8 19 7 23 19 24 22 1 20\n",
+    "expectedOutput": "2\n1\n5\n7\n"
+  },
+  {
+    "input": "1\n20\nzasbsytvizyedahtrxvc\n14 7 19 11 1 1 4 22 13 6 7 21 6 13 5 13 4 21 4 17 15 1 19 16 6 1\n",
+    "expectedOutput": "6\n"
+  },
+  {
+    "input": "2\n17\nxmfowbmriwgcmgtzh\n6 7 1 5 17 3 5 7 14 19 3 1 7 9 2 16 11 12 3 8 9 19 17 15 15 4\n17\noszqcpadnhvijuzyz\n18 16 17 3 1 12 6 13 2 9 9 19 14 10 18 4 1 2 11 16 14 18 2 17 18 17\n",
+    "expectedOutput": "6\n5\n"
+  },
+  {
+    "input": "3\n15\nvcpsounsxzgytqt\n12 1 7 6 1 8 6 15 14 3 10 3 5 12 15 4 10 14 7 16 13 9 14 8 12 13\n19\nnvnljkzhkcjzotreohp\n17 2 9 7 15 5 11 15 4 4 11 1 5 18 4 7 3 1 5 8 5 20 7 6 16 2\n37\ndnipjjdyxemkiqeqgdazutdvcdizimxcwlzim\n30 32 18 39 30 27 12 38 1 6 33 29 19 36 21 30 19 21 13 29 4 3 19 28 5 8\n",
+    "expectedOutput": "7\n4\n7\n"
+  },
+  {
+    "input": "4\n17\nbpwkxbhkqavqtcgnr\n17 18 9 8 16 13 18 3 1 2 18 3 11 10 5 4 12 10 5 18 4 1 2 9 8 7\n12\noysjvmbtaaen\n12 5 11 8 6 10 6 2 12 5 5 14 11 10 12 11 2 14 12 9 10 5 3 12 14 9\n22\nmbjqitltsbihfonwphowuq\n16 11 24 5 12 18 17 20 9 17 8 1 4 24 1 10 14 8 10 3 11 24 13 15 8 13\n8\nnozhjjbk\n8 7 7 4 7 2 4 5 7 5 1 3 7 4 5 3 2 7 3 1 4 3 9 7 1 6\n",
+    "expectedOutput": "6\n5\n5\n5\n"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-plaid-2",
+  "title": "把牌堆循环移到升序",
+  "explanation": "## 思路\n\n一次操作把顶部 `k` 张牌整体移到底部，相当于把数组循环左移 `k` 位。所以只有当牌组是 `1..n` 的某个循环移位时才可能排好序，并且需要移走的正是排在 `1` 前面的那些牌。\n\n1. 找到 `1` 的下标 `pos`。\n2. 检查从 `pos` 开始循环读 `n` 张牌是否依次为 `1, 2, …, n`。\n3. 是则返回 `pos`，否则返回 `-1`。\n\n## 正确性\n\n循环左移 `k` 位后，原下标 `k` 的牌到了顶部。要排好序，顶部必须是 `1`，所以 `k` 只能等于 `1` 的下标，不存在其他选择；剩下只需验证移位后整体有序。`k ∈ [0, n-1]` 覆盖了所有不同的移位，答案唯一，也就是最小值。\n\n## 复杂度\n\n时间 `O(n)`，空间 `O(1)`。\n\n## 易错点\n\n- 已经有序时 `pos = 0`，返回 `0` 而不是 `-1`。\n- 必须循环检查整圈，不能只看 `pos` 之后的部分，例如 `[3, 4, 5, 1, 2]` 中 `1,2` 后面还要接回 `3,4,5`。\n- 样例 `[1,4,2,3] → -1`、`[3,4,5,1,2] → 3` 已跑通。\n\n\n## 手算示例\n\n第二组中，牌堆从上到下为 3、4、5、1、2。牌 1 之前有三张牌，所以唯一要试的是移动三张。把 3、4、5 整段放到 1、2 后面，得到 1、2、3、4、5。如果错误地把前三张逆序放到底部，末尾将是 5、4、3，这与整段搬移的规则不符。",
+  "solutions": [
+    {
+      "language": "python",
+      "code": "def solve(raw):\n    n, *cards = map(int, raw.split())\n    k = cards.index(1)\n    for i in range(n):\n        if cards[(i + k) % n] != i + 1:\n            return \"-1\"\n    return str(k)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+    }
+  ],
+  "sourceUrl": "https://oamaster.com/docs/companies/plaid#2-min-shuffle-moves-to-sort-deck",
+  "sourceContentHash": "2605ab48c3d8bf96a977b4773693bb1b97ead9b4da18a2cb36edbadc4f769e0b",
+  "author": "CSWork"
+}
