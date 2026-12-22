@@ -313,7 +313,7 @@ function KnowledgeCheck({ id }: { id: string }) {
       >
         重做
       </button>
-      <p role="status">{feedback}</p>
+      <output>{feedback}</output>
     </form>
   );
 }
@@ -912,7 +912,7 @@ export function OaLibrary({ navigate }: { navigate?: Navigate }) {
               />
               {t('只看可练习', 'Practice-ready only')}
             </label>
-            <a href="/sduoj#/problem?group=oa&status=quiz">单选自测</a>
+            <button type="button" onClick={() => window.location.assign('/sduoj#/problem?group=oa&status=quiz')}>单选自测</button>
             <label className="oa-search">
               {t('搜索题目', 'Search problems')}
               <input

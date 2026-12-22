@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { oaQuiz, gradeQuiz } from '../lib/oa-quiz';
 
-test('单选自测支持错答反馈，不能把空选项或代码题当作通过', () => {
+void test('单选自测支持错答反馈，不能把空选项或代码题当作通过', () => {
   const ids = [
     'oa-sig-7',
     ...Array.from({ length: 6 }, (_, i) => 'oa-meshy-' + (i + 1)),

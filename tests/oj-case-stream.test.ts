@@ -222,7 +222,7 @@ test('a full runner narrows a new submission before its first case waits', async
   assert.equal(started, 6);
 });
 
-test('重复评测只启动一次，保持各自序号，不跨提交或不同答案复用', async () => {
+void test('重复评测只启动一次，保持各自序号，不跨提交或不同答案复用', async () => {
   const rows = ['A', 'B', 'A', 'A', 'A'].map((input, i) => ({
     input,
     expectedOutput: i === 3 ? 'y' : 'x',
