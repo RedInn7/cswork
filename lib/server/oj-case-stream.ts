@@ -102,3 +102,44 @@ export function createSlots(size: number) {
     },
   };
 }
+
+/**
+ * 在一次 OA 提交内合并输入和期望值都相同的任务。仍按原用例顺序分别判分，
+ * 保留各自的权重、反馈可见范围和序号。只保留重复项，限制缓存的最大输出量。
+ */
+export function shareRepeatedRuns<
+  T extends { input: string; expectedOutput: string | null },
+  R,
+>(
+  cases: readonly T[],
+  run: (item: T) => Promise<R>,
+  retainedBytes: (result: R) => number,
+) {
+  const counts = new Map<string, number>();
+  for (const item of cases)
+    counts.set(item.input, (counts.get(item.input) ?? 0) + 1);
+  const pending = new Map<
+    string,
+    { expected: string | null; result: Promise<R> }
+  >();
+  let remaining = 4 * 1024 * 1024;
+  return (item: T): Promise<R> => {
+    const left = (counts.get(item.input) ?? 1) - 1;
+    counts.set(item.input, left);
+    const shared = pending.get(item.input);
+    if (!left) pending.delete(item.input);
+    if (shared && shared.expected === item.expectedOutput) return shared.result;
+    if (!left || shared || remaining <= 0) return run(item);
+    // 正在执行的任务由原并发窗口限制，完成后按实际输出量决定是否继续保留。
+    const result = run(item).then((value) => {
+      if (pending.has(item.input)) {
+        const size = retainedBytes(value);
+        if (size > remaining) pending.delete(item.input);
+        else remaining -= size;
+      }
+      return value;
+    });
+    pending.set(item.input, { expected: item.expectedOutput, result });
+    return result;
+  };
+}
