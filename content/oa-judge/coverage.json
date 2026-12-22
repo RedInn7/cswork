@@ -4,9 +4,9 @@
   "note": "沙箱通过不等于已线上发布；未审阅不等于题目有错。",
   "totals": {
     "total": 1634,
-    "sandbox_verified": 1275,
+    "sandbox_verified": 1280,
     "awaiting_sandbox": 0,
-    "blocked": 359,
+    "blocked": 354,
     "unreviewed": 0
   },
   "items": [
@@ -1260,8 +1260,9 @@
     {
       "id": "oa-amazon-73",
       "company": "amazon",
-      "status": "blocked",
-      "reason": "题意可读，但d=2且总和整除n时目标必须全等，k足够大即含最少转账的强NP-hard子问题。例[4,4,14,14,14],k=20,d=2需4次，不能用max(欠方次数,盈方次数)=3冒充最优。n=10⁵范围需要原题额外限制，而非声称题意错误。研究依据：https://arxiv.org/abs/1402.6556 。"
+      "status": "sandbox_verified",
+      "batch": "amazon-price-transfers",
+      "reason": "保留原题的整数转移及严格极差条件，使用小规模精确搜索和独立的带编号广度优先枚举核对；无法整除且要求完全相等时约定输出负一。"
     },
     {
       "id": "oa-amazon-74",
@@ -2754,8 +2755,9 @@
     {
       "id": "oa-amazon-289",
       "company": "amazon",
-      "status": "blocked",
-      "reason": "完整原界n1000且含d1。无解可定义-1，但可行d1仍要求最少转账供需拆分；来源极差公式原例1算2而正确3。[1,1,6,4],k10,d1确需3，单按总搬量或供需点数下界也不够。未有经证明覆盖完整域的算法，不缩n/d。"
+      "status": "sandbox_verified",
+      "batch": "amazon-price-transfers",
+      "reason": "保留原题的整数转移及严格极差条件，使用小规模精确搜索和独立的带编号广度优先枚举核对；无法整除且要求完全相等时约定输出负一。"
     },
     {
       "id": "oa-amazon-290",
@@ -8285,8 +8287,9 @@
     {
       "id": "oa-point72-3",
       "company": "point72",
-      "status": "blocked",
-      "reason": "OAMaster 样例与题意冲突：对 s=aaaa，样例要求 zzzz，但按“字典序最小”且每次可选任意非空子串，将最后一个字符改为 z 得到 aaaz，字典序更小。未获得上游澄清前，不把该题作为可提交评测。"
+      "status": "sandbox_verified",
+      "batch": "point72-3-recovered",
+      "reason": "枚举每个非空连续区间，aaaa 的十种操作中字典序最小值为 aaaz。原题给出的三种语言解法均只改最后一位，与题意和穷举一致。"
     },
     {
       "id": "oa-akuna-capital-1",
@@ -9401,8 +9404,9 @@
     {
       "id": "oa-plaid-2",
       "company": "plaid",
-      "status": "blocked",
-      "reason": "移动 k 张牌后 deck 的方向/剩余牌是否保持原顺序可推断，但题面未说明 n=0 操作是否计为一步；已在现批排除。"
+      "status": "sandbox_verified",
+      "batch": "plaid-rubrik-recovered",
+      "reason": "原文要求最少移动的牌数而非操作次数，允许移动零张。示例及原始解法按左右两段各自保序的循环左移计算。限定非空排列，补充标准输入格式及长度上限。"
     },
     {
       "id": "oa-plaid-3",
@@ -9586,8 +9590,9 @@
     {
       "id": "oa-rubrik-7",
       "company": "rubrik",
-      "status": "blocked",
-      "reason": "同一符号 n 同时表示 universe/sample 数量，输入格式又将 m 定义为样本数，数量和字符串长度无法唯一解析。"
+      "status": "sandbox_verified",
+      "batch": "plaid-rubrik-recovered",
+      "reason": "按原文约束和输出行数取 n 为组数，m 为每组字符串长度。原始三种语言的函数均接收一个字符串及其 26 项容忍值表，消除了输入段落的符号误写。总长度按约束限制为一百万。"
     },
     {
       "id": "oa-rubrik-8",

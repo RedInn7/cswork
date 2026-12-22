@@ -1,0 +1,14 @@
+[
+  {
+    "name": "忽略出现条件",
+    "code": "def solve(raw):\n    words = iter(raw.split())\n    answers = []\n    for _ in range(int(next(words))):\n        m = int(next(words))\n        s = next(words)\n        limits = [int(next(words)) for _ in range(26)]\n        counts = [0] * 26\n        left = best = 0\n        for right, ch in enumerate(s):\n            counts[ord(ch)-97] += 1\n            while right-left+1 > min(limits[i] for i in range(26)):\n                counts[ord(s[left])-97] -= 1\n                left += 1\n            best = max(best, right-left+1)\n        answers.append(str(best))\n    return \"\\n\".join(answers)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+  },
+  {
+    "name": "只看最大容忍值",
+    "code": "def solve(raw):\n    words = iter(raw.split())\n    answers = []\n    for _ in range(int(next(words))):\n        m = int(next(words))\n        s = next(words)\n        limits = [int(next(words)) for _ in range(26)]\n        counts = [0] * 26\n        left = best = 0\n        for right, ch in enumerate(s):\n            counts[ord(ch)-97] += 1\n            while right-left+1 > max(limits[i] for i in range(26) if counts[i]):\n                counts[ord(s[left])-97] -= 1\n                left += 1\n            best = max(best, right-left+1)\n        answers.append(str(best))\n    return \"\\n\".join(answers)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+  },
+  {
+    "name": "只看右端字母",
+    "code": "def solve(raw):\n    words = iter(raw.split())\n    answers = []\n    for _ in range(int(next(words))):\n        m = int(next(words))\n        s = next(words)\n        limits = [int(next(words)) for _ in range(26)]\n        counts = [0] * 26\n        left = best = 0\n        for right, ch in enumerate(s):\n            counts[ord(ch)-97] += 1\n            while right-left+1 > limits[ord(ch)-97]:\n                counts[ord(s[left])-97] -= 1\n                left += 1\n            best = max(best, right-left+1)\n        answers.append(str(best))\n    return \"\\n\".join(answers)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+  }
+]

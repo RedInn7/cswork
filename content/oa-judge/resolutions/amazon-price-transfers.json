@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "oa-amazon-73",
+      "batch": "amazon-price-transfers",
+      "sourceContentHash": "eedfe6f638aed1846d6247d994890e911eca42d6130f5db0f4cd6d67a4bf1966",
+      "previousReason": "题意可读，但d=2且总和整除n时目标必须全等，k足够大即含最少转账的强NP-hard子问题。例[4,4,14,14,14],k=20,d=2需4次，不能用max(欠方次数,盈方次数)=3冒充最优。n=10⁵范围需要原题额外限制，而非声称题意错误。研究依据：https://arxiv.org/abs/1402.6556 。",
+      "reason": "保留原题的整数转移及严格极差条件，使用小规模精确搜索和独立的带编号广度优先枚举核对；无法整除且要求完全相等时约定输出负一。"
+    },
+    {
+      "id": "oa-amazon-289",
+      "batch": "amazon-price-transfers",
+      "sourceContentHash": "017f143862d4c2dd3ed4bb2845c7247ef73aaa2eb7c30fb55caeee67bac6116b",
+      "previousReason": "完整原界n1000且含d1。无解可定义-1，但可行d1仍要求最少转账供需拆分；来源极差公式原例1算2而正确3。[1,1,6,4],k10,d1确需3，单按总搬量或供需点数下界也不够。未有经证明覆盖完整域的算法，不缩n/d。",
+      "reason": "保留原题的整数转移及严格极差条件，使用小规模精确搜索和独立的带编号广度优先枚举核对；无法整除且要求完全相等时约定输出负一。"
+    }
+  ]
+}

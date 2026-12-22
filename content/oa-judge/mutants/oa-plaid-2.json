@@ -1,0 +1,14 @@
+[
+  {
+    "name": "只找首牌",
+    "code": "def solve(raw):\n    n, *cards = map(int, raw.split())\n    k = cards.index(1)\n    for i in range(1):\n        if cards[(i + k) % n] != i + 1:\n            return \"-1\"\n    return str(k)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+  },
+  {
+    "name": "移动方向写反",
+    "code": "def solve(raw):\n    n, *cards = map(int, raw.split())\n    k = cards.index(1)\n    for i in range(n):\n        if cards[(i + k) % n] != i + 1:\n            return \"-1\"\n    return str((n-k)%n)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+  },
+  {
+    "name": "漏检尾段",
+    "code": "def solve(raw):\n    n, *cards = map(int, raw.split())\n    k = cards.index(1)\n    for i in range(max(1,n-2)):\n        if cards[(i + k) % n] != i + 1:\n            return \"-1\"\n    return str(k)\n\nif __name__ == \"__main__\":\n    import sys\n    print(solve(sys.stdin.read()))\n"
+  }
+]

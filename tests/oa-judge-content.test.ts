@@ -143,7 +143,7 @@ test('Amazon MERN #5 maps to the verified Optimize Box IDs problem, not Amazon #
   assert.equal(canonicalProblem.output, '输出字典序最小的数字串，保留前导零。');
 });
 
-test('Point72 #3 stays blocked while the OAMaster sample contradicts its rule', () => {
+test('Point72 第三题按原规则修订全 a 样例，并保留历史审查记录', () => {
   const registry = JSON.parse(
     readFileSync('content/oa-judge/registry.json', 'utf8'),
   );
@@ -169,9 +169,18 @@ test('Point72 #3 stays blocked while the OAMaster sample contradicts its rule', 
     (item: { id: string }) => item.id === 'oa-point72-3',
   );
   assert.match(source.statement, /Input: aaaa Output: zzzz/);
-  assert(
-    !registry.items.some((item: { id: string }) => item.id === 'oa-point72-3'),
-  );
+  const entry = registry.items.find((item: { id: string }) => item.id === 'oa-point72-3');
+  assert.equal(entry.sourceContentHash, source.contentHash);
+  const pkg = JSON.parse(readFileSync('content/oa-judge/packages/oa-point72-3.json', 'utf8'));
+  const sample = pkg.cases.find((c: { input: string }) => c.input.trim() === 'aaaa');
+  assert.equal(sample.hidden, false);
+  assert.equal(sample.expectedOutput.trim(), 'aaaz');
+  assert(pkg.problem.outputLimit * 1024 >= 100001);
+  assert(pkg.cases.some((c: { input: string }) => c.input.trim().length === 100000));
+  const evidence = JSON.parse(readFileSync('content/oa-judge/source-evidence/point72-3-recovered.json', 'utf8'));
+  const correction = evidence.items[entry.id].corrections[0];
+  assert.equal(correction.original, 'zzzz');
+  assert.equal(correction.corrected, sample.expectedOutput.trim());
   assert(
     !batch.items.some((item: { id: string }) => item.id === 'oa-point72-3'),
   );

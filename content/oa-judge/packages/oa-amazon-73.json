@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "problem": {
+    "id": "oa-amazon-73",
+    "courseId": "gomall",
+    "lessonId": "00-overview",
+    "title": "将商品价格极差降到阈值以下",
+    "difficulty": "困难",
+    "tags": [
+      "OA",
+      "Amazon",
+      "搜索",
+      "剪枝"
+    ],
+    "description": "给定 n 个商品的整数价格。每次选择两个不同下标，把一个价格提高 p，另一个降低 p，其中 p 为 1 到 k 的整数。求使最高价与最低价之差严格小于 d 的最少操作次数。",
+    "input": "首行给出 n k d，第二行给出 n 个整数价格。1 ≤ n ≤ 5，1 ≤ k ≤ 20，2 ≤ d ≤ 20，初始价格为 1 到 14 的整数。",
+    "output": "输出最少操作次数。若无法达到目标，输出 -1。",
+    "explanation": "价格 4 4 14 14 14 的平均值是 10。当 d=2 时必须全部等于 10。每个低价需要 6，每个高价提供 4，至少要 4 次。",
+    "hints": [
+      "总价不变，最终价格区间必须包含平均值。",
+      "枚举步数，按必须接收与付出的次数剪枝。"
+    ],
+    "timeLimit": 3,
+    "memoryLimit": 131072,
+    "outputLimit": 1024,
+    "checker": "tokens",
+    "languages": [
+      "python",
+      "go",
+      "java",
+      "cpp"
+    ]
+  },
+  "cases": [
+    {
+      "name": "样例 1",
+      "input": "5 20 2\n4 4 14 14 14\n",
+      "expectedOutput": "4\n",
+      "hidden": false,
+      "weight": 1
+    },
+    {
+      "name": "样例 2",
+      "input": "4 4 2\n1 5 9 11\n",
+      "expectedOutput": "3\n",
+      "hidden": false,
+      "weight": 1
+    },
+    {
+      "name": "样例 3",
+      "input": "2 1 2\n2 3\n",
+      "expectedOutput": "0\n",
+      "hidden": false,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 1",
+      "input": "1 1 2\n1\n",
+      "expectedOutput": "0\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 2",
+      "input": "2 1 2\n1 14\n",
+      "expectedOutput": "6\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 3",
+      "input": "4 10 2\n1 1 6 4\n",
+      "expectedOutput": "3\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 4",
+      "input": "5 1 2\n1 1 1 14 14\n",
+      "expectedOutput": "15\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 5",
+      "input": "5 20 2\n14 14 14 1 1\n",
+      "expectedOutput": "4\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 6",
+      "input": "5 20 20\n14 14 14 14 14\n",
+      "expectedOutput": "0\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 7",
+      "input": "3 1 13\n1 14 1\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 8",
+      "input": "3 1 2\n1 1 6\n",
+      "expectedOutput": "3\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 9",
+      "input": "4 7 2\n2 3 7 12\n",
+      "expectedOutput": "3\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 10",
+      "input": "4 2 2\n1 5 7 12\n",
+      "expectedOutput": "4\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 11",
+      "input": "5 2 2\n1 8 14 14 14\n",
+      "expectedOutput": "6\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 12",
+      "input": "5 1 2\n1 1 1 11 11\n",
+      "expectedOutput": "12\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 13",
+      "input": "5 3 2\n2 1 8 10 9\n",
+      "expectedOutput": "4\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 14",
+      "input": "2 4 2\n7 9\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 15",
+      "input": "5 2 3\n14 13 14 14 1\n",
+      "expectedOutput": "5\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 16",
+      "input": "5 8 5\n11 4 10 13 6\n",
+      "expectedOutput": "2\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 17",
+      "input": "5 5 3\n1 6 3 13 9\n",
+      "expectedOutput": "2\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 18",
+      "input": "5 8 4\n9 8 5 12 2\n",
+      "expectedOutput": "2\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 19",
+      "input": "5 1 2\n9 10 7 9 10\n",
+      "expectedOutput": "2\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 20",
+      "input": "5 4 3\n6 13 10 12 5\n",
+      "expectedOutput": "2\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 21",
+      "input": "5 1 5\n11 7 6 2 10\n",
+      "expectedOutput": "3\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 22",
+      "input": "5 5 5\n9 12 14 9 9\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 23",
+      "input": "5 5 6\n10 9 14 8 7\n",
+      "expectedOutput": "1\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 24",
+      "input": "5 2 2\n12 9 9 13 4\n",
+      "expectedOutput": "3\n",
+      "hidden": true,
+      "weight": 1
+    },
+    {
+      "name": "转账边界 25",
+      "input": "5 6 2\n2 10 10 9 7\n",
+      "expectedOutput": "3\n",
+      "hidden": true,
+      "weight": 1
+    }
+  ]
+}

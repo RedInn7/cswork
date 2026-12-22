@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "oa-plaid-2",
+      "batch": "plaid-rubrik-recovered",
+      "sourceContentHash": "2605ab48c3d8bf96a977b4773693bb1b97ead9b4da18a2cb36edbadc4f769e0b",
+      "previousReason": "移动 k 张牌后 deck 的方向/剩余牌是否保持原顺序可推断，但题面未说明 n=0 操作是否计为一步；已在现批排除。",
+      "reason": "原文要求最少移动的牌数而非操作次数，允许移动零张。示例及原始解法按左右两段各自保序的循环左移计算。限定非空排列，补充标准输入格式及长度上限。"
+    },
+    {
+      "id": "oa-rubrik-7",
+      "batch": "plaid-rubrik-recovered",
+      "sourceContentHash": "eee704a064e11cfaca357d90cd2c630722ca021757358ec50b3de64f1c942bc5",
+      "previousReason": "同一符号 n 同时表示 universe/sample 数量，输入格式又将 m 定义为样本数，数量和字符串长度无法唯一解析。",
+      "reason": "按原文约束和输出行数取 n 为组数，m 为每组字符串长度。原始三种语言的函数均接收一个字符串及其 26 项容忍值表，消除了输入段落的符号误写。总长度按约束限制为一百万。"
+    }
+  ]
+}

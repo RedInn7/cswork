@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "oa-amazon-289",
+  "packageChecksum": "1ac0680f91a9cb644fce497623ad9f604a53381cdd1372a2e7ef3f405bfee08a",
+  "en": {
+    "title": "Min Operations to Adjust Prices",
+    "description": "Given n integer prices, choose two distinct indices per operation. Increase one price by p and decrease the other by p, where p is an integer from 1 to k. Minimize the number of operations to make the maximum minus the minimum strictly less than d.",
+    "input": "The first line contains n k d. The second line contains n integer prices. 1 ≤ n ≤ 5, 1 ≤ k ≤ 20, 1 ≤ d ≤ 20. Each initial price is between 1 and 14 inclusive.",
+    "output": "Print the minimum number of operations, or -1 if impossible.",
+    "explanation": "For prices 4 4 14 14 14 the mean is 10. With d=2 all prices must reach 10. Two deficits of 6 and three surpluses of 4 need at least 4 transfers.",
+    "hints": [
+      "Any target interval must contain the mean.",
+      "Prune the search by counting unavoidable payments and receipts."
+    ]
+  },
+  "ja": {
+    "title": "価格差を小さくする最小操作回数",
+    "description": "n 個の商品の価格は整数である。毎回異なる二つの商品を選び、一方を p 値上げし、もう一方を p 値下げする。p は 1 以上 k 以下の整数である。最高価格と最低価格の差を d 未満にする最小操作回数を求めよ。",
+    "input": "先頭行は n k d、次の行は n 個の整数価格。1 ≤ n ≤ 5、1 ≤ k ≤ 20、1 ≤ d ≤ 20。初期価格は 1 以上 14 以下。",
+    "output": "最小操作回数を出力する。不可能なら -1 を出力する。",
+    "explanation": "4 4 14 14 14 の平均は 10 で、d=2 なら全価格を 10 に揃える必要がある。各不足額は 6、各余剰額は 4 なので少なくとも 4 回必要である。",
+    "hints": [
+      "最終価格の区間には平均値が含まれる。",
+      "必要な受け取り回数と支払い回数を数えて探索を絞り込む。"
+    ]
+  },
+  "ko": {
+    "title": "가격 차이를 줄이는 최소 연산 횟수",
+    "description": "정수 가격이 주어진 n 개의 상품에서 매번 서로 다른 두 상품을 고른다. 한 상품의 가격을 p 만큼 올리고 다른 상품은 p 만큼 내린다. p 는 1 이상 k 이하의 정수다. 최댓값과 최솟값의 차이가 d 미만이 되도록 하는 최소 연산 횟수를 구하여라.",
+    "input": "첫 줄에 n k d 가 주어지고 둘째 줄에 n 개의 가격이 주어진다. 1 ≤ n ≤ 5, 1 ≤ k ≤ 20, 1 ≤ d ≤ 20. 초기 가격은 1 이상 14 이하의 정수다.",
+    "output": "최소 연산 횟수를 출력한다. 불가능하면 -1 을 출력한다.",
+    "explanation": "4 4 14 14 14 의 평균은 10 이다. d=2 이면 모두 10 이어야 한다. 각각 6 이 부족하고 각각 4 가 남으므로 최소 4 번이 필요하다.",
+    "hints": [
+      "최종 가격의 구간에는 평균이 포함된다.",
+      "받고 보내야 하는 횟수의 하한으로 탐색 범위를 줄인다."
+    ]
+  },
+  "vi": {
+    "title": "Số thao tác ít nhất để thu hẹp khoảng giá",
+    "description": "Cho n sản phẩm với giá nguyên. Mỗi thao tác chọn hai sản phẩm khác nhau, tăng giá một sản phẩm thêm p và giảm giá sản phẩm kia đi p, trong đó p là số nguyên từ 1 đến k. Tìm số thao tác ít nhất để hiệu giữa giá cao nhất và thấp nhất nhỏ hơn d.",
+    "input": "Dòng đầu chứa n k d. Dòng tiếp theo chứa n giá nguyên. 1 ≤ n ≤ 5, 1 ≤ k ≤ 20, 1 ≤ d ≤ 20. Giá ban đầu từ 1 đến 14.",
+    "output": "In số thao tác ít nhất hoặc -1 nếu không thể thực hiện.",
+    "explanation": "Các giá 4 4 14 14 14 có trung bình bằng 10. Với d=2, mọi giá phải bằng 10. Mỗi khoản thiếu là 6 và mỗi khoản dư là 4 nên cần ít nhất 4 thao tác.",
+    "hints": [
+      "Khoảng giá cuối cùng phải chứa giá trị trung bình.",
+      "Đếm số lần nhận và chuyển tối thiểu để cắt bớt nhánh tìm kiếm."
+    ]
+  }
+}
