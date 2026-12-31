@@ -59,7 +59,10 @@ test('a fix drill opens on the buggy program with its own local draft, counts ed
     sampleOut: '2\n',
     languages: ['python', 'cpp'],
     translations: { en: statement },
-    codingModes: ['acm'],
+    codingModes: ['leetcode', 'acm'],
+    leetcodeTemplates: { python: 'class Solution:\n    def solve(self, n: int) -> int:\n        pass' },
+    leetcodeParams: [{ name: 'n', type: 'integer' }],
+    leetcodeReturnType: 'integer',
   };
   const posts = [];
   const cloud = [];
@@ -118,6 +121,9 @@ test('a fix drill opens on the buggy program with its own local draft, counts ed
     await settle();
     await settle();
     assert.equal(editor().value, BUG);
+    const mode = document.querySelector('[aria-label="Submission mode"]');
+    assert.equal(mode.value, 'acm');
+    assert.deepEqual([...mode.options].map((option) => option.value), ['acm']);
     assert.match(banner(), /Debugging drill: .*at most 2 lines\. Changed so far: 0\./);
     // Too many lines changed: the tests pass, the drill does not.
     await type('import sys\nprint(int(sys.stdin.read()) - 1)\n');
@@ -125,6 +131,7 @@ test('a fix drill opens on the buggy program with its own local draft, counts ed
     await submit();
     await settle();
     assert.equal(posts[0].mode, 'drill');
+    assert.equal(posts[0].codingMode, 'acm');
     assert.match(banner(), /Every test passes, but you changed 5 lines, over the 2-line limit/);
     await type(BUG.replace('n - 1', 'n-1 if n else 0'));
     assert.match(banner(), /Changed so far: 1\./);
@@ -146,6 +153,114 @@ test('a fix drill opens on the buggy program with its own local draft, counts ed
     await act(async () => [...document.querySelectorAll('button')].find((n) => n.textContent.trim() === 'Run').click());
     await settle();
     assert.equal(posts[2].mode, 'drill-run');
+  } finally {
+    await act(async () => root.unmount());
+    globalThis.fetch = originalFetch;
+    window.close();
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  }
+});
+
+test('Amazon OA 的函数模式保留题面、样例和旧草稿，运行与参考解使用相同参数，正式提交跑全量测试', async () => {
+  const window = dom();
+  const { createRoot } = await import('react-dom/client');
+  const { ProblemWorkspace } = await import('../components/problem-workspace.tsx');
+  const { draftStorageKey } = await import('../lib/editor-settings.ts');
+  const { leetcodeTemplates, leetcodeParams, leetcodeReturnType } = await import('../lib/server/leetcode-mode.ts');
+  const id = 'oa-amazon-1';
+  const problem = {
+    id, courseId: 'gomall', lessonId: 'lesson', title: '漏洞总值', difficulty: '中等', tags: [],
+    description: '计算连续服务器段的漏洞总值。', input: '第一行 n（1..100000）。', output: '输出一个整数。',
+    explanation: '样例解释', hints: [], sampleIn: '3\n3 1 4\n', sampleOut: '34\n',
+    languages: ['python'], codingModes: ['leetcode', 'acm'], leetcodeTemplates: leetcodeTemplates(id),
+    leetcodeParams: leetcodeParams(id), leetcodeReturnType: leetcodeReturnType(id), checker: 'tokens',
+  };
+  const starter = problem.leetcodeTemplates.python;
+  const posts = [], references = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (url.includes('/cloud/drafts')) return Response.json({ draft: null });
+    if (url.includes('/oa-library/')) return Response.json({ id, companyName: 'Amazon', companySlug: 'amazon' });
+    if (url.endsWith('/expected')) {
+      references.push(JSON.parse(init.body));
+      return Response.json({ status: 'finished', cases: [{ stdout: '34\n' }] });
+    }
+    if (url.endsWith('/submissions') && init?.method === 'POST') {
+      const body = JSON.parse(init.body);
+      posts.push(body);
+      const sample = body.mode === 'run' && body.stdin === undefined;
+      const status = sample ? 'accepted' : body.mode === 'run' ? 'finished' : 'wrong_answer';
+      return Response.json({
+        ...body, id: 's' + posts.length, problem_id: id, created_at: Date.now(), status, passed: Number(sample), total: 1,
+        cases: [{
+          ordinal: 0, status, hidden: body.mode === 'judge',
+          ...(sample ? { stdin: problem.sampleIn, stdout: problem.sampleOut, expected: problem.sampleOut } : { stdin: body.stdin, stdout: '0\n' }),
+        }],
+      });
+    }
+    if (url.includes('/submissions')) return Response.json({ items: [], nextCursor: null });
+    return Response.json(problem);
+  };
+  const root = createRoot(document.getElementById('root'));
+  const mount = async (key) => {
+    await act(async () => root.render(createElement(ProblemWorkspace, {
+      key, problem, boot: { person: { id: 'student', role: 'teacher' }, courses: [] }, navigate() {}, refresh: async () => {},
+    })));
+    await settle();
+  };
+  const mode = () => document.querySelector('[aria-label="Submission mode"]');
+  const editor = () => document.querySelector('[aria-label="test editor"]');
+  const prose = () => document.querySelector('.cs-problem-prose').textContent;
+  const click = async (label) => {
+    const button = [...document.querySelectorAll('button')].find((n) => n.textContent.trim() === label);
+    assert.ok(button, label);
+    await act(async () => button.click());
+    await settle();
+  };
+  try {
+    await mount('new');
+    assert.equal(mode().value, 'leetcode');
+    assert.equal(editor().value, starter);
+    assert.match(prose(), /连续服务器段/);
+    assert.match(prose(), /1\.\.100000/);
+    assert.match(prose(), /样例解释/);
+    const argument = `${problem.leetcodeParams[0].name} = [3,1,4]`;
+    assert.ok(prose().includes(argument));
+    await click('Run');
+    assert.equal(posts[0].stdin, undefined);
+    assert.equal(references.length, 0);
+    assert.ok(document.querySelector('.cs-result-content').textContent.includes(argument));
+    await click('Test cases');
+    await click('Custom input');
+    await click('Copy example');
+    assert.equal(document.querySelector('.cs-case-fields input').value, '[3,1,4]');
+    await click('Run');
+    assert.equal(posts[1].codingMode, 'leetcode');
+    assert.equal(posts[1].stdin, '[3,1,4]');
+    assert.equal(references[0].codingMode, posts[1].codingMode);
+    assert.equal(references[0].stdin, posts[1].stdin);
+    assert.match(document.querySelector('.cs-result-content').textContent, /Expected output \(reference solution\)/);
+    await click('Submit');
+    assert.equal(posts[2].mode, 'judge');
+    assert.equal(posts[2].allCases, true);
+    assert.equal(posts[2].stdin, undefined);
+
+    localStorage.setItem(draftStorageKey('student', id, 'python', 'acm'), 'print(34)');
+    await mount('returning');
+    assert.equal(mode().value, 'acm');
+    assert.equal(editor().value, 'print(34)');
+    assert.ok(!prose().includes('Parameters and return value'));
+    await act(async () => {
+      mode().value = 'leetcode';
+      mode().dispatchEvent(new window.Event('change', { bubbles: true }));
+    });
+    assert.equal(editor().value, starter);
+    assert.match(prose(), /Parameters and return value/);
+    const answer = starter.replace('pass', 'return 34');
+    localStorage.setItem(draftStorageKey('student', id, 'python', 'leetcode'), JSON.stringify({ code: answer, updatedAt: 1 }));
+    await mount('continued');
+    assert.equal(mode().value, 'leetcode');
+    assert.equal(editor().value, answer);
   } finally {
     await act(async () => root.unmount());
     globalThis.fetch = originalFetch;
