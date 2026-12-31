@@ -1,3 +1,4 @@
+import { oaFunction, oaStdin } from '../oa-function';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { sqlite } from '@/db/sqlite';
@@ -6,7 +7,7 @@ import type { Person } from './auth';
 import { HttpError, limit } from './http';
 import { ensurePracticeRound, isSelectedProblem } from './practice-rounds';
 import { getCompileProblem } from './oj-problems';
-import { leetcodeConstraints, leetcodeContract, leetcodeParams, LEETCODE_HARNESS_VERSION } from './leetcode-mode';
+import { leetcodeConstraints, leetcodeContract, leetcodeParams, leetcodeHarnessVersion, LEETCODE_HARNESS_VERSION } from './leetcode-mode';
 import safe from '@/lib/content/stress-safe.json';
 import { complexityCases, type StressRule } from '@/lib/stress-gen';
 import type { CodingMode } from '@/lib/coding-mode';
@@ -344,6 +345,16 @@ export function projectReport(row: { stdout: string | null; stderr: string | nul
     return null;
   }
 }
+// OA references run in stdin mode. Check that the same function arguments
+// can be passed to both the learner and the reference before either is queued.
+function oaCaseInput(problemId: string, input: string) {
+  const fn = oaFunction(problemId);
+  const raw = fn && oaStdin(fn, input);
+  if (raw === null) throw new HttpError(400, '请按函数签名填写参数，每个参数单独一行，使用 JSON 格式。');
+  if (Buffer.byteLength(raw) > MAX_STDIN_BYTES) throw new HttpError(413, '自定义输入最多 64 KiB');
+  return raw;
+}
+
 export async function createSubmission(p: Person, value: unknown) {
   const d = inputSchema.parse(value);
   // A drill's run is a run on the examples (or custom input), kept out of the history like the drill.
@@ -369,6 +380,9 @@ export async function createSubmission(p: Person, value: unknown) {
     throw new HttpError(400, '此题未开放该语言');
   if (d.codingMode === 'leetcode' && !leetcodeContract(d.problemId))
     throw new HttpError(400, '此题未开放 LeetCode 模式');
+  if (d.codingMode === 'leetcode' && d.problemId.startsWith('oa-') && d.stdin !== undefined)
+    oaCaseInput(d.problemId, d.stdin);
+  const harness = d.codingMode === 'leetcode' ? leetcodeHarnessVersion(d.problemId) : null;
   const hash = createHash('sha256')
     .update(
       JSON.stringify([
@@ -378,7 +392,7 @@ export async function createSubmission(p: Person, value: unknown) {
         d.mode,
         d.stdin ?? null,
         ...(d.codingMode === 'leetcode'
-          ? [d.codingMode, LEETCODE_HARNESS_VERSION]
+          ? [d.codingMode, harness]
           : []),
         // Only when asked, so earlier requests keep their hashes.
         ...(d.allCases ? ['all'] : []),
@@ -435,8 +449,7 @@ export async function createSubmission(p: Person, value: unknown) {
       total,
       practice_round_id: practiceRoundId,
       coding_mode: d.codingMode,
-      harness_version:
-        d.codingMode === 'leetcode' ? LEETCODE_HARNESS_VERSION : null,
+      harness_version: harness,
       all_cases: Number(allCases),
     });
   }).immediate();
@@ -473,9 +486,10 @@ export async function createReferenceRun(
   const oa = problemId.startsWith('oa-');
   if (!spec.languages.includes(language as Language) || (!oa && !leetcodeContract(problemId)))
     throw new HttpError(404, '这道题没有可用的参考解');
+  const stdin = oa && d.codingMode === 'leetcode' ? oaCaseInput(problemId, d.stdin) : d.stdin;
   const codingMode = oa ? 'acm' : d.codingMode;
   const hash = createHash('sha256')
-    .update(JSON.stringify(['reference', versionId, codingMode, d.stdin, language, code, LEETCODE_HARNESS_VERSION]))
+    .update(JSON.stringify(['reference', versionId, codingMode, stdin, language, code, LEETCODE_HARNESS_VERSION]))
     .digest('hex');
   const db = sqlite();
   const reuse = () =>
@@ -499,7 +513,7 @@ export async function createReferenceRun(
       language: language as Language,
       code,
       mode: 'reference',
-      custom_input: d.stdin,
+      custom_input: stdin,
       request_hash: hash,
       total: 1,
       practice_round_id: null,

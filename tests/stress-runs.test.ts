@@ -17,10 +17,10 @@ process.env.GO_JUDGE_TOKEN = 'fixture';
 process.env.REDIS_URL = 'redis://127.0.0.1:6381';
 const { sqlite } = await import('../db/sqlite');
 const { saveProblemDraft, publishProblemDraft } = await import('../lib/server/oj-problems');
-const { cancelSubmission } = await import('../lib/server/oj-submissions');
+const { cancelSubmission, submissionRow } = await import('../lib/server/oj-submissions');
 const { handleOj } = await import('../lib/server/oj-api');
 const { lingEditorial } = await import('../lib/server/ling-editorials');
-const { LEETCODE_HARNESS_VERSION } = await import('../lib/server/leetcode-mode');
+const { LEETCODE_HARNESS_VERSION, leetcodeHarnessVersion } = await import('../lib/server/leetcode-mode');
 const { leetcodeShape } = await import('../lib/server/oj-worker-policy');
 const { oaJudgeRegistry } = await import('../lib/server/oa-judge');
 const { oaLibrary } = await import('../lib/server/oa-library');
@@ -30,7 +30,10 @@ const me: Person = { id: 'stress-me', name: 'Me', email: 'stress@example.test', 
 const teacher: Person = { ...me, id: 'stress-teacher', role: 'teacher' };
 // Python and C++ registry programs (content/oa-judge/registry.json).
 const OA_PY = 'oa-airbnb-1',
-  OA_CPP = 'oa-airbnb-6';
+  OA_CPP = 'oa-airbnb-6',
+  OA_FUNCTION = 'oa-amazon-2';
+const OA_ARGS = '[4,8,1,7]\n3';
+const OA_STDIN = '4 3\n4 8 1 7\n';
 
 function call(p: Person, method: string, path: string, body?: unknown) {
   const url = new URL(`https://cswork.test/api/oj/${path}`);
@@ -60,7 +63,7 @@ const stress = (p: Person, body: Record<string, unknown> = {}) =>
     async (r) => ({ status: r.status, ...((await r.json()) as { id: string; referenceId: string; cases: number }) }),
   );
 
-async function publish(id: string, checker: string, languages: string[]) {
+async function publish(id: string, checker: string, languages: string[], cases?: OjProblemPackage['cases']) {
   const fixture: OjProblemPackage = {
     schemaVersion: 1,
     problem: {
@@ -81,7 +84,7 @@ async function publish(id: string, checker: string, languages: string[]) {
       checker,
       languages,
     } as OjProblemPackage['problem'],
-    cases: [
+    cases: cases ?? [
       { name: 'sample', input: '1\n', expectedOutput: '1\n', hidden: false, weight: 1 },
       { name: 'hidden', input: '2\n', expectedOutput: '2\n', hidden: true, weight: 1 },
     ],
@@ -109,6 +112,10 @@ before(async () => {
   }
   await publish(OA_PY, 'tokens', ['python', 'cpp', 'java', 'go']);
   await publish(OA_CPP, 'tokens', ['python', 'cpp', 'java', 'go']);
+  await publish(OA_FUNCTION, 'tokens', ['python', 'cpp', 'java', 'go'], [
+    { name: '样例', input: OA_STDIN, expectedOutput: '2\n', hidden: false, weight: 1 },
+    { name: '隐藏用例', input: '3 0\n5 5 5\n', expectedOutput: '1\n', hidden: true, weight: 1 },
+  ]);
   // The fixture packages are not the verified ones; the registry's own programs still are.
   mock.method(oaJudgeRegistry(), 'isReady', () => true);
 });
@@ -128,9 +135,9 @@ void test('an OA reference is the package program run as ACM, never wrapped; a L
 });
 
 void test('an OA custom case gets the registry program’s output: Python first, else C++, ACM input', async () => {
-  const expected = async (id: string, codingMode = 'leetcode') =>
+  const expected = async (id: string) =>
     (await (
-      await call(me, 'POST', `problems/${id}/expected`, { stdin: '3\n1 2 3\n', codingMode, idempotencyKey: randomUUID() })
+      await call(me, 'POST', `problems/${id}/expected`, { stdin: '3\n1 2 3\n', codingMode: 'acm', idempotencyKey: randomUUID() })
     ).json()) as { id: string; code?: string };
   const py = await expected(OA_PY);
   assert.equal(py.code, undefined, 'the reference code never comes back');
@@ -145,13 +152,84 @@ void test('an OA custom case gets the registry program’s output: Python first,
     total: 1,
   });
   const cppSolutions = oaLibrary().solution(OA_CPP).solutions;
-  const cpp = await expected(OA_CPP, 'acm');
+  const cpp = await expected(OA_CPP);
   const want = cppSolutions.find((s) => s.language === 'python') ?? cppSolutions[0];
   assert.equal(row(cpp.id).language, want.language);
   assert.equal(row(cpp.id).code, want.code);
   // The same case reuses its run; the request hash covers the language.
   assert.equal((await expected(OA_PY)).id, py.id);
   for (const item of [py, cpp]) await cancelSubmission(me, item.id);
+});
+
+void test('Amazon OA 开放双模式，函数参数转回原始输入后与 ACM 共用同一份参考结果', async () => {
+  const path = `problems/${OA_FUNCTION}`;
+  const problem = await (await call(me, 'GET', path)).json();
+  assert.deepEqual(problem.codingModes, ['leetcode', 'acm']);
+  assert.deepEqual(problem.leetcodeParams, [
+    { name: 'levels', type: 'integer[]' },
+    { name: 'maxSpread', type: 'integer' },
+  ]);
+  assert.equal(problem.leetcodeReturnType, 'integer');
+  assert.match(problem.leetcodeTemplates.python, /def groupStudents\(/);
+  const expected = async (codingMode: string, stdin: string) => {
+    const response = await call(me, 'POST', `${path}/expected`, { stdin, codingMode, idempotencyKey: randomUUID() });
+    assert.equal(response.status, 201);
+    return (await response.json()) as { id: string; code?: string };
+  };
+  const ref = await expected('leetcode', OA_ARGS);
+  try {
+    assert.equal(ref.code, undefined);
+    const saved = row(ref.id);
+    assert.equal(saved.mode, 'reference');
+    assert.equal(saved.custom_input, OA_STDIN);
+    assert.equal(saved.coding_mode, 'acm');
+    assert.equal(saved.harness_version, null);
+    assert.equal((await expected('acm', OA_STDIN)).id, ref.id);
+  } finally {
+    await cancelSubmission(me, ref.id);
+  }
+});
+
+void test('Amazon OA 的函数运行与正式提交使用独立驱动版本，只有自定义运行读取 JSON 参数', async () => {
+  const submit = async (mode: 'judge' | 'run') => {
+    const response = await call(me, 'POST', 'submissions', {
+      problemId: OA_FUNCTION, language: 'python', codingMode: 'leetcode', mode, idempotencyKey: randomUUID(),
+      code: 'class Solution:\n    def groupStudents(self, levels, maxSpread):\n        return 2',
+      ...(mode === 'run' ? { stdin: OA_ARGS } : { allCases: true }),
+    });
+    assert.equal(response.status, 201);
+    return { mode, id: ((await response.json()) as { id: string }).id };
+  };
+  const harness = leetcodeHarnessVersion(OA_FUNCTION);
+  assert.notEqual(harness, LEETCODE_HARNESS_VERSION);
+  assert.notEqual(harness, leetcodeHarnessVersion('oa-amazon-1'));
+  const submitted = await Promise.all([submit('run'), submit('judge')]);
+  try {
+    for (const { mode, id } of submitted) {
+      const custom = mode === 'run';
+      const job = submissionRow(id)!;
+      assert.equal(job.mode, mode);
+      assert.equal(job.coding_mode, 'leetcode');
+      assert.equal(job.harness_version, harness);
+      assert.equal(job.custom_input, custom ? OA_ARGS : null);
+      assert.equal(job.total, custom ? 1 : 2);
+      assert.equal(job.all_cases, custom ? 0 : 1);
+      assert.deepEqual(leetcodeShape(job), { wrap: true, leetcodeInput: custom });
+    }
+  } finally {
+    for (const { id } of submitted) await cancelSubmission(me, id);
+  }
+});
+
+void test('Amazon OA 拒绝将缺少参数、类型不符或直接粘贴的 ACM 输入用于函数运行与参考解', async () => {
+  for (const stdin of ['[4,8,1,7]', '[4,"8",1,7]\n3', OA_STDIN]) {
+    const data = { stdin, codingMode: 'leetcode', idempotencyKey: randomUUID() };
+    await assert.rejects(call(me, 'POST', `problems/${OA_FUNCTION}/expected`, data), { status: 400 });
+    await assert.rejects(
+      call(me, 'POST', 'submissions', { ...data, problemId: OA_FUNCTION, mode: 'run', language: 'python', code: 'class Solution: pass' }),
+      { status: 400 },
+    );
+  }
 });
 
 void test('a stress test draws its cases on the server and queues an unlisted pair, the reference one sealed', async () => {

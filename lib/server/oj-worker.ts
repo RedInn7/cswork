@@ -21,7 +21,7 @@ import {
 } from './oj-precompile';
 import type { OjJudgeSnapshot, OjProblemSpec } from '@/lib/oj-types';
 import { createOutboxDispatcher, OJ_DISPATCH_INTERVAL_MS } from './oj-dispatch';
-import { leetcodeSource, LEETCODE_HARNESS_VERSION } from './leetcode-mode';
+import { leetcodeSource, leetcodeHarnessVersion } from './leetcode-mode';
 import { VERDICT_CHANNEL } from './oj-verdict-bus';
 import { Queue, Worker, type Job } from 'bullmq';
 import Redis from 'ioredis';
@@ -361,7 +361,7 @@ async function judgeSubmission(
     );
     current(id, attempt, controller.signal);
     const shape = leetcodeShape(claimed);
-    if (shape.wrap && claimed.harness_version !== LEETCODE_HARNESS_VERSION) {
+    if (shape.wrap && claimed.harness_version !== leetcodeHarnessVersion(snapshot.spec.id)) {
       update(id, attempt, {
         status: 'system_error',
         message: '函数驱动版本已更新，请重新提交；原代码已保留。',

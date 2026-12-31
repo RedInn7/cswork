@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
 import contracts from '@/lib/content/leetcode-contracts.json';
 import constraints from '@/lib/content/leetcode-constraints.json';
+import { oaFunction } from '@/lib/oa-function';
 import type { Constraint } from '@/lib/testcase-fields';
 import type { CodeLanguage, Language } from '@/lib/problems';
 import { buildLeetCodeCpp, getLeetCodeCppTemplate } from './leetcode-cpp';
 import { buildLeetCodeJava, getLeetCodeJavaTemplate } from './leetcode-java';
 import { buildLeetCodeGo, getLeetCodeGoTemplate } from './leetcode-go';
+import { buildOaContract } from './oa-function-mode';
 
 type Contract = {
   number: number;
@@ -23,7 +25,13 @@ type Contract = {
     output?: { paramindex: number };
   };
   /** The judge's own codec choices: identity-bearing nodes (specialId) print their own protocol. */
-  spec: { specialId?: number };
+  spec: {
+    number: number;
+    method: string;
+    parse: string;
+    resultKind: string;
+    specialId?: number;
+  };
 };
 const problems = contracts.problems as Record<string, Contract>;
 /** Prefix of every LeetCode-mode Python program and native bridge. */
@@ -33,6 +41,28 @@ export const LEETCODE_SUPPORT: string = contracts.support;
 export const LEETCODE_HARNESS_VERSION = createHash('sha256')
   .update(JSON.stringify(contracts))
   .digest('hex');
+
+// export.py emits the same Python imports before install() in every wrapper.
+// Keep this prefix separate from the problem-specific invocation below it.
+const pythonPrefix = problems['lc-1'].pythonWrapper.match(
+  /^[\s\S]*?(?=^_cswork_runtime\.install\()/m,
+)?.[0];
+const oaRuntimeVersion = createHash('sha256')
+  .update(JSON.stringify([contracts.version, contracts.nativeSourcesHash]))
+  .update(LEETCODE_SUPPORT)
+  .digest('hex');
+
+/** An OA layout change only invalidates submissions for that adapter.
+ * Existing LeetCode submissions keep the exact original asset fingerprint. */
+export function leetcodeHarnessVersion(id: string) {
+  if (!id.startsWith('oa-')) return LEETCODE_HARNESS_VERSION;
+  const contract = leetcodeContract(id);
+  if (!contract) return LEETCODE_HARNESS_VERSION;
+  return createHash('sha256')
+    .update(oaRuntimeVersion)
+    .update(JSON.stringify(contract))
+    .digest('hex');
+}
 
 /**
  * Startup only, never what a program computes or prints: no hsperfdata file in
@@ -64,8 +94,12 @@ export function javaCommand(memoryKiB: number) {
   ];
 }
 
-export function leetcodeContract(id: string) {
-  return problems[id] || null;
+export function leetcodeContract(id: string): Contract | null {
+  if (!id.startsWith('oa-')) return problems[id] || null;
+  const fn = oaFunction(id);
+  if (!fn) return null;
+  if (!pythonPrefix) throw new Error('缺少 Python 函数模式的公共导入');
+  return buildOaContract(fn, pythonPrefix);
 }
 
 /**
@@ -74,14 +108,21 @@ export function leetcodeContract(id: string) {
  */
 export function leetcodeParams(id: string) {
   const c = leetcodeContract(id);
-  if (!c?.signature.params || c.signature.classname || c.customInputHelp || ['lc-297', 'lc-449'].includes(id))
+  if (
+    !c?.signature.params ||
+    c.signature.classname ||
+    c.customInputHelp ||
+    ['lc-297', 'lc-449'].includes(id)
+  )
     return null;
   return c.signature.params.map(({ name, type }) => ({ name, type }));
 }
 
 /** Lengths and value ranges from the statement, checked against every judge case. */
 export function leetcodeConstraints(id: string) {
-  return (constraints as Record<string, Record<string, Constraint>>)[id] ?? null;
+  return (
+    (constraints as Record<string, Record<string, Constraint>>)[id] ?? null
+  );
 }
 
 /**
@@ -92,7 +133,11 @@ export function leetcodeReturnType(id: string) {
   const c = leetcodeContract(id);
   if (!c || c.spec.specialId) return null;
   const { return: result, output, params } = c.signature;
-  return (result?.type === 'void' ? params?.[output?.paramindex ?? 0]?.type : result?.type) ?? null;
+  return (
+    (result?.type === 'void'
+      ? params?.[output?.paramindex ?? 0]?.type
+      : result?.type) ?? null
+  );
 }
 
 export function leetcodeTemplates(id: string) {
@@ -120,7 +165,7 @@ export function leetcodeSource(
     const body = code
       .split('\n')
       .filter((line) => {
-        if (/^from __future__ import /.test(line)) {
+        if (line.startsWith('from __future__ import ')) {
           future.push(line);
           return false;
         }
