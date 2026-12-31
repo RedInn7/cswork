@@ -75,7 +75,7 @@ import { ComplexityProbe, StressTest, stressReady } from './stress-result';
 import { ProblemMeta } from './problem-meta';
 import { SimilarProblems } from './similar-problems';
 import { ClarifyPanel } from './clarify-panel';
-import { ComplexityBudget, FailureChecklist } from './constraint-hints';
+import { FailureChecklist } from './constraint-hints';
 import { problemBounds } from '@/lib/constraint-hints';
 import { mergeCases } from '@/lib/clarify';
 import { customVerdict, MAX_CASES, readCases, writeCases } from '@/lib/custom-cases';
@@ -401,7 +401,7 @@ function Workspace({
   const statementLocaleRef = useRef(statementLocale);
   statementLocaleRef.current = statementLocale;
   const statement = problemStatement(problem, statementLocale);
-  // The input size for the complexity budget and the failure checklist (lib/constraint-hints.ts).
+  // The input size for the failure checklist (lib/constraint-hints.ts).
   const bounds = useMemo(
     () => problemBounds(problem.id, problem.leetcodeParams, problem.leetcodeConstraints, `${statement.input}\n${statement.description}`),
     [problem.id, problem.leetcodeParams, problem.leetcodeConstraints, statement.input, statement.description],
@@ -501,6 +501,8 @@ function Workspace({
   // doesn't match) shows the stored text itself.
   const [rawCase, setRawCase] = useState(false);
   const caseParams = codingMode === 'leetcode' && problem.leetcodeParams?.length ? problem.leetcodeParams : null;
+  const oaParams = problem.id.startsWith('oa-') ? caseParams : null;
+  const oaLines = oaParams?.length === 1 && oaParams[0].name === 'lines' && oaParams[0].type === 'string[]';
   const caseFields = caseParams && !rawCase ? splitFields(stdin, caseParams.length) : null;
   // Hints under each field, never a gate: the type as the judge decodes it, then the statement's
   // bounds. A blank new case stays quiet until one field has text.
@@ -739,7 +741,12 @@ function Workspace({
   // A finished run on a custom case with an expected output marks that case ✓ or ✗.
   useEffect(() => {
     if (submission?.mode !== 'run' || ranCase === null || activeStatuses.has(submission.status)) return;
-    const mark = customVerdict(submission.cases?.[0] ?? submission, ranWith.expect, problem.checker, submission.codingMode === 'leetcode');
+    const mark = customVerdict(
+      submission.cases?.[0] ?? submission,
+      ranWith.expect,
+      problem.checker,
+      submission.codingMode === 'leetcode' && !problem.id.startsWith('oa-'),
+    );
     if (mark) setCaseMarks((marks) => ({ ...marks, [`${ranWith.input}\0${ranWith.expect}`]: mark.pass }));
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per finished run; ranWith is what that run sent.
   }, [submission]);
@@ -953,13 +960,9 @@ function Workspace({
     alive.current = true;
     setSettings(readEditorSettings(userId, fallbackLayout));
     let chosen: Language = 'python';
-    // A drill's program is a Python stdin program.
-    const initialMode: CodingMode = !drillItem && loadedProblem.codingModes?.includes(
-      'leetcode',
-    )
-      ? 'leetcode'
-      : 'acm';
-    setCodingMode(initialMode);
+    // A drill's program is a Python stdin program, even on a dual-mode OA problem.
+    let initialMode: CodingMode =
+      drillN === null && loadedProblem.codingModes?.includes('leetcode') ? 'leetcode' : 'acm';
     const template = (lang: Language) =>
       drillItem && lang === 'python'
         ? drillItem.code
@@ -976,13 +979,21 @@ function Workspace({
       // An SQL problem opens in SQL, and SQL never carries over to other problems.
       if (loadedProblem.languages && !loadedProblem.languages.includes(chosen))
         chosen = loadedProblem.languages[0];
-      const stored = readEditorDraft(
-        userId,
-        draftId,
-        chosen,
-        initialMode,
-        template(chosen),
-      );
+      const starter = template(chosen);
+      let stored = readEditorDraft(userId, draftId, chosen, initialMode, starter);
+      // Keep the student's last OA solution visible after enabling function mode.
+      // Plain-text ACM drafts predate timestamps, so distinguish them from untouched starters.
+      if (initialMode === 'leetcode' && loadedProblem.id.startsWith('oa-')) {
+        const acm = readEditorDraft(userId, draftId, chosen, 'acm');
+        if (
+          acm.code.trim() &&
+          !isStarter(acm.code, chosen, loadedProblem.starters) &&
+          (acm.updatedAt > stored.updatedAt || stored.code === starter || !stored.code.trim())
+        ) {
+          initialMode = 'acm';
+          stored = acm;
+        }
+      }
       // A saved but untouched starter follows the current statement language.
       if (
         initialMode === 'acm' &&
@@ -1017,6 +1028,7 @@ function Workspace({
         'Browser storage is unavailable. You can still write code; download a backup soon.',
       ]);
     }
+    setCodingMode(initialMode);
     setReady(true);
     const save = () => {
       persistDraft();
@@ -1474,7 +1486,10 @@ function Workspace({
     setLanguage(next);
     setRestored(null);
     // The other mode has its own saved cases (casesKey).
-    if (mode !== codingMode) setInputMode('sample');
+    if (mode !== codingMode) {
+      setInputMode('sample');
+      setRawCase(false);
+    }
     setCodingMode(mode);
     setCode(override ?? nextCode);
     setCursor({ line: 1, column: 1 });
@@ -1599,7 +1614,7 @@ function Workspace({
     if (
       mode === 'run' &&
       inputMode === 'custom' &&
-      // A Line 500 editorial's best approach, or an OA package's verified program (ACM only).
+      // The server adapts function arguments before running an OA package's stdin reference.
       ((problem.lingEditorialVerified === true && !!problem.codingModes?.includes('leetcode')) ||
         problem.id.startsWith('oa-')) &&
       !examMode &&
@@ -1932,7 +1947,6 @@ function Workspace({
                       : `：时间 ${problem.targetComplexity.time}，额外空间 ${problem.targetComplexity.space}`)}
                 </button>
               )}
-              {!examMode && !wb.on && <ComplexityBudget bounds={bounds} language={language} english={uiEnglish} />}
               {!examMode && topics.length > 0 && (
                 <button
                   className="cs-statement-pill"
@@ -2040,7 +2054,7 @@ function Workspace({
                   )}
                 </>
               )}
-              {codingMode === 'acm' && (
+              {(codingMode === 'acm' || oaParams) && (
                 <>
                   {!sourceBody &&
                     (markdownStatement ? (
@@ -2050,9 +2064,27 @@ function Workspace({
                         {statement.description}
                       </p>
                     ))}
-                  <h3>{uiEnglish ? 'Input' : '输入格式'}</h3>
+                  {oaParams && (
+                    <div className="cs-statement-markdown">
+                      <h3>{t('函数参数与返回值', 'Parameters and return value')}</h3>
+                      <p>
+                        <code>
+                          ({oaParams.map(({ name, type }) => `${name}: ${type}`).join(', ')}) → {problem.leetcodeReturnType}
+                        </code>
+                      </p>
+                      <p>
+                        {oaLines
+                          ? t('系统把原输入按行拆成 lines 数组，每个元素对应一行，不含换行符。', 'Each element of lines is one input line without its newline. ')
+                          : t('系统会按模板传入参数，无需读取标准输入。', 'The judge supplies the arguments. You do not need to read stdin. ')}
+                        {problem.leetcodeReturnType === 'string'
+                          ? t('按原题格式返回字符串，多行结果用换行符分隔。', 'Return the result as a string, separating output lines with newlines.')
+                          : t('直接返回计算结果，无需打印。', 'Return your answer directly without printing it.')}
+                      </p>
+                    </div>
+                  )}
+                  <h3>{oaParams ? t('原题输入与约束', 'Original input and constraints') : t('输入格式', 'Input')}</h3>
                   <p style={{ whiteSpace: 'pre-wrap' }}>{statement.input}</p>
-                  <h3>{uiEnglish ? 'Output' : '输出格式'}</h3>
+                  <h3>{oaParams ? t('结果要求', 'Result format') : t('输出格式', 'Output')}</h3>
                   {markdownStatement ? (
                     <StatementMarkdown body={statement.output} />
                   ) : (
@@ -2068,7 +2100,9 @@ function Workspace({
                             : item.name
                           : null}
                       </h4>
-                      {trackLanguageOf(problem.id) ? (
+                      {oaParams ? (
+                        <LeetCodeSamples problemId={problem.id} sample={item} english={uiEnglish} />
+                      ) : trackLanguageOf(problem.id) ? (
                         <SqlSample input={item.input} expected={item.expectedOutput} english={uiEnglish} />
                       ) : (
                         <>
@@ -2234,7 +2268,7 @@ function Workspace({
                 }}
               />
             )}
-            {!!problem.leetcodeParams?.length && !examMode && !wb.on && (
+            {!!problem.leetcodeParams?.length && (!problem.id.startsWith('oa-') || (oaParams && !oaLines)) && !examMode && !wb.on && (
               <ClarifyPanel
                 problemId={problem.id}
                 params={problem.leetcodeParams}
@@ -2432,7 +2466,7 @@ function Workspace({
                 )
               }
             >
-              {(problem.codingModes || ['acm']).includes('leetcode') && (
+              {drillN === null && problem.codingModes?.includes('leetcode') && (
                 <option value="leetcode">LeetCode</option>
               )}
               <option value="acm">ACM</option>
@@ -3054,15 +3088,20 @@ function Workspace({
                           value={stdin}
                           onChange={(event) => editCase(event.target.value)}
                           placeholder={
-                            codingMode === 'leetcode'
+                            oaParams
                               ? t(
-                                  '按题目参数顺序，每行输入一个 JSON 值。例如两数之和：\n[2,7,11,15]\n9',
-                                  'One JSON value per line, in parameter order. For Two Sum:\n[2,7,11,15]\n9',
+                                  '按函数参数顺序，每行输入一个 JSON 值。可用「复制样例」查看格式。',
+                                  'Enter one JSON value per line in parameter order. Use Copy example to see the format.',
                                 )
-                              : t(
-                                  '在这里输入数据，支持空输入。',
-                                  'Enter input here. Empty input is allowed.',
-                                )
+                              : codingMode === 'leetcode'
+                                ? t(
+                                    '按题目参数顺序，每行输入一个 JSON 值。例如两数之和：\n[2,7,11,15]\n9',
+                                    'One JSON value per line, in parameter order. For Two Sum:\n[2,7,11,15]\n9',
+                                  )
+                                : t(
+                                    '在这里输入数据，支持空输入。',
+                                    'Enter input here. Empty input is allowed.',
+                                  )
                           }
                           spellCheck={false}
                         />
@@ -3082,16 +3121,23 @@ function Workspace({
                             className="cs-custom-input"
                             value={caseExpect[caseIndex] ?? ''}
                             onChange={(event) => editExpect(event.target.value)}
-                            placeholder={t(
-                              codingMode === 'leetcode' ? '填写期望的返回值，例如 [0,1]；运行后标出 ✓ 或 ✗' : '填写期望的输出；运行后标出 ✓ 或 ✗',
-                              codingMode === 'leetcode' ? 'The return value you expect, e.g. [0,1]. A run marks the case ✓ or ✗' : 'The output you expect. A run marks the case ✓ or ✗',
-                            )}
+                            placeholder={
+                              oaParams && problem.leetcodeReturnType === 'string'
+                                ? t('按样例格式填写期望结果，字符串无需额外加引号。', 'Use the example output format, without extra quotes around strings.')
+                                : codingMode === 'leetcode' && !oaParams
+                                  ? t('填写期望的返回值，例如 [0,1]；运行后标出 ✓ 或 ✗', 'The return value you expect, e.g. [0,1]. A run marks the case ✓ or ✗')
+                                  : t('填写期望的输出；运行后标出 ✓ 或 ✗', 'The output you expect. A run marks the case ✓ or ✗')
+                            }
                             spellCheck={false}
                           />
                         </label>
                       )}
                       <p className="cs-console-note">
-                        {codingMode === 'leetcode' &&
+                        {oaParams ? (
+                          oaLines
+                            ? t('lines 是一个 JSON 字符串数组，每个元素对应原输入的一行。', 'Enter lines as a JSON string array, one element per input line.')
+                            : t('每个参数填写一个 JSON 值，字符串用双引号括起来。', 'Enter one JSON value per argument. Use double quotes for strings.')
+                        ) : codingMode === 'leetcode' &&
                           (problem.leetcodeInputHelp
                             ? problem.leetcodeInputHelp[uiEnglish ? 'en' : 'zh']
                             : ['lc-297', 'lc-449'].includes(problem.id)
@@ -3690,7 +3736,7 @@ function Workspace({
             </>
           )
         }
-        restore={(item) => {
+        restore={drillN !== null && inspected?.codingMode === 'leetcode' ? undefined : (item) => {
           if (item.code === undefined) return;
           setInspected(null);
           setReplaceRequest({

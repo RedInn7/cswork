@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loopLines } from '../lib/code-analyzer';
-import { budget, budgetMessage, failureChecks, lcBounds, problemBounds, statementBounds, type Bounds } from '../lib/constraint-hints';
+import { failureChecks, lcBounds, problemBounds, statementBounds, type Bounds } from '../lib/constraint-hints';
 
 const src = (...lines: string[]) => lines.join('\n');
 const nums = [{ name: 'nums', type: 'integer[]' }];
@@ -13,35 +13,9 @@ const base = { codingMode: 'leetcode', stderr: '', bounds: null as Bounds | null
 const ids = (input: Partial<Parameters<typeof failureChecks>[0]> & { status: string; language: string }) =>
   failureChecks({ ...base, ...input }).map((c) => c.id);
 
-void test('the budget: the slowest class within 10^8 operations, and the one that is too slow', () => {
-  const lc = lcBounds(nums, big)!;
-  assert.deepEqual(lc, { n: 100000, name: 'nums.length' });
-  const r = budget(lc, 'cpp')!;
-  assert.equal(r.target, 'O(n log n)');
-  assert.deepEqual(r.slower, { cls: 'O(n²)', ops: 1e10 });
-  assert.equal(r.pythonTight, false);
-  assert.equal(budgetMessage(lc, 'cpp')![0], 'nums.length ≤ 10^5 → 每秒约 10^7–10^8 次运算 → 目标 O(n log n) 或更快；O(n²) ≈ 10^10 次，太慢。');
-  assert.match(budgetMessage(lc, 'java')![1], /aim for O\(n log n\) or better; O\(n²\) ≈ 10\^10 is too slow\.$/);
-
-  const mid = budget(n(5000), 'python')!;
-  assert.equal(mid.target, 'O(n²)');
-  assert.equal(mid.slower?.cls, 'O(n³)');
-  assert.equal(mid.pythonTight, true);
-  assert.match(budgetMessage(n(5000), 'python')![0], /O\(n³\) ≈ 1\.3×10\^11 次，太慢。Python 每秒大约只有 10\^7 次/);
-  assert.doesNotMatch(budgetMessage(n(5000), 'cpp')![0], /Python/);
-  assert.equal(budget(n(10), 'cpp')!.target, 'O(n!)');
-  assert.equal(budget(n(10), 'cpp')!.slower, undefined);
-  assert.equal(budget(n(20), 'cpp')!.target, 'O(2ⁿ·n)');
-  assert.equal(budget(n(400), 'cpp')!.target, 'O(n³)');
-  assert.equal(budget(n(1e8), 'cpp')!.target, 'O(n)');
-  assert.equal(budget(n(2 ** 31 - 1), 'cpp'), null);
-  // n = 500: O(n³) ≈ 1.3×10^8 is the class the usual tables give there, so borderline, not too slow; in Python still too slow.
-  assert.match(budgetMessage(n(500), 'cpp')![0], /目标 O\(n²\) 或更快；O\(n³\) ≈ 1\.3×10\^8 次，偏紧/);
-  assert.doesNotMatch(budgetMessage(n(500), 'cpp')![0], /太慢/);
-  assert.match(budgetMessage(n(500), 'java')![1], /O\(n³\) ≈ 1\.3×10\^8 is borderline/);
-  assert.match(budgetMessage(n(500), 'python')![0], /O\(n³\) ≈ 1\.3×10\^8 次，太慢/);
-
-  // Rows, columns and word lengths are second sizes: no budget rather than a wrong one.
+void test('排查清单只在输入规模明确时使用 LeetCode 的参数约束', () => {
+  assert.deepEqual(lcBounds(nums, big), { n: 100000, name: 'nums.length' });
+  // Rows, columns and word lengths are second sizes.
   assert.equal(lcBounds([{ name: 'grid', type: 'integer[][]' }], { grid: { len: [1, 300] } }), null);
   assert.equal(lcBounds([{ name: 'words', type: 'string[]' }], { words: { len: [1, 1000] } }), null);
   assert.equal(lcBounds([{ name: 'lists', type: 'ListNode[]' }], { lists: { len: [0, 10000] } }), null);
@@ -50,7 +24,7 @@ void test('the budget: the slowest class within 10^8 operations, and the one tha
   assert.deepEqual(lcBounds([{ name: 'n', type: 'integer' }], { n: { val: [1, 45] } }), { n: 45, name: 'n' });
   assert.equal(lcBounds([{ name: 'x', type: 'integer' }], { x: { val: [0, 100] } }), null);
   assert.equal(lcBounds(nums, null), null);
-  // Coin Change: 12 coins beside amount ≤ 10^4, a second size; an exponential budget would mislead.
+  // Coin Change: 12 coins beside amount ≤ 10^4, a second size.
   const coins = [{ name: 'coins', type: 'integer[]' }, { name: 'amount', type: 'integer' }];
   assert.equal(lcBounds(coins, { coins: { len: [1, 12], val: [1, 2 ** 31 - 1] }, amount: { val: [0, 10000] } }), null);
   assert.deepEqual(lcBounds([...nums, { name: 'target', type: 'integer' }], { ...big, target: { val: [-1e9, 1e9] } }), { n: 100000, name: 'nums.length' });
@@ -189,9 +163,16 @@ void test('time limit: analyzer notes, nested loops over the input and slow inpu
   assert.deepEqual([endl.line, endl.zh], [4, "循环里的 endl 每次都会刷新输出缓冲，换成 '\\n'。"]);
   assert.ok(ids({ ...acm, language: 'go', code: 'import "fmt"\nfunc main() {\n\tfmt.Scan(&n)\n}' }).includes('tle-io'));
   assert.ok(!ids({ ...acm, language: 'go', code: 'import (\n\t"bufio"\n\t"fmt"\n)\nfunc main() {\n\tfmt.Scan(&n)\n}' }).includes('tle-io'));
-  // Without any confirmed rule: the budget, the while pointer and repeated work.
-  assert.deepEqual(ids({ status: 'time_limit', language: 'cpp', bounds: n(1e5) }), ['tle-budget', 'tle-while', 'tle-repeat']);
-  assert.match(failureChecks({ ...base, status: 'time_limit', language: 'cpp', bounds: n(1e5) })[0].zh, /目标 O\(n log n\) 或更快/);
+});
+
+void test('超时排查仍给出建议，不再预估目标复杂度', () => {
+  for (const bounds of [n(1e5), null]) {
+    const checks = failureChecks({ ...base, status: 'time_limit', language: 'cpp', bounds });
+    assert.deepEqual(checks.map((c) => c.id), ['tle-timing', 'tle-while', 'tle-repeat']);
+    assert.match(checks[0].zh, /分段计时/);
+    assert.doesNotMatch(checks[0].zh, /每秒约|目标 O\(/);
+    assert.doesNotMatch(checks[0].en, /operations a second|aim for O\(/);
+  }
 });
 
 void test('runtime error: recursion depth per mode, 1-based arrays, null nodes', () => {

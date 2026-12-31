@@ -27,6 +27,7 @@ import { useLocale, useT } from '@/lib/i18n';
 import { englishMessage } from '@/lib/messages-en';
 import { isTrackLanguage, type Language } from '@/lib/problems';
 import { customVerdict } from '@/lib/custom-cases';
+import { leetcodePublicSample } from '@/lib/leetcode-public-samples';
 import { diffLines, fieldValue, splitFields } from '@/lib/testcase-fields';
 import { StructureView, drawable, printedValues } from './structure-view';
 
@@ -270,9 +271,16 @@ export function SubmissionResult({
     (checker === 'exact' || checker === 'tokens');
   const expectedText =
     output?.expected ?? ownExpected ?? (reference?.status === 'done' ? reference.output : undefined);
+  // OA function mode returns the original judge's output text, even when it looks like JSON.
+  const oaFunction = submission.codingMode === 'leetcode' && submission.problem_id?.startsWith('oa-');
+  const oaExample =
+    oaFunction && !current?.hidden && output?.stdin !== undefined && output.expected !== undefined &&
+    !diagnostic?.truncated?.stdin && !diagnostic?.truncated?.expected
+      ? leetcodePublicSample(submission.problem_id, { input: output.stdin, expectedOutput: output.expected })
+      : undefined;
   const own =
     output && output.expected === undefined && ownExpected !== undefined
-      ? customVerdict(output, ownExpected, checker, submission.codingMode === 'leetcode')
+      ? customVerdict(output, ownExpected, checker, submission.codingMode === 'leetcode' && !oaFunction)
       : null;
   const diff =
     !own?.pass &&
@@ -569,7 +577,7 @@ export function SubmissionResult({
                   {output.stdin !== undefined && (
                     <CopyBlock
                       label={t('输入', 'Input')}
-                      value={output.stdin}
+                      value={oaExample?.input ?? output.stdin}
                       truncated={diagnostic?.truncated?.stdin}
                       action={
                         debugInput !== undefined && (
@@ -719,7 +727,7 @@ export function SubmissionCodeDialog({
   currentCode: string;
   language: Language;
   settings: EditorSettings;
-  restore: (submission: OJSubmission) => void;
+  restore?: (submission: OJSubmission) => void;
   /** The learner's note on this submission (components/submission-note.tsx). */
   note?: ReactNode;
   /** See SubmissionResult. */
@@ -785,8 +793,8 @@ export function SubmissionCodeDialog({
               <Button
                 size="sm"
                 variant="outline"
-                disabled={submission.code === undefined}
-                onClick={() => restore(submission)}
+                disabled={!restore || submission.code === undefined}
+                onClick={() => restore?.(submission)}
               >
                 {t('恢复到编辑器', 'Restore to editor')}
               </Button>
