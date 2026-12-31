@@ -1,7 +1,6 @@
 /**
- * Hints read off a problem's bounds, no AI and no server: the complexity budget its largest
- * input allows (components/constraint-hints.tsx, folded until asked for), and after WA / TLE /
- * RE / MLE a short list of things to check, those the code's tokens or stderr confirm first.
+ * After WA / TLE / RE / MLE, suggest what to check from the problem's bounds,
+ * the learner's code and stderr. Confirmed issues come first.
  * Like lib/code-analyzer.ts, a rule that cannot be sure says nothing. Client-safe.
  */
 import { analyze, isAnalyzerLanguage, loopLines, tokenize, type Token } from './code-analyzer';
@@ -14,7 +13,6 @@ export type Check = { id: string; zh: string; en: string; href?: string; line?: 
 type Param = { name: string; type: string };
 
 const INT32 = 2 ** 31 - 1;
-const LIMIT = 1e8;
 
 // ------------------------------------------------------------------ bounds
 
@@ -32,9 +30,9 @@ export function lcBounds(params: Param[] | null | undefined, constraints: Record
     if (containers.some((p) => !constraints[p.name]?.len)) return null;
     const top = containers.reduce((a, b) => (constraints[b.name].len![1] > constraints[a.name].len![1] ? b : a));
     const n = constraints[top.name].len![1];
-    // A container small enough for an exponential budget beside a larger integer (coins ≤ 12,
-    // amount ≤ 10^4): the integer may be a second size, and the budget would point the wrong way.
-    if (/ⁿ|!/.test(budget({ n, name: '' }, '')?.target ?? '') && params.some((p) => /^(integer|long)$/.test(p.type) && (constraints[p.name]?.val?.[1] ?? 0) > n)) return null;
+    // For small containers, a larger integer may be a second size (coins ≤ 12, amount ≤ 10^4).
+    // Keep the original cutoff of 22, the largest n with n · 2ⁿ ≤ 10^8.
+    if (n <= 22 && params.some((p) => /^(integer|long)$/.test(p.type) && (constraints[p.name]?.val?.[1] ?? 0) > n)) return null;
     return { n, name: nodes(top.type) ? 'n' : `${top.name}.length` };
   }
   const sized = params.filter((p) => /^(n|m|k)$/.test(p.name) && /^(integer|long)$/.test(p.type) && constraints[p.name]?.val);
@@ -79,52 +77,8 @@ export function statementBounds(text: string): Bounds | null {
 export const problemBounds = (id: string, params: Param[] | null | undefined, constraints: Record<string, Constraint> | null | undefined, text: string) =>
   lcBounds(params, constraints) ?? (id.startsWith('oa-') ? statementBounds(text) : null);
 
-// ------------------------------------------------------------------ budget
-
-const CLASSES: [string, (n: number) => number][] = [
-  ['n!', (n) => {
-    let f = 1;
-    for (let i = 2; i <= n && f !== Infinity; i++) f *= i;
-    return f;
-  }],
-  ['2ⁿ·n', (n) => 2 ** n * n],
-  ['n³', (n) => n ** 3],
-  ['n²', (n) => n ** 2],
-  ['n log n', (n) => n * Math.log2(n)],
-  ['n', (n) => n],
-];
-
-/** The slowest of six classes that stays within 10^8 operations, and the next slower one; null past O(n). */
-export function budget(b: Bounds, language: string) {
-  const i = CLASSES.findIndex(([, ops]) => ops(b.n) <= LIMIT);
-  if (i < 0) return null;
-  const ops = CLASSES[i][1](b.n);
-  return {
-    target: `O(${CLASSES[i][0]})`,
-    ops,
-    ...(i > 0 && { slower: { cls: `O(${CLASSES[i - 1][0]})`, ops: CLASSES[i - 1][1](b.n) } }),
-    // CPython manages about 10^7 simple steps a second.
-    pythonTight: language === 'python' && ops > 1e7,
-  };
-}
-
 /** 1.7×10^6, 10^10: two significant digits, the way bounds are written. */
 const approx = (x: number) => (x >= 1e21 ? `10^${Math.floor(Math.log10(x))}` : bound(Number(x.toPrecision(2))));
-
-/** The budget as one sentence; null when there is none. */
-export function budgetMessage(b: Bounds, language: string): Message | null {
-  const r = budget(b, language);
-  if (!r) return null;
-  const head = `${b.name} ≤ ${bound(b.n)}`;
-  // Just past 10^8 (n³ at n = 500, the class the usual tables give there) is borderline, not too slow; Python stays too slow.
-  const close = !!r.slower && r.slower.ops <= 5e8 && language !== 'python';
-  return [
-    `${head} → 每秒约 10^7–10^8 次运算 → 目标 ${r.target} 或更快${r.slower ? `；${r.slower.cls} ≈ ${approx(r.slower.ops)} 次，${close ? '偏紧，循环体简单、常数小的话可能能过' : '太慢'}` : ''}。` +
-      (r.pythonTight ? `Python 每秒大约只有 10^7 次简单操作，${r.target} 在这里约 ${approx(r.ops)} 次，已经偏紧：内层循环少调函数，多用内置函数。` : ''),
-    `${head} → about 10^7–10^8 operations a second → aim for ${r.target} or better${r.slower ? `; ${r.slower.cls} ≈ ${approx(r.slower.ops)} is ${close ? 'borderline and may pass with a lean inner loop' : 'too slow'}` : ''}.` +
-      (r.pythonTight ? ` Python manages only about 10^7 simple steps a second, and ${r.target} is about ${approx(r.ops)} here, so it is tight: keep function calls out of inner loops and lean on built-ins.` : ''),
-  ];
-}
 
 // ------------------------------------------------------------------ failure checks
 
@@ -238,7 +192,7 @@ function grid(t: Token[], language: string) {
 }
 
 /** Generic checks per verdict, used only to bring the list up to three. */
-function generic(status: string, codingMode: string, n: Bounds | null, language: string): Check[] {
+function generic(status: string, codingMode: string): Check[] {
   if (status === 'wrong_answer')
     return [
       codingMode === 'acm'
@@ -260,20 +214,11 @@ function generic(status: string, codingMode: string, n: Bounds | null, language:
       ]),
     ];
   if (status === 'time_limit') {
-    const b = n && budget(n, language);
     return [
-      check(
-        'tle-budget',
-        n && b
-          ? [
-              `${n.name} ≤ ${bound(n.n)}：每秒约 10^7–10^8 次运算，目标 ${b.target} 或更快。把各层循环的次数乘起来，估一下你的代码一共要跑多少次。`,
-              `${n.name} ≤ ${bound(n.n)}: about 10^7–10^8 operations a second, so aim for ${b.target} or better. Multiply the counts of your nested loops to estimate how many steps your code takes.`,
-            ]
-          : [
-              '估算总运算量：每秒约 10^7–10^8 次（Python 约 10^7）。把各层循环的次数乘起来，和数据范围对照。',
-              'Estimate the total work: about 10^7–10^8 operations a second (Python about 10^7). Multiply the counts of your nested loops and compare with the input bounds.',
-            ],
-      ),
+      check('tle-timing', [
+        '在本地用一组接近输入上限的数据，分段计时，找出最耗时的一步。',
+        'Run a large input close to the limit locally and time each stage to find the slowest one.',
+      ]),
       check('tle-while', [
         'while 循环里的指针或下标每一轮都在前进吗？某个分支忘了移动，就会一直循环到超时。',
         'Does every pass of each while loop move a pointer or index forward? A branch that forgets to advance it spins until the time limit.',
@@ -502,7 +447,7 @@ export function failureChecks({
             'The statement counts from 1: give the array n + 1 slots, or subtract 1 as you read, and do not mix the two.',
           ]),
         );
-      confirmed.push(generic(status, codingMode, bounds, language)[0]); // both ends of the index range
+      confirmed.push(generic(status, codingMode)[0]); // both ends of the index range
     }
     if (/NullPointerException|nil pointer|'NoneType' object/.test(stderr)) {
       // A node when stderr names a node's field; when stderr says nothing either way (Go, an old JVM),
@@ -556,6 +501,6 @@ export function failureChecks({
 
   const out: Check[] = [];
   for (const c of [...confirmed, ...suggested]) if (!out.some((o) => o.id === c.id)) out.push(c);
-  for (const c of generic(status, codingMode, bounds, language)) if (out.length < 3 && !out.some((o) => o.id === c.id)) out.push(c);
+  for (const c of generic(status, codingMode)) if (out.length < 3 && !out.some((o) => o.id === c.id)) out.push(c);
   return out.slice(0, 6);
 }

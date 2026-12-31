@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
-import { JSDOM } from 'jsdom';
-import { createElement, act } from 'react';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 register(
@@ -11,38 +10,7 @@ register(
   import.meta.url,
 );
 
-const dom = new JSDOM('<div id="root"></div>', { url: 'https://cswork.test/' });
-for (const name of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'MouseEvent', 'navigator'])
-  Object.defineProperty(globalThis, name, { configurable: true, value: dom.window[name] });
-globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const { createRoot } = await import('react-dom/client');
-const { ComplexityBudget, FailureChecklist } = await import('../components/constraint-hints.tsx');
-const root = createRoot(document.getElementById('root'));
-const render = (element) => act(async () => root.render(element));
-
-test('the budget stays folded until asked for, then gives its line', async () => {
-  const bounds = { n: 100000, name: 'nums.length' };
-  const folded = renderToStaticMarkup(createElement(ComplexityBudget, { bounds, language: 'cpp', english: false }));
-  assert.match(folded, /aria-expanded="false"/);
-  assert.match(folded, /复杂度预算/);
-  assert.doesNotMatch(folded, /O\(/);
-  assert.equal(renderToStaticMarkup(createElement(ComplexityBudget, { bounds: null, language: 'cpp', english: false })), '');
-
-  await render(createElement(ComplexityBudget, { bounds, language: 'cpp', english: true }));
-  const button = document.querySelector('button');
-  assert.equal(button.textContent, 'Complexity budget');
-  await act(async () => button.click());
-  assert.equal(button.getAttribute('aria-expanded'), 'true');
-  const line = document.getElementById('complexity-budget');
-  assert.match(line.textContent, /nums\.length ≤ 10\^5 → .* aim for O\(n log n\) or better; O\(n²\) ≈ 10\^10 is too slow\./);
-  assert.equal(line.querySelector('a'), null);
-  // Python at 10^6: the warning and the lesson on estimating complexity.
-  await render(createElement(ComplexityBudget, { bounds: { n: 1000000, name: 'n' }, language: 'python', english: false }));
-  assert.match(document.getElementById('complexity-budget').textContent, /Python 每秒大约只有 10\^7 次/);
-  // The /learn complexity chapter is taken down: no link.
-  assert.equal(document.querySelector('#complexity-budget a'), null);
-  await render(null);
-});
+const { FailureChecklist } = await import('../components/constraint-hints.tsx');
 
 test('the checklist: lines and links when it has checks, nothing otherwise', () => {
   const html = (props) =>
@@ -62,9 +30,9 @@ test('the checklist: lines and links when it has checks, nothing otherwise', () 
   assert.match(en, /href="\/judge-environment#recursion">Judge environment</);
 });
 
-test('the workspace hides both in a mock, contest, whiteboard or drill; the anchors they link to exist', () => {
+test('题面不再显示复杂度预算，排查清单只在普通练习中出现', () => {
   const source = readFileSync(new URL('../components/problem-workspace.tsx', import.meta.url), 'utf8');
-  assert.match(source, /\{!examMode && !wb\.on && <ComplexityBudget bounds=\{bounds\}/);
+  assert.doesNotMatch(source, /ComplexityBudget|complexity-budget|复杂度预算|复杂度预估|Complexity budget/);
   assert.match(source, /\{!examMode && !wb\.on && drillN === null && submission\.mode !== 'drill' && \(\s*<FailureChecklist/);
   // The generic "correct but too slow" line stays.
   assert.match(readFileSync(new URL('../components/oj-results.tsx', import.meta.url), 'utf8'), /正确但太慢/);

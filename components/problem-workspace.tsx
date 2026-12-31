@@ -75,7 +75,7 @@ import { ComplexityProbe, StressTest, stressReady } from './stress-result';
 import { ProblemMeta } from './problem-meta';
 import { SimilarProblems } from './similar-problems';
 import { ClarifyPanel } from './clarify-panel';
-import { ComplexityBudget, FailureChecklist } from './constraint-hints';
+import { FailureChecklist } from './constraint-hints';
 import { problemBounds } from '@/lib/constraint-hints';
 import { mergeCases } from '@/lib/clarify';
 import { customVerdict, MAX_CASES, readCases, writeCases } from '@/lib/custom-cases';
@@ -401,7 +401,7 @@ function Workspace({
   const statementLocaleRef = useRef(statementLocale);
   statementLocaleRef.current = statementLocale;
   const statement = problemStatement(problem, statementLocale);
-  // The input size for the complexity budget and the failure checklist (lib/constraint-hints.ts).
+  // The input size for the failure checklist (lib/constraint-hints.ts).
   const bounds = useMemo(
     () => problemBounds(problem.id, problem.leetcodeParams, problem.leetcodeConstraints, `${statement.input}\n${statement.description}`),
     [problem.id, problem.leetcodeParams, problem.leetcodeConstraints, statement.input, statement.description],
@@ -1932,7 +1932,6 @@ function Workspace({
                       : `：时间 ${problem.targetComplexity.time}，额外空间 ${problem.targetComplexity.space}`)}
                 </button>
               )}
-              {!examMode && !wb.on && <ComplexityBudget bounds={bounds} language={language} english={uiEnglish} />}
               {!examMode && topics.length > 0 && (
                 <button
                   className="cs-statement-pill"

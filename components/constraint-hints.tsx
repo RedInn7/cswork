@@ -1,33 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Calculator } from 'lucide-react';
-import { budgetMessage, failureChecks, type Bounds } from '@/lib/constraint-hints';
+import { useMemo } from 'react';
+import { failureChecks } from '@/lib/constraint-hints';
 import '@/app/analyzer-notes.css';
-
-/**
- * A statement pill: the complexity the largest input allows, folded so the learner estimates it
- * first. Opened, one line below the pill row. Nothing without bounds (lib/constraint-hints.ts).
- */
-export function ComplexityBudget({ bounds, language, english }: { bounds: Bounds | null; language: string; english: boolean }) {
-  const [open, setOpen] = useState(false);
-  if (!bounds) return null;
-  const message = budgetMessage(bounds, language);
-  if (!message) return null;
-  return (
-    <>
-      <button className="cs-statement-pill" aria-expanded={open} aria-controls="complexity-budget" onClick={() => setOpen((o) => !o)}>
-        <Calculator size={15} />
-        {english ? 'Complexity budget' : '复杂度预算'}
-      </button>
-      {open && (
-        <p className="cs-budget-line" id="complexity-budget">
-          {english ? message[1] : message[0]}
-        </p>
-      )}
-    </>
-  );
-}
 
 const LINK: [string, string, string][] = [
   ['/topics/', '看专题', 'See the topic'],
