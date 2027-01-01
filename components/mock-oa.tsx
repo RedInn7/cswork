@@ -22,6 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './ui/alert-dialog';
+import { FeaturedPlans } from './featured-plans';
 import { LibrarySwitch } from './algorithm-library';
 import type { Navigate } from './learning';
 import { useLocale, useT } from '@/lib/i18n';
@@ -340,8 +341,10 @@ export function MockOa({
   const report = findMock(state, params.report);
   const briefing = findMock(state, params.session);
   return (
-    <div className="algorithm-library mock-oa">
+    <div className="algorithm-library">
+      <FeaturedPlans navigate={navigate} />
       <LibrarySwitch section="mock" navigate={navigate} />
+      <div className="mock-oa">
       {params.experience && examRunning && (
         <p className="mock-note" role="alert">
           {t('技能考试正在进行，交卷后再来按这场面经模拟。', 'A skill exam is in progress. Hand it in, then come back to practise this loop.')}
@@ -519,6 +522,7 @@ export function MockOa({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
     </div>
   );
 }

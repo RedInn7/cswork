@@ -228,10 +228,13 @@ export function useWorkspace(classic = false) {
       }
       if (classic && next === 'problem' && origin?.startsWith('#/problem'))
         extra = { ...extra, from: origin };
+      const previousView = previous.get('view') || 'problems';
       const switchingTrack =
-        next === 'problems' &&
-        (previous.get('view') || 'problems') === 'problems' &&
-        (previous.get('library') || '') !== (extra.library || '');
+        (next === 'mock' && previousView === 'problems') ||
+        (next === 'problems' &&
+          (previousView === 'mock' ||
+            (previousView === 'problems' &&
+              (previous.get('library') || '') !== (extra.library || ''))));
       setBankMenuOpen(false);
       setView(next);
       // The bank writes filters with replaceState. Re-read them on navigation only,

@@ -85,7 +85,7 @@ export function Academy({ companies }: { companies: string[] }) {
     error,
     content,
   } = useWorkspace();
-  const isBank = view === 'problems';
+  const isBank = view === 'problems' || view === 'mock';
   const brand = (
     <Link
       className="brand"
@@ -374,7 +374,7 @@ export function Academy({ companies }: { companies: string[] }) {
           >
             {t('公开面试资料', 'Interview resources')}
           </Link>
-          {isBank && (
+          {view === 'problems' && (
             <Link
               prefetch={false}
               href="/almanac"
