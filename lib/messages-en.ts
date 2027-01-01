@@ -349,6 +349,11 @@ const EN: Record<string, string> = {
   正式提交不能携带自定义输入: "Submissions can't include custom input",
   'SQL 预览只能在 SQL 题上用自定义输入运行': 'SQL previews run only on SQL problems, on custom input',
   此题未开放该语言: "This language isn't available for this problem",
+  '缺少 Python 函数模式的公共导入': 'Python imports for function mode are missing',
+  '请返回有效的字符串': 'Return a valid string',
+  '自定义输入最多 64 KiB': 'Custom input is limited to 64 KiB',
+  '请按函数签名填写参数，每个参数单独一行，使用 JSON 格式。':
+    'Enter each argument from the function signature as JSON on its own line.',
   '此题未开放 LeetCode 模式': "LeetCode mode isn't available for this problem",
   '此请求编号已经用于另一份代码，请重新提交':
     'This request ID was already used for different code. Please submit again',

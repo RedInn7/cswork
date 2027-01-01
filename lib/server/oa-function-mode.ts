@@ -47,10 +47,11 @@ function template(fn: OaFunction, language: CodeLanguage) {
 
 // LeetCode's string codec only accepts a single line. OA judges also accept
 // multiline answers. Keep the same size and UTF-8 checks in both drivers.
+const invalidText = '请返回有效的字符串';
 const oaStringWriter = String.raw`from result_contract import valid_text as _cswork_valid_text
 def _cswork_write_text(spec, result):
     if not _cswork_valid_text(result):
-        raise ValueError("请返回有效的字符串")
+        raise ValueError(${JSON.stringify(invalidText)})
     _cswork_sys.stdout.write(result)
     # Strict checkers distinguish no output ("") from one blank line ("\n").
     if result and not result.endswith('\n'):
