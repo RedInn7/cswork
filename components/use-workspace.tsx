@@ -9,7 +9,6 @@ import {
 } from 'react';
 import {
   Activity,
-  MessagesSquare,
   ScrollText,
   BookOpen,
   CalendarDays,
@@ -83,7 +82,6 @@ export const practiceNav: NavItem[] = [
   [TrendingUp, '我的进度', 'My progress', 'progress'],
 ];
 export const interviewNav: NavItem[] = [
-  [MessagesSquare, '面试题', 'Interview Questions', 'questions'],
   [ScrollText, '面经', 'Experiences', 'experiences'],
   [BookOpen, '我的课程', 'My Courses', 'courses'],
   // A page of its own, not a workspace view: a key starting with / renders as a link.
@@ -282,6 +280,7 @@ export function useWorkspace(classic = false) {
   const coursesInNav = boot.courses.length > 0;
   const heading =
     (current && t(current[1], current[2])) ||
+    (navView === 'questions' && t('面试题', 'Interview Questions')) ||
     (
       {
         lesson: t('课程学习', 'Course'),

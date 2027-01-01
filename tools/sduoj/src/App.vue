@@ -169,7 +169,6 @@ export default {
         ['status', '评测状态'],
         ['progress', '我的进度'],
         ['review-session', '今日复习'],
-        ['questions', '面试题'],
         ['experiences', '面经'],
         ['account', '账号设置'],
       ];
