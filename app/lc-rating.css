@@ -1,5 +1,4 @@
-/* Contest ratings: the band chip (components/rating-badge.tsx), the contest grid
-   (components/contest-grid.tsx) and "problems at your level" (components/level-picks.tsx).
+/* Problem ratings: the band chip and "problems at your level".
    The chip reads like a fare-zone stamp on the Line 500 ticket stock. */
 .lc-rating {
   display: inline-flex;
@@ -99,30 +98,7 @@
   font-size: 13px;
   padding: 0 8px;
 }
-.study-browse {
-  display: inline-flex;
-  padding: 2px;
-  border: 1px solid #dce1e6;
-  border-radius: 8px;
-  background: #f4f6f8;
-}
-.study-browse button {
-  min-height: 30px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #4f5b66;
-  font-size: 13px;
-  cursor: pointer;
-}
-.study-browse button[aria-pressed='true'] {
-  background: #0e1a2b;
-  color: #ffb23f;
-}
-.study-browse button:focus-visible,
 .route-rating-sort:focus-visible,
-.contest-cell:focus-visible,
 .level-pick:focus-visible {
   outline: 2px solid #327b76;
   outline-offset: 2px;
@@ -141,101 +117,6 @@
   border-color: #0e1a2b;
   background: #0e1a2b;
   color: #ffb23f;
-}
-
-/* Contests: one row per contest, Q1–Q4 across, like a timetable. */
-.contest-grid {
-  display: grid;
-  gap: 6px;
-}
-.contest-head,
-.contest-row {
-  display: grid;
-  grid-template-columns: 128px repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  align-items: stretch;
-}
-.contest-head {
-  color: #697681;
-  font: 700 11px/1 'Overpass', var(--font-mono, ui-monospace), monospace;
-  letter-spacing: 0.12em;
-  padding: 0 0 4px;
-}
-.contest-name {
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  border-left: 3px solid #0e1a2b;
-  color: #1d252d;
-  font-size: 13px;
-  font-weight: 600;
-}
-.contest-name[data-kind='b'] {
-  border-left-color: #ffb23f;
-}
-.contest-row > [role='cell'] {
-  display: grid;
-  min-width: 0;
-}
-.contest-cell {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  min-height: 62px;
-  padding: 8px 10px;
-  border: 1px solid #e3e7eb;
-  border-radius: 8px;
-  background: #fff;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.contest-cell:hover {
-  border-color: #0e1a2b;
-}
-.contest-cell[data-progress='solved'] {
-  border-color: #9fd7bf;
-  background: #eef8f3;
-}
-.contest-cell[data-progress='attempted'] {
-  border-color: #f0d49d;
-}
-.contest-cell strong {
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 550;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.contest-cell-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #697681;
-  font-size: 11px;
-}
-.contest-cell-meta svg {
-  color: #0d7a63;
-}
-.contest-empty {
-  border: 1px dashed #e3e7eb;
-  border-radius: 8px;
-}
-@media (max-width: 720px) {
-  .contest-head {
-    display: none;
-  }
-  .contest-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .contest-name {
-    grid-column: 1 / -1;
-    padding: 6px 10px;
-  }
-  .contest-empty {
-    display: none;
-  }
 }
 
 /* Problems at your level: three tiers, three picks each, with the Elo chance. */
@@ -412,22 +293,7 @@
     background: #191919;
     color: #d6dfe8;
   }
-  .dark .study-browse {
-    border: 1px solid #2d3135;
-    background: #131416;
-  }
-  .dark .study-browse button {
-    border: 0;
-    background: transparent;
-    color: #bcc8d3;
-  }
-  .dark .study-browse button[aria-pressed='true'] {
-    background: #0e1a2b;
-    color: #ffb23f;
-  }
-  .dark .study-browse button:focus-visible,
   .dark .route-rating-sort:focus-visible,
-  .dark .contest-cell:focus-visible,
   .dark .level-pick:focus-visible {
     outline: 2px solid #90ccc7;
   }
@@ -440,40 +306,6 @@
     border-color: #0e1a2b;
     background: #0e1a2b;
     color: #ffb23f;
-  }
-  .dark .contest-head {
-    color: #b2bec8;
-  }
-  .dark .contest-name {
-    border-left: 3px solid #94a4bb;
-    color: #d6dfe8;
-  }
-  .dark .contest-name[data-kind='b'] {
-    border-left-color: #ffb23f;
-  }
-  .dark .contest-cell {
-    border: 1px solid #2c2f32;
-    background: #191919;
-    color: inherit;
-  }
-  .dark .contest-cell:hover {
-    border-color: #94a4bb;
-  }
-  .dark .contest-cell[data-progress='solved'] {
-    border-color: #1d4234;
-    background: #101613;
-  }
-  .dark .contest-cell[data-progress='attempted'] {
-    border-color: #403213;
-  }
-  .dark .contest-cell-meta {
-    color: #b2bec8;
-  }
-  .dark .contest-cell-meta svg {
-    color: #87d2bb;
-  }
-  .dark .contest-empty {
-    border: 1px dashed #2c2f32;
   }
   .dark .level-picks {
     background: #0e1a2b;

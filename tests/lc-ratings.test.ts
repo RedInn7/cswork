@@ -208,18 +208,11 @@ void test('list= shows a readable list only; solved= filters by AC month in the 
   assert.deepEqual(solvedPeriod('2026-12', '0'), [Date.UTC(2026, 11, 1), Date.UTC(2027, 0, 1)]);
 });
 
-void test('view=contests groups the bank by contest, Q1–Q4 in order, with progress; members only', async () => {
-  assert.throws(() => listLibrary(new URLSearchParams('view=contests')), { status: 401 });
-  const page = listLibrary(new URLSearchParams('view=contests'), me.id) as {
-    contests: { code: string; problems: { number: number; q: number; solved: boolean; rating: number }[] }[];
-    total: number;
-  };
-  // 1679 is in a later contest (higher numbers are newer), so it comes first.
-  assert.deepEqual(page.contests.map((c) => c.code), [lcRatingOf(1679)!.contest, 'w137']);
-  const w137 = page.contests[1].problems;
-  assert.deepEqual(w137.map((p) => p.q), [1, 2, 3, 4]);
-  assert.equal(w137.find((p) => p.number === 1048)!.solved, true);
-  assert.equal(page.total, 2);
+void test('旧周赛链接与常规题库返回相同的筛选结果', () => {
+  for (const user of [undefined, me.id]) {
+    const legacy = listLibrary(new URLSearchParams('view=contests&sort=rating'), user);
+    assert.deepEqual(legacy, listLibrary(new URLSearchParams('sort=rating'), user));
+  }
 });
 
 void test('level picks: median of the latest 30 rated ACs, three tiers of unsolved problems with chances', async () => {
