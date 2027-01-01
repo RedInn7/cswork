@@ -179,7 +179,7 @@ void test('a running contest or skill test pauses it', async () => {
   sqlite()
     .prepare(
       `INSERT INTO contest_rooms(id,title,kind,problem_ids_json,starts_at,duration_min,visibility,created_at)
-      VALUES('room-g','Room','weekly','["lc-1"]',?,90,'public',0)`,
+      VALUES('room-g','Room','starter','["lc-1"]',?,90,'public',0)`,
     )
     .run(now - 10 * MINUTE);
   sqlite()

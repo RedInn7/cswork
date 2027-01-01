@@ -15,7 +15,6 @@ import {
   starterId,
   starterStart,
   STARTER_SLOTS,
-  weeklyId,
   weeklyStart,
   weekNumber,
 } from '../lib/contest';
@@ -24,7 +23,7 @@ const dir = mkdtempSync(resolve(tmpdir(), 'cswork-contest-tiers-'));
 process.env.DATABASE_PATH = resolve(dir, 'test.sqlite');
 const { sqlite } = await import('../db/sqlite');
 const { handleOj } = await import('../lib/server/oj-api');
-const { contestSources, enter, ensureWeekly, insertRoom, roomView, settleWeeklies, sharedCode, ratingHistory, RATE_GRACE } =
+const { contestSources, enter, ensureStarter, insertRoom, roomView, settleWeeklies, sharedCode, ratingHistory, RATE_GRACE } =
   await import('../lib/server/contests');
 
 const MIN = 60000;
@@ -100,19 +99,15 @@ void test('the starter runs Wednesday 20:00 Beijing time, three easier slots; si
   assert.ok(['lc-1', 'lc-2'].includes(drawn[0]));
 });
 
-void test('the starter is drawn with the weekly, never sharing a problem, and Div. 3 rated', async () => {
-  const { weekly, starter } = ensureWeekly(S - DAY);
-  assert.equal(weekly?.id, weeklyId(WEEK));
+void test('the starter is drawn once and Div. 3 rated', async () => {
+  const starter = ensureStarter(S - DAY);
   assert.equal(starter?.id, ID);
   assert.equal(starter?.kind, 'starter');
   assert.equal(starter?.duration_min, 60);
   assert.equal(starter?.starts_at, S);
-  const weeklyIds = JSON.parse(weekly!.problem_ids_json) as string[];
   const starterIds = JSON.parse(starter!.problem_ids_json) as string[];
   assert.equal(starterIds.length, 3);
-  assert.ok(starterIds.every((id) => !weeklyIds.includes(id)));
-  // Seen again: the same rooms.
-  assert.equal(ensureWeekly(S - DAY + 1).starter?.problem_ids_json, starter!.problem_ids_json);
+  assert.equal(ensureStarter(S - DAY + 1)?.problem_ids_json, starter!.problem_ids_json);
 
   // Ratings from an earlier rated weekly.
   sqlite()
