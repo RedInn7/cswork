@@ -58,8 +58,9 @@ test('the SQL track lists published problems by topic and opens them', async () 
     const core = [...document.querySelectorAll('.algorithm-library-switch button')].find(
       (b) => b.textContent.includes('Core Skills'),
     );
-    await click(core);
-    assert.deepEqual(navigations.pop(), ['problems', { library: 'core' }]);
+    assert.equal(core, undefined);
+    await click([...document.querySelectorAll('.algorithm-library-switch button')].find((b) => b.textContent.includes('Mock OA')));
+    assert.deepEqual(navigations.pop(), ['mock']);
     assert.equal(document.querySelectorAll('h1').length, 1);
     assert.ok(document.querySelector('.classic-board h1').textContent.includes('SQL Practice Track'));
     const headings = [...document.querySelectorAll('.classic-group h2')].map((h) => h.textContent.replace(/\d.*$/, ''));

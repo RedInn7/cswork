@@ -1,3 +1,4 @@
+import { problemAppHref } from '@/lib/classic-lists';
 import courseFile from '@/lib/content/beginner-courses.json';
 import coreSkills from '@/lib/content/core-skills.json';
 import mcqBank from '@/lib/content/oa-mcq.json';
@@ -25,7 +26,7 @@ const problemKeys = (ids: string[]) => ids.map((id) => `problem:${id}`);
 /** Minutes per multiple-choice question. */
 export const MCQ_MINUTES = 1.5;
 const STAGE_MINUTES = { 基础: MINUTES.easy, 核心: MINUTES.medium, 进阶: MINUTES.hard };
-const coreDifficulty = new Map(coreSkills.problems.map((p) => [p.id, p.difficulty]));
+const coreProblems = new Map(coreSkills.problems.map((p) => [p.id, p]));
 /** An SQL track group, or one of its pandas-only groups (pd-1xx ids, which the pd- mapping keeps). */
 const sqlGroup = (key: string) => [...sqlTrack.groups, ...sqlTrack.pandasGroups].find((group) => group.key === key);
 
@@ -79,13 +80,19 @@ export function resolveStep(step: RoleStep, zh: boolean): ResolvedStep {
     }
     case 'core-group': {
       const group = coreSkills.groups.find((g) => g.key === step.ref);
-      if (!group) throw missing();
+      if (!group?.ids.length) throw missing();
+      const stops = group.ids.map((id) => {
+        const problem = coreProblems.get(id);
+        if (!problem) throw missing();
+        return { slug: id, name: pick(problem.titleZh, problem.titleEn), href: problemAppHref(id) };
+      });
       return {
         ...step,
         title: title(pick(group.zh, group.en)),
-        href: `/core-skills#core-group-${group.key}`,
+        href: stops[0].href,
+        stops,
         keys: problemKeys(group.ids),
-        minutes: group.ids.reduce((n, id) => n + minutesFor(coreDifficulty.get(id)), 0),
+        minutes: group.ids.reduce((n, id) => n + minutesFor(coreProblems.get(id)?.difficulty), 0),
       };
     }
     case 'ml-group': {

@@ -63,7 +63,7 @@ test('every ref exists: stops, SD parts, SQL/pandas groups, core and ML groups, 
   assert.throws(() => resolveStep({ kind: 'core-group', ref: 'lld' }, true), /no core-group/);
   // The judged OOD problems (Core Skills group `ood`) follow the OOD reading on the generalist and backend paths.
   const ood = resolveStep({ kind: 'core-group', ref: 'ood' }, true);
-  assert.equal(ood.href, '/core-skills#core-group-ood');
+  assert.equal(ood.href, '/?view=problem&problem=core-parking-lot');
   assert.ok(ood.keys.includes('problem:core-parking-lot') && ood.keys.length >= 8);
   for (const role of ['generalist', 'backend'] as const)
     assert.ok(ROLES[role].steps.some((s) => s.kind === 'core-group' && s.ref === 'ood' && !s.optional), role);
@@ -121,6 +121,13 @@ test('every step has an estimate: problems by difficulty, reading time, MCQs, pr
 
 test('the route catalog holds every built-in step and every single ref, all 35 stops among them', () => {
   const catalog = routeCatalog(false);
+  for (const step of Object.values(catalog).filter((s) => s.kind === 'core-group')) {
+    assert.equal(step.href, step.stops?.[0].href);
+    assert.deepEqual(
+      step.stops?.map((stop) => stop.href),
+      step.keys.map((key) => `/?view=problem&problem=${key.slice('problem:'.length)}`),
+    );
+  }
   for (const role of ROLE_KEYS)
     for (const step of ROLES[role].steps) {
       const entry = catalog[`${step.kind}:${step.ref}`];

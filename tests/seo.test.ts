@@ -193,7 +193,7 @@ test('sitemap page 1 adds the content-built pages once, and no downloads, feeds 
   for (const path of ['/interview-platforms', '/oa/sims', '/career/negotiation', '/oa/aptitude', '/topics/glossary', '/topics/print'])
     assert.ok(paths.includes(path), path);
   // Taken down: beginner courses, resume projects, skill certification, the system design course.
-  assert.ok(!paths.some((p) => /^\/(learn|projects|certify|system-design)(\/|$)/.test(p)));
+  assert.ok(!paths.some((p) => /^\/(learn|projects|certify|system-design|core-skills)(\/|$)/.test(p)));
   assert.ok(!paths.some((p) => /\/accept$|^\/feeds\/|^\/career\/(contacts|tracker|intern|resume\/review)|^\/review-sheet|^\/(english|mock-interview)(\/|$)/.test(p)));
 });
 
