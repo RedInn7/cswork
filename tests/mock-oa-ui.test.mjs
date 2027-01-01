@@ -93,6 +93,7 @@ test('early in the exam there is no warning; guests can open the mock landing', 
       navigate() {},
     }),
   );
+  assert.match(landing, /featured-plans.*algorithm-library-switch/s);
   assert.match(landing, /aria-pressed="true">Mock OA/);
   assert.match(landing, /One click draws a real-format OA/);
   assert.match(landing, /aria-busy="true"/, 'company cards load after the presets request');

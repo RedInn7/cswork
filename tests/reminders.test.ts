@@ -292,7 +292,7 @@ void test('a streak with no freeze left is about to break; a gone push subscript
   assert.equal(sqlite().prepare('SELECT COUNT(*) FROM push_subscriptions WHERE user_id=?').pluck().get(finn.id), 0);
 });
 
-void test('contest reminders: live entrants of a weekly or starter, an hour ahead, claimed once', async () => {
+void test('contest reminders: only live starter entrants, an hour ahead, claimed once', async () => {
   const room = (id: string, kind: string, startsAt: number) =>
     sqlite()
       .prepare(
@@ -312,41 +312,46 @@ void test('contest reminders: live entrants of a weekly or starter, an hour ahea
   await call(gus, 'POST', 'oj/notify', prefs({ review: false, streak: false, hour: 3 }));
   await call(jo, 'POST', 'oj/notify', prefs({ review: false, streak: false, hour: 3, locale: 'zh' }));
   await call(hal, 'POST', 'oj/notify', prefs({ contest: false, review: false, streak: false, hour: 3 }));
+  room('starter-1', 'starter', NOW + 40 * 60000);
   room('weekly-1', 'weekly', NOW + 40 * 60000);
+  enter('weekly-1', gus.id);
   room('mashup-1', 'mashup', NOW + 40 * 60000);
-  room('starter-1', 'starter', NOW + 3 * HOUR);
-  for (const p of [gus, hal, ivy, jo]) enter('weekly-1', p.id);
+  room('starter-3', 'starter', NOW + 3 * HOUR);
+  for (const p of [gus, hal, ivy, jo]) enter('starter-1', p.id);
   enter('mashup-1', gus.id);
-  enter('starter-1', gus.id);
+  enter('starter-3', gus.id);
   assert.equal(await sendLearnerReminders(NOW), 2);
   // Named as the contest pages name it, in each learner's language (the room keeps the English).
-  assert.equal(notice(`contest:weekly-1:${jo.id}`)!.body, 'CSWork 周赛 第 1 期');
-  const n = notice(`contest:weekly-1:${gus.id}`)!;
+  assert.equal(notice(`contest:starter-1:${jo.id}`)!.body, 'CSWork 入门赛 第 1 期');
+  const n = notice(`contest:starter-1:${gus.id}`)!;
   assert.deepEqual({ ...n, created_at: 0 }, {
     kind: 'contest-start',
     title: '你报名的比赛 1 小时内开始',
-    body: 'CSWork Weekly #1',
-    href: '/contest/weekly-1',
+    body: 'CSWork Starter #1',
+    href: '/contest/starter-1',
     created_at: 0,
   });
-  assert.equal(notice(`contest:weekly-1:${hal.id}`), undefined);
-  assert.equal(notice(`contest:weekly-1:${ivy.id}`), undefined);
+  assert.equal(notice(`contest:starter-1:${hal.id}`), undefined);
+  assert.equal(notice(`contest:starter-1:${ivy.id}`), undefined);
   assert.equal(notice(`contest:mashup-1:${gus.id}`), undefined);
+  assert.equal(notice(`contest:weekly-1:${gus.id}`), undefined);
   // Claimed: the next ticks leave it alone, read or not.
-  sqlite().prepare('UPDATE notifications SET read_at=1 WHERE id=?').run(`contest:weekly-1:${gus.id}`);
+  sqlite().prepare('UPDATE notifications SET read_at=1 WHERE id=?').run(`contest:starter-1:${gus.id}`);
   assert.equal(await sendLearnerReminders(NOW + 10 * 60000), 0);
-  assert.equal(notice(`contest:weekly-1:${gus.id}`)!.created_at, NOW);
+  assert.equal(notice(`contest:starter-1:${gus.id}`)!.created_at, NOW);
   // The starter, an hour before it; a virtual entrant never.
-  enter('starter-1', hal.id, NOW);
+  enter('starter-3', hal.id, NOW);
   assert.equal(await sendLearnerReminders(NOW + 2 * HOUR + 1), 1);
-  assert.ok(notice(`contest:starter-1:${gus.id}`));
+  assert.ok(notice(`contest:starter-3:${gus.id}`));
   // The next day's digest at Gus's hour names a contest within the day, in his time.
-  room('weekly-2', 'weekly', Date.UTC(2026, 9, 17, 1));
+  room('starter-2', 'starter', Date.UTC(2026, 9, 17, 1));
+  room('weekly-2', 'weekly', Date.UTC(2026, 9, 17, 0));
   enter('weekly-2', gus.id);
-  enter('weekly-2', jo.id);
+  enter('starter-2', gus.id);
+  enter('starter-2', jo.id);
   assert.equal(await sendLearnerReminders(Date.UTC(2026, 9, 16, 3, 5)), 2);
-  assert.equal(notice(`rem:2026-10-16:${gus.id}`)!.body, 'CSWork Weekly #2: starts 10-17 01:00');
-  assert.equal(notice(`rem:2026-10-16:${jo.id}`)!.body, 'CSWork 周赛 第 2 期：10-17 01:00 开始');
+  assert.equal(notice(`rem:2026-10-16:${gus.id}`)!.body, 'CSWork Starter #2: starts 10-17 01:00');
+  assert.equal(notice(`rem:2026-10-16:${jo.id}`)!.body, 'CSWork 入门赛 第 2 期：10-17 01:00 开始');
 });
 
 void test('a mail Resend rate-limits is sent again with the same key after Retry-After, within a few seconds', async () => {

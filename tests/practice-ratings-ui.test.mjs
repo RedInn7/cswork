@@ -1,5 +1,5 @@
 // Wave 4 practice UI: rating badges and the bank's sort / rating / list / month filters,
-// the contest grid, "problems at your level", the points card and the sprint plan groups.
+// "problems at your level", the points card and the sprint plan groups.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { register } from 'node:module';
@@ -69,26 +69,25 @@ test('rating badges carry their band; unrated problems show none', () => {
   act(() => root.unmount());
 });
 
-test('the bank sorts and filters by rating, list and solved month, and browses by contest', async () => {
+test('the bank sorts and filters by rating, list and solved month, and falls back to topics for old contest links', async () => {
+  history.replaceState(null, '', '/?view=library&browse=contests');
   const requests = [];
-  const navigations = [];
   const rows = [item(1046, { rating: 1290 }), item(2364, { rating: 1622, acceptance: 64 }), item(26)];
   globalThis.fetch = async (url) => {
     requests.push(url);
     if (url.endsWith('/oj/lists')) return Response.json({ items: [{ id: 'list-abc', title: 'Graphs' }] });
-    if (url.includes('view=contests'))
-      return Response.json({
-        contests: [{ code: 'w137', problems: [{ ...item(1046), rating: 1290, q: 1, progressStatus: 'solved', solved: true }, { ...item(1047), rating: 1286, q: 2, caseStatus: 'missing', judgeProblemId: null, progressStatus: 'not_started' }] }],
-        total: 1, page: 1, pageSize: 20,
-      });
     return Response.json(page(rows));
   };
   const root = createRoot(document.getElementById('root'));
   try {
     await act(async () =>
-      root.render(createElement(StudyLibrary, { navigate: (...a) => navigations.push(a), availableProblemIds: [], signedIn: true, userId: 'me' })),
+      root.render(createElement(StudyLibrary, { navigate: () => {}, availableProblemIds: [], signedIn: true, userId: 'me' })),
     );
     await settle();
+    assert.equal(location.search, '?view=library');
+    assert.equal(document.querySelector('.study-browse, .contest-grid'), null);
+    assert.ok(document.querySelector('.bank-topics'));
+    assert.ok(!requests.some((url) => url.includes('view=contests')));
     const badges = [...document.querySelectorAll('.study-row .lc-rating')];
     assert.deepEqual(badges.map((b) => b.dataset.band), ['green', 'blue']);
     assert.match(document.querySelectorAll('.study-row')[1].textContent, /64% accepted/);
@@ -146,19 +145,6 @@ test('the bank sorts and filters by rating, list and solved month, and browses b
     await settle();
     assert.equal(lastParams(requests).get('sort'), 'rating');
     assert.equal(document.querySelector('.route-rating-sort').getAttribute('aria-pressed'), 'true');
-    // By contest: the grid replaces the list, Q1–Q4 across; cells open problems or statements.
-    const byContest = [...document.querySelectorAll('.study-browse button')].find((b) => b.textContent === 'By contest');
-    await act(async () => byContest.click());
-    await settle();
-    assert.equal(document.querySelector('.study-filters') === null, true);
-    assert.equal(new URL(location.href).searchParams.get('browse'), 'contests');
-    const cells = [...document.querySelectorAll('.contest-row [role="cell"]')];
-    assert.equal(cells.length, 4);
-    assert.equal(cells[0].querySelector('.contest-cell').dataset.progress, 'solved');
-    assert.match(document.querySelector('.contest-name').textContent, /Weekly 137/);
-    await act(async () => cells[0].querySelector('button').click());
-    assert.deepEqual(navigations.at(-1), ['problem', { problem: 'lc-1046' }]);
-    assert.equal(cells[2].querySelector('button') === null, true, 'a gap where the bank lacks Q3');
   } finally {
     act(() => root.unmount());
     history.replaceState(null, '', '/');

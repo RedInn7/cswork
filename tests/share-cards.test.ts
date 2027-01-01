@@ -149,12 +149,11 @@ void test('a profile card counts shown ACs by difficulty, the streak and the rat
   assert.ok(!card.profileOg(profileCard('kana', catalogue)!).stats!.some(([label]) => /Rating/.test(label)));
 });
 
-void test('only public weeklies and starters get a contest card, with no names or places on it', () => {
-  const weekly = contestCard('weekly-42')!;
-  assert.deepEqual(weekly, { id: 'weekly-42', zh: 'CSWork 周赛 第 42 期', en: 'CSWork Weekly #42', entrants: 2, startsAt: at });
-  assert.equal(contestCard('starter-42')!.en, 'CSWork Starter #42');
-  for (const id of ['secret-room', 'duel-abc', 'weekly-99', '../x']) assert.equal(contestCard(id), null, id);
-  const text = JSON.stringify(card.contestOg(weekly));
+void test('only public starters get a contest card, with no names or places on it', () => {
+  const starter = contestCard('starter-42')!;
+  assert.deepEqual(starter, { id: 'starter-42', zh: 'CSWork 入门赛 第 42 期', en: 'CSWork Starter #42', entrants: 0, startsAt: at });
+  for (const id of ['secret-room', 'duel-abc', 'weekly-42', 'weekly-99', '../x']) assert.equal(contestCard(id), null, id);
+  const text = JSON.stringify(card.contestOg(starter));
   assert.ok(!/u-ann|Top secret|rank/i.test(text));
 });
 

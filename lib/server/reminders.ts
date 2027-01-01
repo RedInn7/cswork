@@ -21,9 +21,9 @@ import { pushEndpoint, pushReady, pushTo } from './web-push';
 /**
  * Learning reminders (db/notify-schema.ts), opt-in on the account page. Once a local day, at the
  * learner's chosen hour, one digest: reviews due, a streak about to break, the daily problem and
- * weeklies or starters they entered that start within a day, and job-search follow-ups due. It is
+ * starters they entered that start within a day, and job-search follow-ups due. It is
  * an in-app notice, a push to each device they turned push on for, and with email on a mail to the
- * verified address. Entrants of a weekly or starter also get a notice and push an hour before it
+ * verified address. Entrants of a starter also get a notice and push an hour before it
  * starts; tracker cards one before an OA deadline, an interview and an offer deadline. Each notice has a
  * deterministic id: writing it is the claim, so no tick, restart or second worker sends twice.
  * The judge worker runs this every 10 minutes (lib/server/oj-worker.ts), in any TZ.
@@ -52,7 +52,7 @@ type Prefs = {
   token: string;
 };
 
-/** A weekly's or starter's name in the learner's language (contest_rooms keeps the English one). */
+/** A starter's name in the learner's language (contest_rooms keeps the English one). */
 const contestTitle = (c: { id: string; title: string; kind: string }, zh: boolean) => {
   const week = roomWeek(c.id);
   return week === null ? c.title : weeklyTitle(week, zh, c.kind);
@@ -140,7 +140,7 @@ function digestFor(r: Prefs, now: number): ReminderDigest | null {
         db
           .prepare(
             `SELECT c.id,c.title,c.kind,c.starts_at FROM contest_entries e JOIN contest_rooms c ON c.id=e.room_id
-            WHERE e.user_id=? AND e.virtual_start IS NULL AND c.kind IN ('weekly','starter') AND c.starts_at>? AND c.starts_at<=?
+            WHERE e.user_id=? AND e.virtual_start IS NULL AND c.kind='starter' AND c.starts_at>? AND c.starts_at<=?
             ORDER BY c.starts_at`,
           )
           .all(r.user_id, now, now + DAY) as { id: string; title: string; kind: string; starts_at: number }[]
@@ -172,7 +172,7 @@ export async function sendLearnerReminders(now = Date.now()) {
     .prepare(
       `SELECT e.user_id,c.id,c.title,c.kind,n.locale FROM contest_entries e JOIN contest_rooms c ON c.id=e.room_id
       JOIN notify_prefs n ON n.user_id=e.user_id AND n.contest=1
-      WHERE c.kind IN ('weekly','starter') AND e.virtual_start IS NULL AND c.starts_at>? AND c.starts_at<=?`,
+      WHERE c.kind='starter' AND e.virtual_start IS NULL AND c.starts_at>? AND c.starts_at<=?`,
     )
     .all(now, now + HOUR) as { user_id: string; id: string; title: string; kind: string; locale: string }[];
   for (const c of starting) {

@@ -15,6 +15,7 @@ import {
   PENALTY_MS,
   ratingWeight,
   standings,
+  starterId,
   starterStart,
   weeklyId,
   weeklyStart,
@@ -248,24 +249,38 @@ void test('contest badges appear only with contest results', () => {
 });
 
 const WEEK = 2000;
-const START = weeklyStart(WEEK);
-const ID = weeklyId(WEEK);
+const START = starterStart(WEEK);
+const ID = starterId(WEEK);
 
-void test('the weekly is drawn on first sight, problems stay hidden until the start, entrants join live', async () => {
+void test('retired weekly rooms are neither created nor accessible, even for old entrants', async () => {
   const lobby = await contestLobby(null, START - DAY);
-  assert.equal(lobby.weekly?.id, ID);
+  assert.equal(lobby.weekly, null);
+  assert.equal(lobby.nextWeekly, null);
   assert.equal(lobby.me, null);
-  const again = await contestLobby(amy, START - DAY);
-  assert.equal(again.weekly?.id, ID);
   assert.equal(
     (sqlite().prepare("SELECT COUNT(*) AS n FROM contest_rooms WHERE kind='weekly'").get() as { n: number }).n,
-    1,
+    0,
   );
+  const old = weeklyId(1);
+  sqlite().prepare(`INSERT INTO contest_rooms(id,title,kind,problem_ids_json,starts_at,duration_min,visibility,created_at)
+    VALUES(?,'Old','weekly','["lc-1"]',?,90,'public',0)`).run(old, weeklyStart(1));
+  sqlite().prepare("INSERT INTO contest_entries(room_id,user_id,display_name,joined_at) VALUES(?,?,'Amy',0)").run(old, amy.id);
+  assert.equal(contests.inRunningContest(amy.id, 'lc-1', weeklyStart(1)), false);
+  const current = await contestLobby(amy, START - DAY);
+  assert.ok([...current.mine, ...current.past].every((c) => c.id !== old));
+  assert.equal(await status(amy, 'GET', `contests/${old}`), 404);
+  assert.equal(await status(stranger, 'POST', `contests/${old}/join`, { displayName: 'Late' }), 404);
+  assert.equal(sqlite().prepare('SELECT rated_at FROM contest_rooms WHERE id=?').pluck().get(old), null);
+});
+
+void test('the starter is drawn on first sight, problems stay hidden until the start, entrants join live', async () => {
+  const again = await contestLobby(amy, START - DAY);
+  assert.equal(again.starter?.id, ID);
   assert.ok(again.replays.some((r) => r.code === 'w300'));
   const early = await roomView(ID, amy, START - DAY);
   assert.equal(early.phase, 'upcoming');
   assert.equal(early.problems, null);
-  assert.equal(early.problemCount, 4);
+  assert.equal(early.problemCount, 3);
   assert.equal(early.canJoin, true);
   assert.equal(await status(person('c-unverified', { verified: false }), 'POST', `contests/${ID}/join`, { displayName: 'U' }), 403);
   for (const [p, name] of [
@@ -279,12 +294,12 @@ void test('the weekly is drawn on first sight, problems stay hidden until the st
   // Running: entrants see the problems, others the board only.
   const running = await roomView(ID, amy, START + 5 * MIN);
   assert.equal(running.phase, 'running');
-  assert.equal(running.problems?.length, 4);
+  assert.equal(running.problems?.length, 3);
   assert.equal((await roomView(ID, stranger, START + 5 * MIN)).problems, null);
   assert.equal((await roomView(ID, null, START + 5 * MIN)).standings?.live.length, 4);
 });
 
-void test('a finished weekly is rated once, after the grace period, for entrants who submitted', async () => {
+void test('a finished starter is rated once, after the grace period, for entrants who submitted', async () => {
   const ids = (await roomView(ID, amy, START + 5 * MIN)).problems!.map((p) => p.id);
   submit(amy.id, ids[0], 'accepted', START + 5 * MIN);
   submit(amy.id, ids[1], 'accepted', START + 20 * MIN);
@@ -292,7 +307,7 @@ void test('a finished weekly is rated once, after the grace period, for entrants
   submit(bob.id, ids[0], 'accepted', START + 8 * MIN);
   submit(cat.id, ids[2], 'wrong_answer', START + 30 * MIN);
   // Dan registered but never submitted: not rated.
-  const end = START + 90 * MIN;
+  const end = START + 60 * MIN;
   await settleWeeklies(end + RATE_GRACE - 1);
   assert.equal((await roomView(ID, amy, end + 1)).rated, false);
   await settleWeeklies(end + RATE_GRACE);
@@ -329,24 +344,24 @@ void test('a finished weekly is rated once, after the grace period, for entrants
   );
   assert.deepEqual(
     ratingHistory(amy.id).map((h) => [h.week, h.after, h.total]),
-    [[WEEK, rows[0].after, 4]],
+    [[WEEK, rows[0].after, 3]],
   );
   // Joining after the window is a virtual run on its own clock.
   sqlite().prepare('UPDATE contest_rooms SET starts_at=? WHERE id=?').run(Date.now() - 200 * MIN, ID);
   const late = await ok(stranger, 'POST', `contests/${ID}/join`, { displayName: 'Late' });
   assert.equal(late.me?.virtual, true);
-  assert.ok(late.problems?.length === 4);
+  assert.ok(late.problems?.length === 3);
 });
 
-void test('joining a weekly once it has started is a virtual run: earlier solves never count, never rated', async () => {
+void test('joining a starter once it has started is a virtual run: earlier solves never count, never rated', async () => {
   const week = WEEK + 1,
-    id = weeklyId(week);
-  assert.equal(contests.ensureWeekly(weeklyStart(week) - DAY).weekly?.id, id);
+    id = starterId(week);
+  assert.equal(contests.ensureStarter(starterStart(week) - DAY)?.id, id);
   const honest = person('c-honest'),
     sneaky = person('c-sneaky');
   assert.equal((await ok(honest, 'POST', `contests/${id}/join`, { displayName: 'Honest' })).me?.virtual, false);
-  // The contest is now 80 minutes in.
-  const start = Date.now() - 80 * MIN;
+  // The contest is now 50 minutes in.
+  const start = Date.now() - 50 * MIN;
   sqlite().prepare('UPDATE contest_rooms SET starts_at=? WHERE id=?').run(start, id);
   const ids = (await roomView(id, honest)).problems!.map((p) => p.id);
   submit(honest.id, ids[0], 'wrong_answer', start + 30 * MIN);
@@ -356,7 +371,7 @@ void test('joining a weekly once it has started is a virtual run: earlier solves
   assert.equal(entered.me?.virtual, true);
   assert.equal(entered.standings!.live.some((r) => r.name === 'Sneaky'), false);
   assert.equal(entered.standings!.virtual.find((r) => r.name === 'Sneaky')?.solved, 0);
-  await settleWeeklies(start + 90 * MIN + RATE_GRACE);
+  await settleWeeklies(start + 60 * MIN + RATE_GRACE);
   const rated = sqlite().prepare('SELECT user_id FROM contest_ratings WHERE room_id=?').pluck().all(id);
   assert.deepEqual(rated, [honest.id]);
 });
@@ -447,13 +462,16 @@ void test('private rooms: picked, drawn or replayed problems, invite codes, duel
 
 void test('a public profile shows the contest curve and badges only once the learner opts in', async () => {
   const { publicProfile } = await import('../lib/server/learner-cloud');
+  // A historical weekly still contributes to the rating curve and earned badges.
+  sqlite().prepare(`INSERT INTO contest_ratings(user_id,room_id,before,after,rank,entrants,solved,created_at)
+    VALUES(?,?,1500,1500,1,2,1,0)`).run(amy.id, weeklyId(1));
   await ok(amy, 'POST', 'profile', { handle: 'amy-races', visible: true });
   const plain = publicProfile('amy-races', new Map())!;
   assert.deepEqual(plain.contest, []);
   assert.equal(plain.badges.some((b) => b.group === 'contest'), false);
   await ok(amy, 'POST', 'profile', { handle: 'amy-races', visible: true, showContest: true });
   const shown = publicProfile('amy-races', new Map())!;
-  assert.deepEqual(shown.contest.map((c) => c.week), [WEEK]);
+  assert.deepEqual(shown.contest.map((c) => c.week), [1, WEEK]);
   assert.ok(shown.badges.some((b) => b.group === 'contest'));
   // Hiding the page drops the opt-in with it.
   await ok(amy, 'POST', 'profile', { handle: 'amy-races', visible: false, showContest: true });

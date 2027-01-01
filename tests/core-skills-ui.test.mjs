@@ -43,48 +43,14 @@ const click = async (node) => {
   await settle();
 };
 
-// The bank's Core Skills section: the SQL track's grouped list over the Core Skills manifest.
-test('Core Skills lists published problems by group and opens them in track order', async () => {
+test('retired Core Skills bookmarks show the default bank without the old tab', async () => {
   const { AlgorithmLibrary } = await import('../components/algorithm-library.tsx');
-  const navigations = [];
-  const root = createRoot(document.getElementById('root'));
-  const published = ['core-dynamic-array', 'core-deque', 'core-dijkstra', 'core-fenwick-tree', 'sql-01'];
-  try {
-    await act(async () =>
-      root.render(
-        createElement(AlgorithmLibrary, {
-          navigate: (...args) => navigations.push(args),
-          availableProblemIds: published,
-          collection: 'core',
-          activity: [{ problem_id: 'core-dynamic-array', created_at: 1 }],
-          signedIn: true,
-        }),
-      ),
-    );
-    const pressed = [...document.querySelectorAll('.algorithm-library-switch button')].find(
-      (b) => b.getAttribute('aria-pressed') === 'true',
-    );
-    assert.match(pressed.textContent, /Core Skills/);
-    assert.match(document.querySelector('.classic-board h1').textContent, /Data Structures & Algorithms by Hand/);
-    const headings = [...document.querySelectorAll('.classic-group h2')].map((h) => h.textContent.replace(/\d.*$/, ''));
-    assert.deepEqual(headings, ['Linear structures', 'Graphs', 'Advanced structures']);
-    const rows = [...document.querySelectorAll('a.study-row')];
-    assert.equal(rows.length, 4);
-    // Numbers follow the whole track, published or not: the deque is 3rd, the Fenwick tree 21st.
-    assert.match(rows[1].textContent, /3\. Double-Ended Queue/);
-    assert.match(rows[3].textContent, /21\. Fenwick Tree/);
-    assert.equal(document.querySelector('progress').getAttribute('value'), '1');
-    assert.ok(document.querySelector('a.study-row[data-next]').getAttribute('href').endsWith('core-deque'));
-    await click([...document.querySelectorAll('button')].find((b) => b.textContent === 'Start next problem'));
-    assert.deepEqual(navigations.at(-1), ['problem', { problem: 'core-deque' }]);
-    assert.equal(sessionStorage.getItem('cswork:problem-library'), 'core');
-    assert.equal(
-      sessionStorage.getItem('cswork:problem-sequence'),
-      '["core-dynamic-array","core-deque","core-dijkstra","core-fenwick-tree"]',
-    );
-  } finally {
-    await act(async () => root.unmount());
-  }
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const html = renderToStaticMarkup(createElement(AlgorithmLibrary, {
+    navigate() {}, collection: 'core', availableProblemIds: [], activity: [], signedIn: false,
+  }));
+  assert.doesNotMatch(html, /Core Skills/);
+  assert.match(html, /aria-pressed="true">灵神题单/);
 });
 
 // The workspace opens a package's own starters, per language, and resets to them.

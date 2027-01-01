@@ -22,6 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './ui/alert-dialog';
+import { FeaturedPlans } from './featured-plans';
 import { LibrarySwitch } from './algorithm-library';
 import type { Navigate } from './learning';
 import { useLocale, useT } from '@/lib/i18n';
@@ -340,185 +341,188 @@ export function MockOa({
   const report = findMock(state, params.report);
   const briefing = findMock(state, params.session);
   return (
-    <div className="algorithm-library mock-oa">
+    <div className="algorithm-library">
+      <FeaturedPlans navigate={navigate} />
       <LibrarySwitch section="mock" navigate={navigate} />
-      {params.experience && examRunning && (
-        <p className="mock-note" role="alert">
-          {t('技能考试正在进行，交卷后再来按这场面经模拟。', 'A skill exam is in progress. Hand it in, then come back to practise this loop.')}
-        </p>
-      )}
-      {storageFailed && (
-        <p className="mock-note" role="alert">
-          {t(
-            '浏览器存储不可用，模拟无法开始，成绩也不会记录。请退出无痕模式或清理网站数据后再试。',
-            "Browser storage is unavailable, so a mock can't start and results won't be kept. Leave private browsing or clear site data, then try again.",
-          )}
-        </p>
-      )}
-      {error && (
-        <p className="mock-note" role="alert">
-          {error}
-          {boot.person && !boot.person.verified && (
-            <button type="button" onClick={() => navigate('account')}>
-              {t('去验证', 'Verify now')}
-            </button>
-          )}
-        </p>
-      )}
-      {report?.finishedAt ? (
-        <MockReport
-          key={report.id}
-          session={report}
-          boot={boot}
-          navigate={navigate}
-          onResult={(result) => {
-            // In place: an older report keeps its spot in the history.
-            save((latest) => ({
-              ...latest,
-              history: latest.history.map((h) => (h.id === report.id ? { ...h, result } : h)),
-            }));
-            // The server scores it again on its own; a failed upload retries on the next visit.
-            if (signedIn) uploadMocks([{ ...report, result }]).catch(() => {});
-          }}
-          again={() => draw('again', drawRequest(report))}
-          busy={busy === 'again'}
-        />
-      ) : params.report && !report ? (
-        <MissingSession navigate={navigate} />
-      ) : params.session && briefing?.mcq?.startedAt && !briefing.startedAt ? (
-        <MockMcqSection
-          session={briefing}
-          pick={(index, picks) =>
-            save((latest) => {
-              const a = latest.active;
-              if (!a || a.id !== briefing.id || !a.mcq || a.startedAt) return latest;
-              const next = a.mcq.picks.map((p, i) => (i === index ? picks : p));
-              return { ...latest, active: { ...a, mcq: { ...a.mcq, picks: next } } };
-            })
-          }
-          flag={(index) =>
-            save((latest) => {
-              const a = latest.active;
-              if (!a || a.id !== briefing.id || !a.mcq || a.startedAt) return latest;
-              const flags = a.mcq.flags ?? [];
-              const next = flags.includes(index) ? flags.filter((i) => i !== index) : [...flags, index];
-              return { ...latest, active: { ...a, mcq: { ...a.mcq, flags: next } } };
-            })
-          }
-          handIn={() => {
-            const saved = save((latest) =>
-              latest.active?.id === briefing.id
-                ? { ...latest, active: finishMcq(latest.active, Date.now()) }
-                : latest,
-            );
-            const coding = saved?.active;
-            if (coding?.id === briefing.id && coding.startedAt)
-              navigate('problem', { problem: coding.ids[0], mock: coding.id });
-            else navigate('mock');
-          }}
-        />
-      ) : params.session && briefing && !briefing.startedAt ? (
-        <MockBriefing
-          session={briefing}
-          preset={presets?.companies.find((c) => c.slug === briefing.company)}
-          boot={boot}
-          navigate={navigate}
-          busy={busy === 'redraw'}
-          redraw={() => draw('redraw', drawRequest(briefing))}
-          cancel={() => {
-            save((latest) =>
-              latest.active?.id === briefing.id && !latest.active.startedAt
-                ? { ...latest, active: null }
-                : latest,
-            );
-            navigate('mock');
-          }}
-          start={async (mcq) => {
-            let started: MockSession = { ...briefing, startedAt: Date.now() };
-            if (mcq) {
-              let bank: McqQuestion[];
-              try {
-                bank = await loadMcqBank();
-              } catch {
-                setError(t('选择题没能加载，请重试。', 'The multiple-choice questions failed to load. Try again.'));
-                return;
-              }
-              // Questions from the last five mocks go last.
-              const seen = new Set(readMockState(userId).history.slice(0, 5).flatMap((s) => s.mcq?.ids ?? []));
-              const ids = drawMcq(bank, mcq, Date.now(), seen);
-              // The coding clock waits for the MCQ section to end (finishMcq).
-              started = { ...briefing, mcq: { ids, picks: ids.map(() => []), minutes: mcq.minutes, startedAt: Date.now() } };
+      <div className="mock-oa">
+        {params.experience && examRunning && (
+          <p className="mock-note" role="alert">
+            {t('技能考试正在进行，交卷后再来按这场面经模拟。', 'A skill exam is in progress. Hand it in, then come back to practise this loop.')}
+          </p>
+        )}
+        {storageFailed && (
+          <p className="mock-note" role="alert">
+            {t(
+              '浏览器存储不可用，模拟无法开始，成绩也不会记录。请退出无痕模式或清理网站数据后再试。',
+              "Browser storage is unavailable, so a mock can't start and results won't be kept. Leave private browsing or clear site data, then try again.",
+            )}
+          </p>
+        )}
+        {error && (
+          <p className="mock-note" role="alert">
+            {error}
+            {boot.person && !boot.person.verified && (
+              <button type="button" onClick={() => navigate('account')}>
+                {t('去验证', 'Verify now')}
+              </button>
+            )}
+          </p>
+        )}
+        {report?.finishedAt ? (
+          <MockReport
+            key={report.id}
+            session={report}
+            boot={boot}
+            navigate={navigate}
+            onResult={(result) => {
+              // In place: an older report keeps its spot in the history.
+              save((latest) => ({
+                ...latest,
+                history: latest.history.map((h) => (h.id === report.id ? { ...h, result } : h)),
+              }));
+              // The server scores it again on its own; a failed upload retries on the next visit.
+              if (signedIn) uploadMocks([{ ...report, result }]).catch(() => {});
+            }}
+            again={() => draw('again', drawRequest(report))}
+            busy={busy === 'again'}
+          />
+        ) : params.report && !report ? (
+          <MissingSession navigate={navigate} />
+        ) : params.session && briefing?.mcq?.startedAt && !briefing.startedAt ? (
+          <MockMcqSection
+            session={briefing}
+            pick={(index, picks) =>
+              save((latest) => {
+                const a = latest.active;
+                if (!a || a.id !== briefing.id || !a.mcq || a.startedAt) return latest;
+                const next = a.mcq.picks.map((p, i) => (i === index ? picks : p));
+                return { ...latest, active: { ...a, mcq: { ...a.mcq, picks: next } } };
+              })
             }
-            const saved = save((latest) =>
-              // Started, replaced or cancelled in another tab: keep what that tab wrote.
-              latest.active?.id === briefing.id && !latest.active.startedAt && !latest.active.mcq?.startedAt
-                ? { ...latest, active: started }
-                : latest,
-            );
-            // Without storage the workspace could not find the exam: do not start one.
-            if (saved?.active !== started) return;
-            track('mock_start', {
-              company: started.preset ? started.company : 'custom',
-              questions: started.ids.length,
-              minutes: started.minutes,
-              source: started.source,
-            });
-            // With MCQs this page now shows the MCQ section; otherwise coding starts.
-            if (!started.mcq) navigate('problem', { problem: started.ids[0], mock: started.id });
-          }}
-        />
-      ) : (
-        <MockLanding
-          state={state}
-          presets={presets}
-          presetsError={presetsError}
-          retry={() => {
-            setPresetsError('');
-            setPresetsTry((n) => n + 1);
-          }}
-          focus={params.company}
-          rules={params.rules}
-          busy={busy}
-          draw={draw}
-          navigate={navigate}
-          handIn={(id) => {
-            // Before settling, which drops a skill exam whose time ran out.
-            const cert = mockCert(userId, id);
-            save((latest) =>
-              latest.active?.id === id && latest.active.startedAt
-                ? archiveMock(latest, finishMock(latest.active, Date.now()))
-                : latest,
-            );
-            if (cert) handInSkill(cert.test);
-            else navigate('mock', { report: id });
-          }}
-        />
-      )}
-      <AlertDialog open={!!replace} onOpenChange={(open) => !open && setReplace(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('先结束当前的模拟？', 'End the mock in progress?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(
-                '还有一场模拟正在计时。开始新的一套会把它按当前进度交卷。',
-                'Another mock is still on the clock. Starting a new one hands that one in as it stands.',
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('继续原来的', 'Keep it')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                const next = replace;
-                setReplace(null);
-                if (next) void draw(next.key, next.request, true);
-              }}
-            >
-              {t('交卷并开始新的', 'Hand in and start new')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            flag={(index) =>
+              save((latest) => {
+                const a = latest.active;
+                if (!a || a.id !== briefing.id || !a.mcq || a.startedAt) return latest;
+                const flags = a.mcq.flags ?? [];
+                const next = flags.includes(index) ? flags.filter((i) => i !== index) : [...flags, index];
+                return { ...latest, active: { ...a, mcq: { ...a.mcq, flags: next } } };
+              })
+            }
+            handIn={() => {
+              const saved = save((latest) =>
+                latest.active?.id === briefing.id
+                  ? { ...latest, active: finishMcq(latest.active, Date.now()) }
+                  : latest,
+              );
+              const coding = saved?.active;
+              if (coding?.id === briefing.id && coding.startedAt)
+                navigate('problem', { problem: coding.ids[0], mock: coding.id });
+              else navigate('mock');
+            }}
+          />
+        ) : params.session && briefing && !briefing.startedAt ? (
+          <MockBriefing
+            session={briefing}
+            preset={presets?.companies.find((c) => c.slug === briefing.company)}
+            boot={boot}
+            navigate={navigate}
+            busy={busy === 'redraw'}
+            redraw={() => draw('redraw', drawRequest(briefing))}
+            cancel={() => {
+              save((latest) =>
+                latest.active?.id === briefing.id && !latest.active.startedAt
+                  ? { ...latest, active: null }
+                  : latest,
+              );
+              navigate('mock');
+            }}
+            start={async (mcq) => {
+              let started: MockSession = { ...briefing, startedAt: Date.now() };
+              if (mcq) {
+                let bank: McqQuestion[];
+                try {
+                  bank = await loadMcqBank();
+                } catch {
+                  setError(t('选择题没能加载，请重试。', 'The multiple-choice questions failed to load. Try again.'));
+                  return;
+                }
+                // Questions from the last five mocks go last.
+                const seen = new Set(readMockState(userId).history.slice(0, 5).flatMap((s) => s.mcq?.ids ?? []));
+                const ids = drawMcq(bank, mcq, Date.now(), seen);
+                // The coding clock waits for the MCQ section to end (finishMcq).
+                started = { ...briefing, mcq: { ids, picks: ids.map(() => []), minutes: mcq.minutes, startedAt: Date.now() } };
+              }
+              const saved = save((latest) =>
+                // Started, replaced or cancelled in another tab: keep what that tab wrote.
+                latest.active?.id === briefing.id && !latest.active.startedAt && !latest.active.mcq?.startedAt
+                  ? { ...latest, active: started }
+                  : latest,
+              );
+              // Without storage the workspace could not find the exam: do not start one.
+              if (saved?.active !== started) return;
+              track('mock_start', {
+                company: started.preset ? started.company : 'custom',
+                questions: started.ids.length,
+                minutes: started.minutes,
+                source: started.source,
+              });
+              // With MCQs this page now shows the MCQ section; otherwise coding starts.
+              if (!started.mcq) navigate('problem', { problem: started.ids[0], mock: started.id });
+            }}
+          />
+        ) : (
+          <MockLanding
+            state={state}
+            presets={presets}
+            presetsError={presetsError}
+            retry={() => {
+              setPresetsError('');
+              setPresetsTry((n) => n + 1);
+            }}
+            focus={params.company}
+            rules={params.rules}
+            busy={busy}
+            draw={draw}
+            navigate={navigate}
+            handIn={(id) => {
+              // Before settling, which drops a skill exam whose time ran out.
+              const cert = mockCert(userId, id);
+              save((latest) =>
+                latest.active?.id === id && latest.active.startedAt
+                  ? archiveMock(latest, finishMock(latest.active, Date.now()))
+                  : latest,
+              );
+              if (cert) handInSkill(cert.test);
+              else navigate('mock', { report: id });
+            }}
+          />
+        )}
+        <AlertDialog open={!!replace} onOpenChange={(open) => !open && setReplace(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('先结束当前的模拟？', 'End the mock in progress?')}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t(
+                  '还有一场模拟正在计时。开始新的一套会把它按当前进度交卷。',
+                  'Another mock is still on the clock. Starting a new one hands that one in as it stands.',
+                )}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('继续原来的', 'Keep it')}</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  const next = replace;
+                  setReplace(null);
+                  if (next) void draw(next.key, next.request, true);
+                }}
+              >
+                {t('交卷并开始新的', 'Hand in and start new')}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </div>
   );
 }

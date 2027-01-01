@@ -156,7 +156,7 @@ export async function handleOj(
   if (resource === 'work') return handleWorkVerify(request, p, path.slice(1));
   // MCQ answer shares read signed out; the handler checks the write.
   if (resource === 'mcq') return handleMcqStats(request, p, path.slice(1));
-  // The weekly, standings and the rating board read signed out; the handler checks the rest.
+  // The lobby, standings and the rating board read signed out; the handler checks the rest.
   if (resource === 'contests' && id === 'duel') return handleDuels(request, p, path);
   if (resource === 'contests') return handleContests(request, p, path);
   if (request.method === 'GET' && resource === 'problems' && id && !action) {

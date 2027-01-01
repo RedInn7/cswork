@@ -4,7 +4,6 @@ import { Fragment, useLayoutEffect, useRef } from 'react';
 import {
   Building2,
   ChevronDown,
-  CodeXml,
   Database,
   GraduationCap,
   ListChecks,
@@ -16,7 +15,6 @@ import { OaLibrary } from './oa-library';
 import { FeaturedPlans } from './featured-plans';
 import { ClassicList } from './classic-list';
 import { SqlTrack } from './sql-track';
-import { CoreSkills } from './core-skills';
 import { MlCoding } from './ml-coding';
 import { Baoyan } from './baoyan';
 import { classicList, classicLists } from '@/lib/classic-lists';
@@ -30,13 +28,13 @@ function revealTrack(row: HTMLElement, button: HTMLButtonElement) {
   else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
 }
 
-/** Problem bank sections: Ling's list, OA problems, the timed mock OA, the SQL, Core Skills, ML Coding and 保研机试 tracks and the classic lists. */
+/** Problem bank sections: Ling's list, OA problems, the timed mock OA, the SQL, ML Coding and 保研机试 tracks and the classic lists. */
 export function LibrarySwitch({
   section,
   navigate,
   list = '',
 }: {
-  section: 'leetcode' | 'oa' | 'mock' | 'sql' | 'core' | 'ml' | 'by' | 'classic';
+  section: 'leetcode' | 'oa' | 'mock' | 'sql' | 'ml' | 'by' | 'classic';
   navigate: Navigate;
   /** The classic list shown, when section is 'classic'. */
   list?: string;
@@ -62,7 +60,6 @@ export function LibrarySwitch({
     ['oa', Building2, t('OA 题目', 'OA problems'), 'OA Master'],
     ['mock', Timer, t('模拟 OA', 'Mock OA'), t('限时', 'Timed')],
     ['sql', Database, t('SQL 专项', 'SQL track'), 'SQLite'],
-    ['core', CodeXml, 'Core Skills', t('手写实现', 'By hand')],
     ['ml', Network, 'ML Coding', 'NumPy'],
     ['by', GraduationCap, t('保研机试', 'Grad Exam (CN)'), t('高校真题', 'University exams')],
   ] as const;
@@ -151,15 +148,13 @@ export function AlgorithmLibrary(props: {
       ? 'oa'
       : props.collection === 'sql'
         ? 'sql'
-        : props.collection === 'core'
-          ? 'core'
-          : props.collection === 'ml'
-            ? 'ml'
-            : props.collection === 'by'
-              ? 'by'
+        : props.collection === 'ml'
+          ? 'ml'
+          : props.collection === 'by'
+            ? 'by'
             : list
-            ? 'classic'
-            : 'leetcode';
+              ? 'classic'
+              : 'leetcode';
   return (
     <div className="algorithm-library">
       <FeaturedPlans navigate={props.navigate} />
@@ -169,13 +164,6 @@ export function AlgorithmLibrary(props: {
           <OaLibrary navigate={props.navigate} />
         ) : section === 'sql' ? (
           <SqlTrack
-            navigate={props.navigate}
-            availableProblemIds={props.availableProblemIds}
-            activity={props.activity}
-            signedIn={props.signedIn}
-          />
-        ) : section === 'core' ? (
-          <CoreSkills
             navigate={props.navigate}
             availableProblemIds={props.availableProblemIds}
             activity={props.activity}

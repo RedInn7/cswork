@@ -89,7 +89,6 @@ export function ClassicWorkspace() {
             {item('status', '评测状态')}
             {item('progress', '我的进度')}
             {item('review-session', '今日复习')}
-            {item('questions', '面试题')}
             {item('experiences', '面经')}
             <a href="/almanac">面试黄历</a>
             {coursesInNav && item('courses', '我的课程')}

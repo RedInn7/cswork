@@ -18,12 +18,8 @@ import {
   STARTER_MINUTES,
   STARTER_RATED_BELOW,
   STARTER_SLOTS,
-  weeklyId,
-  weeklyStart,
   weekNumber,
   weeklyTitle,
-  WEEKLY_MINUTES,
-  WEEKLY_SLOTS,
   type ContestEntry,
   type ContestSubmission,
   type Standing,
@@ -45,9 +41,9 @@ export { ratingHistory } from './contest-ratings';
 import { plain } from './plain-text';
 
 /**
- * Contest rooms (db/contests-schema.ts): the site contests (the weekly and the easier starter),
- * created lazily the first time anyone opens /contest in a week, learners' own mashups and 1v1
- * duels, and ranked duels from the queue (lib/server/duels.ts). Standings are read from judge
+ * Contest rooms (db/contests-schema.ts): the starter, created lazily on a lobby read,
+ * learners' own mashups and 1v1 duels, and ranked duels from the queue (lib/server/duels.ts).
+ * Standings are read from judge
  * submissions inside each entrant's window (ICPC: solved, then AC time + 5 minutes per earlier
  * wrong verdict); nothing about judging changes. Site contests share one Elo and are rated once,
  * on the first read after the window and a grace period; ranked duels on their own two-player
@@ -134,12 +130,14 @@ const weekOf = (row: RoomRow) => (isRatedKind(row.kind) ? roomWeek(row.id) : nul
 /** A duel the queue matched: rated on the duel ladder. Invite duels have an owner and stay unrated. */
 const isRanked = (row: RoomRow) => row.kind === 'duel' && !row.owner_id;
 
-// ---------------------------------------------------------------- the weekly and the starter
+// ---------------------------------------------------------------- the starter
 
-/** This week's site contest of a kind, drawn on first sight; `avoid` never makes its set. */
-function ensureSite(kind: 'weekly' | 'starter', week: number, now: number, avoid: readonly string[] = []) {
+/** New site contests are starters only. Old weekly results remain in rating history. */
+export function ensureStarter(now = Date.now()) {
+  const week = weekNumber(now);
+  if (week < 1) return null;
   const db = sqlite(),
-    id = kind === 'weekly' ? weeklyId(week) : starterId(week);
+    id = starterId(week);
   const found = db.prepare('SELECT * FROM contest_rooms WHERE id=?').get(id) as RoomRow | undefined;
   if (found) return found;
   const used = new Set(
@@ -152,10 +150,10 @@ function ensureSite(kind: 'weekly' | 'starter', week: number, now: number, avoid
   );
   // A secret seed: a week number would let anyone work the set out from the public pool.
   const ids = drawWeekly(
-    contestSources.rated().filter((p) => !avoid.includes(p.id) && !learnProblems.has(p.id)),
+    contestSources.rated().filter((p) => !learnProblems.has(p.id)),
     randomInt(2 ** 31),
     used,
-    kind === 'weekly' ? WEEKLY_SLOTS : STARTER_SLOTS,
+    STARTER_SLOTS,
   );
   if (!ids) return null;
   // Two first visitors may draw different sets: the first insert wins, the second is a no-op.
@@ -164,26 +162,14 @@ function ensureSite(kind: 'weekly' | 'starter', week: number, now: number, avoid
     VALUES(?,NULL,?,?,?,?,?,'public',?)`,
   ).run(
     id,
-    weeklyTitle(week, false, kind),
-    kind,
+    weeklyTitle(week, false, 'starter'),
+    'starter',
     JSON.stringify(ids),
-    kind === 'weekly' ? weeklyStart(week) : starterStart(week),
-    kind === 'weekly' ? WEEKLY_MINUTES : STARTER_MINUTES,
+    starterStart(week),
+    STARTER_MINUTES,
     now,
   );
   return db.prepare('SELECT * FROM contest_rooms WHERE id=?').get(id) as RoomRow;
-}
-
-/**
- * This week's weekly and starter, drawn on first sight; each null before week 1 or with too
- * small a pool. The starter (Wednesday) never holds a problem of the weekly (Sunday) after it.
- */
-export function ensureWeekly(now = Date.now()) {
-  const week = weekNumber(now);
-  if (week < 1) return { weekly: null, starter: null };
-  const weekly = ensureSite('weekly', week, now);
-  const starter = ensureSite('starter', week, now, weekly ? (JSON.parse(weekly.problem_ids_json) as string[]) : []);
-  return { weekly, starter };
 }
 
 function roomStandings(row: RoomRow, ids: readonly string[], now: number) {
@@ -235,7 +221,7 @@ const outOfStarter = (row: RoomRow, prior: ReturnType<typeof priorRatings>, user
   row.kind === 'starter' && (prior.get(userId)?.rating ?? START_RATING) >= STARTER_RATED_BELOW;
 
 /**
- * Rates every finished weekly and starter not yet rated, oldest first, so each starts from the
+ * Rates every finished starter not yet rated, oldest first, so each starts from the
  * ratings before it. Live entrants with a submission in the window are rated (a starter's only
  * below STARTER_RATED_BELOW, ranked among themselves); the guard on rated_at makes a second (or
  * concurrent) call a no-op.
@@ -244,7 +230,7 @@ export async function settleWeeklies(now = Date.now()) {
   const db = sqlite();
   const due = db
     .prepare(
-      `SELECT * FROM contest_rooms WHERE kind IN ('weekly','starter') AND rated_at IS NULL
+      `SELECT * FROM contest_rooms WHERE kind='starter' AND rated_at IS NULL
         AND starts_at+duration_min*${MINUTE}+?<=? ORDER BY starts_at`,
     )
     .all(RATE_GRACE, now) as RoomRow[];
@@ -369,14 +355,15 @@ function readable(id: string, p: Person | null) {
           .prepare('SELECT user_id,display_name,joined_at,virtual_start,share_code FROM contest_entries WHERE room_id=? AND user_id=?')
           .get(row.id, p.id) as (EntryRow & { share_code: number }) | undefined)
       : undefined;
-  if (!row || (row.visibility !== 'public' && !entry && p?.role !== 'teacher')) throw new HttpError(404, '比赛不存在');
+  if (!row || row.kind === 'weekly' || (row.visibility !== 'public' && !entry && p?.role !== 'teacher'))
+    throw new HttpError(404, '比赛不存在');
   return { row, entry };
 }
 const entrantCount = (room: string) =>
   (sqlite().prepare('SELECT COUNT(*) AS n FROM contest_entries WHERE room_id=?').get(room) as { n: number }).n;
 
 /**
- * A weekly's or starter's share card (app/contest/[id]/opengraph-image): its title and how many
+ * A starter's share card: its title and how many
  * entered, never anyone's place. Null for anything else, so a private room's title stays private.
  */
 export function contestCard(id: string) {
@@ -387,7 +374,7 @@ export function contestCard(id: string) {
       : (sqlite().prepare(`SELECT kind,starts_at AS startsAt FROM contest_rooms WHERE id=? AND visibility='public'`).get(id) as
           | { kind: string; startsAt: number }
           | undefined);
-  if (week === null || !row || !isRatedKind(row.kind)) return null;
+  if (week === null || row?.kind !== 'starter') return null;
   return {
     id,
     zh: weeklyTitle(week, true, row.kind),
@@ -558,23 +545,23 @@ export async function roomView(id: string, p: Person | null, now = Date.now(), f
 }
 export type RoomView = Awaited<ReturnType<typeof roomView>>;
 
-/** /contest: this week's weekly and starter, past ones, and the reader's rooms. */
+/** Current and past starters and the reader's rooms. */
 export async function contestLobby(p: Person | null, now = Date.now()) {
-  const { weekly, starter } = ensureWeekly(now);
+  const starter = ensureStarter(now);
   await settleWeeklies(now);
   await settleDuels(now);
   const db = sqlite();
   const withCount = `c.*,(SELECT COUNT(*) FROM contest_entries x WHERE x.room_id=c.id) AS entrants`;
   const past = db
     .prepare(
-      `SELECT ${withCount} FROM contest_rooms c WHERE kind IN ('weekly','starter') AND starts_at+duration_min*${MINUTE}<=?
+      `SELECT ${withCount} FROM contest_rooms c WHERE kind='starter' AND starts_at+duration_min*${MINUTE}<=?
       ORDER BY starts_at DESC LIMIT 12`,
     )
     .all(now) as (RoomRow & { entrants: number })[];
   const mine = p
     ? (db
         .prepare(
-          `SELECT ${withCount} FROM contest_entries e JOIN contest_rooms c ON c.id=e.room_id WHERE e.user_id=?
+          `SELECT ${withCount} FROM contest_entries e JOIN contest_rooms c ON c.id=e.room_id WHERE e.user_id=? AND c.kind<>'weekly'
           ORDER BY c.starts_at DESC LIMIT 30`,
         )
         .all(p.id) as (RoomRow & { entrants: number })[])
@@ -590,10 +577,10 @@ export async function contestLobby(p: Person | null, now = Date.now()) {
     : null;
   return {
     now,
-    weekly: weekly ? card(weekly) : null,
-    nextWeekly: weeklyStart(weekNumber(now) + 1),
+    weekly: null,
+    nextWeekly: null,
     starter: starter ? card(starter) : null,
-    past: past.filter((r) => r.id !== weekly?.id && r.id !== starter?.id).map(card),
+    past: past.filter((r) => r.id !== starter?.id).map(card),
     mine: mine.map(card),
     me: p ? { signedIn: true, verified: p.verified || p.role === 'teacher', name: last?.name ?? '', rating: last?.rating ?? null } : null,
     replays: p ? replays() : [],
@@ -732,7 +719,7 @@ function byCode(value: unknown) {
   const row = parsed.success
     ? (sqlite().prepare('SELECT * FROM contest_rooms WHERE invite_code=?').get(parsed.data) as RoomRow | undefined)
     : undefined;
-  if (!row) throw new HttpError(404, '邀请码无效');
+  if (!row || row.kind === 'weekly') throw new HttpError(404, '邀请码无效');
   return row;
 }
 
@@ -810,7 +797,7 @@ export function runningContestProblems(userId: string, now = Date.now()) {
     (sqlite()
       .prepare(
         `SELECT DISTINCT j.value FROM contest_entries e JOIN contest_rooms c ON c.id=e.room_id, json_each(c.problem_ids_json) j
-        WHERE e.user_id=@user AND COALESCE(e.virtual_start,c.starts_at)<=@now
+        WHERE e.user_id=@user AND c.kind<>'weekly' AND COALESCE(e.virtual_start,c.starts_at)<=@now
           AND @now<COALESCE(e.virtual_start,c.starts_at)+c.duration_min*${MINUTE}
           AND (c.kind<>'duel' OR (SELECT COUNT(*) FROM contest_entries x WHERE x.room_id=c.id)>=${ROOM_CAP.duel})
         UNION SELECT j.value FROM skill_attempts a, json_each(a.ids_json) j
@@ -832,7 +819,7 @@ export function refuseInContest(p: Person | null, problemId: string, now = Date.
     throw new HttpError(403, '这道题在你正在进行的比赛里，题解、讨论和 AI 助教赛后开放');
 }
 
-/** /api/oj/contests/…: the weekly, standings and the leaderboard read signed out; the rest needs an account. */
+/** /api/oj/contests/…: starters, standings and the leaderboard read signed out; the rest needs an account. */
 export async function handleContests(request: Request, p: Person | null, path: string[]) {
   const [, id, action, extra] = path;
   if (extra !== undefined) throw new HttpError(404, '比赛接口不存在');

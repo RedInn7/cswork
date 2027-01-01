@@ -121,10 +121,6 @@ function solvedBetween(userId: string, [from, to]: readonly [number, number]) {
 }
 /** The list API: a classic list by its slug, otherwise Line 500 or the whole bank. */
 export function listLibrary(params: URLSearchParams, userId?: string) {
-  if (params.get('view') === 'contests') {
-    if (!userId) throw new HttpError(401, '请先登录');
-    return listContests(params, userId);
-  }
   const classic = classicList(params.get('collection'));
   return classic
     ? listClassicLibrary(classic, userId)
@@ -479,47 +475,6 @@ export const ratedJudgeable = () =>
       ? [{ id: row.judge_problem_id, rating: lcRatingOf(row.number)!.rating }]
       : [],
   );
-
-/**
- * view=contests: the bank by weekly / biweekly contest, newest first (a contest's highest
- * problem number stands in for its date), 20 contests a page, with this round's progress.
- */
-export function listContests(params: URLSearchParams, userId: string) {
-  const progress = studyProgress(userId, practiceRoundState(userId).activeRoundId);
-  const cell = (row: LibraryRow) => {
-    const { rating, q } = lcRatingOf(row.number)!;
-    const state = progress.get(row.id);
-    return {
-      ...summary(row),
-      rating,
-      q,
-      solved: !!state?.solved,
-      progressStatus: (state?.solved ? 'solved' : state?.attempted ? 'attempted' : 'not_started') as
-        | 'solved'
-        | 'attempted'
-        | 'not_started',
-    };
-  };
-  const contests = new Map<string, { code: string; newest: number; problems: ReturnType<typeof cell>[] }>();
-  for (const row of ratedRows()) {
-    const code = lcRatingOf(row.number)!.contest;
-    const entry = contests.get(code) ?? { code, newest: 0, problems: [] };
-    entry.problems.push(cell(row));
-    entry.newest = Math.max(entry.newest, row.number);
-    contests.set(code, entry);
-  }
-  const sorted = [...contests.values()].sort((a, b) => b.newest - a.newest);
-  const page = Math.max(1, Math.min(1000, Number.parseInt(params.get('page') || '1', 10) || 1));
-  return {
-    contests: sorted.slice((page - 1) * 20, page * 20).map(({ code, problems }) => ({
-      code,
-      problems: problems.sort((a, b) => a.q - b.q),
-    })),
-    total: sorted.length,
-    page,
-    pageSize: 20,
-  };
-}
 
 /**
  * "Problems at your level": the level is the median rating of the user's latest 30 rated
