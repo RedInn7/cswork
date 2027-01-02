@@ -59,7 +59,7 @@ import '@/app/practice-nav.css';
 import { courseViews, useWorkspace, nav, practiceNav, interviewNav } from './use-workspace';
 type NavItem = [LucideIcon, string, string, string];
 const bankLinks = nav.filter(([, , , key]) =>
-  ['problems', 'mock', 'experiences'].includes(key),
+  ['problems', 'experiences'].includes(key),
 );
 export function Academy({ companies }: { companies: string[] }) {
   const {
